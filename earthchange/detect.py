@@ -144,7 +144,7 @@ def geocode_place(query):
         r = requests.get("https://nominatim.openstreetmap.org/search",
                          params={"q": query, "format": "json", "limit": 1},
                          headers={"User-Agent": "earthchange satellite change detection "
-                                  "(https://github.com/firmanhadi21/rs-change-detection)"},
+                                  "(https://github.com/firmanhadi/rs-change-detection)"},
                          timeout=30)
         r.raise_for_status()
         hits = r.json()

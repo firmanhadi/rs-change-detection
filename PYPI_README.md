@@ -11,8 +11,8 @@ GeoTIFFs, quick-look PNGs, statistics, print-ready A4 maps, citable Markdown
 records, and a one-file brief that assembles a whole assessment. Every output
 carries its own limits.
 
-- 📖 **Full hands-on tutorial (English & Bahasa Indonesia):** <https://firmanhadi21.github.io/rs-change-detection/>
-- 💻 **Source, examples & case study:** <https://github.com/firmanhadi21/rs-change-detection>
+- 📖 **Full hands-on tutorial (English & Bahasa Indonesia):** <https://firmanhadi.github.io/rs-change-detection/>
+- 💻 **Source, examples & case study:** <https://github.com/firmanhadi/rs-change-detection>
 
 ## Install
 
@@ -38,7 +38,7 @@ If the first run fails:
 | `Earth Engine could not start: …` | `earthengine authenticate` and `earthengine set_project …` |
 | `zsh: no matches found` | quote the extras: `'earthchange[all]'` |
 
-Full list: [Troubleshooting](https://firmanhadi21.github.io/rs-change-detection/#trouble).
+Full list: [Troubleshooting](https://firmanhadi.github.io/rs-change-detection/#trouble).
 
 ## Quick start
 

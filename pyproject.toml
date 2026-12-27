@@ -75,9 +75,9 @@ markers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/firmanhadi21/rs-change-detection"
-Documentation = "https://firmanhadi21.github.io/rs-change-detection/"
-Repository = "https://github.com/firmanhadi21/rs-change-detection"
+Homepage = "https://github.com/firmanhadi/rs-change-detection"
+Documentation = "https://firmanhadi.github.io/rs-change-detection/"
+Repository = "https://github.com/firmanhadi/rs-change-detection"
 
 [project.scripts]
 earthchange = "earthchange.detect:main"

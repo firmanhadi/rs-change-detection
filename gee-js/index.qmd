@@ -102,5 +102,5 @@ dengan satu klik.
 
 ---
 
-*Materi ini bagian dari [rs-change-detection](https://github.com/firmanhadi21/rs-change-detection).
+*Materi ini bagian dari [rs-change-detection](https://github.com/firmanhadi/rs-change-detection).
 Untuk analisis serupa dengan Python, lihat [buku `earthchange`](../buku/).*

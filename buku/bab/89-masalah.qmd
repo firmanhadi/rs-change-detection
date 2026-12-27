@@ -156,7 +156,7 @@ bila masih terjadi, jalankan `unset PROJ_LIB` sebelum `earthchange`.
 
 ## Bila tetap buntu
 
-Buka *issue* di <https://github.com/firmanhadi21/rs-change-detection/issues>
+Buka *issue* di <https://github.com/firmanhadi/rs-change-detection/issues>
 dan sertakan:
 
 - perintah atau kode yang Anda jalankan,

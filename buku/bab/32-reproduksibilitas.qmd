@@ -34,7 +34,7 @@ seluruh buku dengan run baru:
 ```bash
 pip install 'earthchange[all]' jupyter
 earthengine authenticate
-git clone https://github.com/firmanhadi21/rs-change-detection
+git clone https://github.com/firmanhadi/rs-change-detection
 cd rs-change-detection/buku
 EC_ULANG=1 quarto render
 ```
@@ -166,7 +166,7 @@ mengakui keterbatasan, melainkan ketahuan tidak menyadarinya.
   year      = {2026},
   publisher = {Universitas Diponegoro},
   doi       = {10.5281/zenodo.21370696},
-  url       = {https://github.com/firmanhadi21/rs-change-detection}
+  url       = {https://github.com/firmanhadi/rs-change-detection}
 }
 ```
 

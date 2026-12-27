@@ -594,7 +594,7 @@ All for **your own working area**.
 ::: {style="text-align:center; margin-top:2em"}
 ### See you tomorrow
 
-[firmanhadi21.github.io/rs-change-detection/gee-js](https://firmanhadi21.github.io/rs-change-detection/gee-js/)
+[firmanhadi.github.io/rs-change-detection/gee-js](https://firmanhadi.github.io/rs-change-detection/gee-js/)
 
 Materials, scripts and references are all there.
 :::

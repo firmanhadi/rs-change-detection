@@ -17,7 +17,7 @@ website:
     Webinar dua hari untuk pemula: hari pertama konsep, hari kedua praktik.
     Sentinel-2, NDVI, klasifikasi tutupan lahan, deteksi perubahan, dan
     ekspor peta untuk laporan.
-  site-url: https://firmanhadi21.github.io/rs-change-detection/gee-js/
+  site-url: https://firmanhadi.github.io/rs-change-detection/gee-js/
 
   # NO navbar and NO Quarto sidebar. The navigation on these pages is the
   # PARENT tutorial's own <nav class="side">, injected below -- so the reader

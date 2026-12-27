@@ -130,13 +130,13 @@ Bagian I bisa dibaca belakangan sambil menunggu unduhan selesai. Persis seperti
 buku ini ditulis.
 
 Tersedia dalam format HTML dan PDF. Kode sumbernya terbuka di
-[GitHub](https://github.com/firmanhadi21/rs-change-detection).
+[GitHub](https://github.com/firmanhadi/rs-change-detection).
 
 ## Sitasi {.unnumbered}
 
 > Hadi, F. (2026). *Deteksi perubahan dengan citra satelit: Panduan praktis
 > earthchange dengan Python untuk kasus-kasus Indonesia*. Universitas Diponegoro.
-> <https://firmanhadi21.github.io/rs-change-detection/buku/>
+> <https://firmanhadi.github.io/rs-change-detection/buku/>
 
 Perangkat lunaknya disitasi terpisah:
 

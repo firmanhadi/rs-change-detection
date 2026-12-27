@@ -18,15 +18,15 @@ book:
   language: id
   search: true
   reader-mode: true
-  site-url: https://firmanhadi21.github.io/rs-change-detection/buku/
-  repo-url: https://github.com/firmanhadi21/rs-change-detection
+  site-url: https://firmanhadi.github.io/rs-change-detection/buku/
+  repo-url: https://github.com/firmanhadi/rs-change-detection
   repo-branch: main
   repo-subdir: buku
   repo-actions: [edit, issue]
   downloads: [pdf]
   page-footer:
     background: "#1a5e47"
-    left: "Deteksi Perubahan dengan Citra Satelit · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.id) · kode: [MIT](https://github.com/firmanhadi21/rs-change-detection/blob/main/LICENSE)"
+    left: "Deteksi Perubahan dengan Citra Satelit · [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.id) · kode: [MIT](https://github.com/firmanhadi/rs-change-detection/blob/main/LICENSE)"
     right: "Dibuat dengan [Quarto](https://quarto.org) dan [earthchange](https://pypi.org/project/earthchange/)"
   chapters:
     - index.qmd

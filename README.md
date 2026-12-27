@@ -3,7 +3,7 @@
 [![PyPI](https://img.shields.io/pypi/v/earthchange.svg)](https://pypi.org/project/earthchange/)
 [![Python](https://img.shields.io/pypi/pyversions/earthchange.svg)](https://pypi.org/project/earthchange/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Docs](https://img.shields.io/badge/docs-tutorial-blue.svg)](https://firmanhadi21.github.io/rs-change-detection/)
+[![Docs](https://img.shields.io/badge/docs-tutorial-blue.svg)](https://firmanhadi.github.io/rs-change-detection/)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21370696.svg)](https://doi.org/10.5281/zenodo.21370696)
 
 Instalasi: `pip install 'earthchange[all]'` — perintah `earthchange` & `earthmap`.
@@ -76,7 +76,7 @@ mereka sendiri. Ambang BMKG hanya cocok untuk Indonesia, tetapi gagasan bahwa
 sebuah perkakas harus dikalibrasi untuk tempat ia dipakai — dan harus mengatakan
 apa yang tidak diketahuinya — berlaku di mana saja.
 
-> 📚 **Tutorial hands-on (GitHub Pages):** https://firmanhadi21.github.io/rs-change-detection/
+> 📚 **Tutorial hands-on (GitHub Pages):** https://firmanhadi.github.io/rs-change-detection/
 > — panduan langkah demi langkah (dwibahasa 🇮🇩/🇬🇧, ada tombol EN/ID) agar siapa pun bisa memakai & menyesuaikan alat ini.
 
 ```bash
@@ -116,8 +116,8 @@ Bila gagal, tiga penyebab paling umum:
 | `Earth Engine could not start: …` | `earthengine authenticate` dan `earthengine set_project …` |
 | `zsh: no matches found` | beri tanda kutip: `'earthchange[all]'` |
 
-Daftar lengkapnya: [§10 tutorial](https://firmanhadi21.github.io/rs-change-detection/#trouble)
-dan bab [Pemecahan masalah](https://firmanhadi21.github.io/rs-change-detection/buku/bab/89-masalah.html)
+Daftar lengkapnya: [§10 tutorial](https://firmanhadi.github.io/rs-change-detection/#trouble)
+dan bab [Pemecahan masalah](https://firmanhadi.github.io/rs-change-detection/buku/bab/89-masalah.html)
 di buku.
 
 Dari checkout sumber (repo ini) tanpa instalasi, `python3 detect.py …` tetap
@@ -150,7 +150,7 @@ kerjanya: [`docs/STAFF_CLI_PLAN.md`](docs/STAFF_CLI_PLAN.md).
 
 Setiap skenario cukup satu pemanggilan. Argumennya sama dengan opsi baris perintah,
 dengan `-` ditulis `_`. Panduan lengkapnya ada di buku
-[*Deteksi Perubahan dengan Citra Satelit*](https://firmanhadi21.github.io/rs-change-detection/buku/).
+[*Deteksi Perubahan dengan Citra Satelit*](https://firmanhadi.github.io/rs-change-detection/buku/).
 
 ```python
 import earthchange as ec
@@ -174,7 +174,7 @@ dengan `--backend mpc` **tanpa perlu akun**. `smoke-video` tidak perlu akun sama
 sekali. **20 sisanya hanya Earth Engine**, sebab memerlukan arsip yang tidak ada
 di Planetary Computer (ERA5-Land, CAMS, FIRMS, MODIS, WorldPop, CHIRPS, GAUL).
 Tidak ada peralihan otomatis: tanpa kredensial, proses berhenti dengan petunjuk.
-Rinciannya di [tutorial](https://firmanhadi21.github.io/rs-change-detection/#backends).
+Rinciannya di [tutorial](https://firmanhadi.github.io/rs-change-detection/#backends).
 
 Uji: `pip install 'earthchange[dev]'` lalu `pytest -m "not network"` — berjalan
 luring dalam ±1 detik. `pytest` tanpa penanda juga menguji bahwa berkas

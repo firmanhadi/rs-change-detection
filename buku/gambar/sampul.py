@@ -80,7 +80,7 @@ blurb = (
 )
 ax.text(0, 0.95, blurb, color="white", fontsize=12.5, va="top", linespacing=1.55)
 ax.text(0, 0.18, "Teks: CC BY-NC-SA 4.0 · Kode: MIT\n"
-        "firmanhadi21.github.io/rs-change-detection/buku\n"
+        "firmanhadi.github.io/rs-change-detection/buku\n"
         "pip install earthchange", color="#d6efe4", fontsize=10.5, va="top",
         linespacing=1.6)
 fig.savefig(os.path.join(SINI, "sampul-belakang.pdf"))

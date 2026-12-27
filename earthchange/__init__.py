@@ -12,7 +12,7 @@ __version__ = "0.3.2"
 # raises: the warning is simply drawn into the map. contextily's default
 # User-Agent, "contextily-<random hex>", names nothing, and is refused.
 USER_AGENT = ("earthchange/" + __version__ +
-              " (+https://github.com/firmanhadi21/rs-change-detection)")
+              " (+https://github.com/firmanhadi/rs-change-detection)")
 
 # CARTO's basemaps (Positron, Voyager, DarkMatter) now answer every request
 # without an API key -- whatever the User-Agent or Referer -- with an "API KEY

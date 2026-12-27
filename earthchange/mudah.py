@@ -27,7 +27,7 @@ import sys
 
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 USER_AGENT = ("earthchange satellite change detection "
-              "(https://github.com/firmanhadi21/rs-change-detection)")
+              "(https://github.com/firmanhadi/rs-change-detection)")
 CACHE_DIR = os.path.join(os.path.expanduser("~"), ".cache", "earthchange", "wilayah")
 
 # Largest half-side (km) run without --paksa. A regency is ~20-45 km; a
