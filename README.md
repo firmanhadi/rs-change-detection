@@ -9,7 +9,7 @@
 Instalasi: `pip install 'earthchange[all]'` — perintah `earthchange` & `earthmap`.
 
 **Pemantauan lingkungan dan deteksi perubahan berbasis penginderaan jauh** —
-29 skenario: bahaya kebakaran (FDRS), paparan asap, lintasan asap, kekeringan,
+36 skenario: bahaya kebakaran (FDRS), paparan asap, lintasan asap, kekeringan,
 kekeringan sawah per petak, suhu permukaan, banjir, deforestasi, tambang,
 urbanisasi, dan perubahan air.
 Berjalan di Google Earth Engine atau Microsoft Planetary Computer (Python).

@@ -23,7 +23,7 @@ dengan benar.
 
 Jadi begini. **`earthchange`** adalah paket Python untuk mendeteksi perubahan
 permukaan bumi dari citra satelit gratis. Deforestasi, tambang, banjir, abrasi,
-karhutla, asap, perpindahan penduduk, pulau kecil yang memanas — tiga puluh lima
+karhutla, asap, perpindahan penduduk, pulau kecil yang memanas — tiga puluh enam
 skenario, semuanya berangkat dari pertanyaan nyata yang pernah diajukan ke saya.
 Satu baris Python, `ec.run(...)`, keluar PNG, GeoTIFF, dan statistiknya. Tidak perlu
 menulis kode Earth Engine dari nol, tidak perlu berlangganan apa pun.

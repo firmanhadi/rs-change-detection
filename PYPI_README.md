@@ -1,7 +1,7 @@
 # earthchange
 
 **Multipurpose satellite environmental monitoring and change detection, in pure
-Python.** 29 scenarios from free public archives: fire danger (Canadian FWI on
+Python.** 36 scenarios from free public archives: fire danger (Canadian FWI on
 BMKG thresholds), smoke exposure in person-days, air-parcel trajectories
 (HYSPLIT), drought, paddy-field drought per plot (planting delay from
 Sentinel-1, water adequacy, a 7-day outlook), land-surface heat, floods,
