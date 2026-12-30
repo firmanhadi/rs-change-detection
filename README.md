@@ -168,7 +168,7 @@ ec.short("banjir", "Pining, Gayo Lues", "2026-11-08")   # perintah singkat
 
 ## Deteksi Perubahan Multiguna — `detect.py`
 
-Backend: **8 skenario** berjalan di kedua backend — `deforestation`, `mining`,
+Backend: **9 skenario** berjalan di kedua backend — `deforestation`, `mining`, `new-openings`,
 `urbanization`, `burn`, `water`, `flood`, `disturbance`, `urban-trend` — jadi
 dengan `--backend mpc` **tanpa perlu akun**. `smoke-video` tidak perlu akun sama
 sekali. **20 sisanya hanya Earth Engine**, sebab memerlukan arsip yang tidak ada
@@ -200,6 +200,7 @@ gratis), atau `--site NAMA`.
 | `imagery` | Citra saja: GeoTIFF reflektansi 6 band + pratinjau warna alami & SWIR. `--date` satu tanggal atau `START:END` untuk komposit | Sentinel-2 / Landsat |
 | `deforestation` | Kehilangan NDVI (ΔNDVI < ambang) | Sentinel-2 |
 | `mining` | SIRAD radar temporal **+** kehilangan NDVI | Sentinel-1 + S2 |
+| `new-openings` | Bukaan baru per petak: hijau pada `--pre`, terbuka pada dua pengamatan jelas terakhir; mirip tambang vs bukaan lain, lengkap dengan tanggal → satu lembar peta + GeoJSON + CSV | Sentinel-2 + S1 |
 | `urbanization` | Kenaikan NDBI (indeks terbangun) | Sentinel-2 |
 | `urban-trend` | Timing built-up 3 epoch → komposit RGB | Landsat 5, 8/9 |
 | `urban-history` | Built-up per **dekade sejak 1980** (GHSL + Landsat) + infografik | GHSL + Landsat |
@@ -638,6 +639,37 @@ Dua jebakan yang ditemukan di Teluk Weda (Nov 2026):
   menerapkan ke 2017 membuat hutan/vegetasi lain berayun 2–6×. TESSERA 2017–2018 di
   Halmahera juga terlalu berbeda dari tahun kemudian untuk dijadikan dasar
   (hutan stabil berubah sebesar lubang tambang baru); pakai `--start-year 2019`.
+
+### Bukaan baru per petak — `new-openings`
+
+`mining` memberi satu persentase untuk seluruh kotak, dan persentase itu mencampur
+tambang, ladang, sawah kering, dan asap. `new-openings` menjawab pertanyaan yang
+biasanya diajukan: **adakah aktivitas baru, di mana, dan sejak kapan?**
+
+```bash
+earthchange -s new-openings --lat 0.6784 --lon 109.0836 --radius 3 -n Capkala \
+    --pre 2026-04-01:2026-06-30 --post 2026-07-01:2026-12-29
+# tanpa akun: tambahkan --backend mpc
+```
+
+Hasil di folder run:
+
+- `new-openings_<nama>.png`: citra sebelum dengan garis setiap bukaan, dan sampai tiga
+  lokasi terpenting diperbesar pada tiga tanggal (`--lang id|en|both`, `--title`, `--credit`)
+- `.geojson` dan `.csv`: tiap petak dengan luas, tanggal terakhir hijau, tanggal pertama
+  terbuka, koordinat, dan perubahan radar VH
+- `.tif`: 1 = mirip tambang, 2 = bukaan lain, 0 = teramati tanpa perubahan, 255 = tidak teramati
+
+Asap ikut disaring. Citra berasap lolos dari penanda awan sebagai "cerah" tetapi
+menurunkan NDVI, sehingga tampak seperti pembukaan lahan. Tanah yang baru terlihat terbuka
+satu kali tidak dihitung, tetapi luasnya dicatat di `stats.json`.
+
+Kedua backend tidak identik. Di Capkala: 15,8 ha mirip tambang (GEE) dan 14,9 ha (MPC),
+dengan sekitar tiga perempat luasnya bertumpang tindih.
+
+Batasan: label "mirip tambang" memakai rasio SWIR/merah yang ambangnya ditetapkan dari
+**satu lokasi** (Capkala, 2026), jadi cocokkan dengan panel perbesaran. Petak di bawah
+±0,1 ha hanya petunjuk. Radius maksimum 8 km. Citra tidak menunjukkan pelaku atau status izin.
 
 ### Timelapse — `timelapse`
 

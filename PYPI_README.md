@@ -100,6 +100,7 @@ ec.short("banjir", "Pining, Gayo Lues", "2026-11-08")   # a short command
 | `water` | NDWI change | Sentinel-2 |
 | `burn` | dNBR severity | Sentinel-2 |
 | `mining` | SIRAD radar temporal + NDVI loss | Sentinel-1 + S2 |
+| `new-openings` | Ground stripped since a baseline, patch by patch: pit-like vs other clearing, with dates → one map sheet + GeoJSON + CSV | Sentinel-2 + S1 |
 | `flood` | SAR water extent (event vs baseline) | Sentinel-1 |
 | `urban-trend` | NDBI at 3 epochs → RGB growth-timing map | Landsat 5/8/9 |
 | `coastline` | Sea boundary + shoreline change (erosion/accretion) + retreat rate m/yr | S1 / S2 / Landsat |

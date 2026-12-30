@@ -559,6 +559,15 @@ SCENARIOS = {
                           ("2026-01-01", "2026-06-30")],
         "interpretation": "SIRAD biru + NDVI merah = ekspansi tambang baru.",
     },
+    "new-openings": {
+        "label": "New openings — ground stripped since a baseline, patch by patch, "
+                 "pits told from fields, with dated close-ups (Sentinel-2 + S1)",
+        "method": "new-openings",
+        "radius": 3.0, "needs": "pre_post_required",
+        "interpretation": ("Oranye = bukaan baru mirip tambang (pasir terang atau air); "
+                           "biru muda = bukaan lain, kemungkinan ladang. Citra tidak "
+                           "menunjukkan pelaku atau status izin."),
+    },
     "urbanization": {
         "label": "Urbanisation — built-up gain (Sentinel-2 NDBI)",
         "run": _optical("NDBI", "gain", 0.10, 0.20, vmax=0.5),
@@ -897,6 +906,8 @@ _PLANET = ("--planet", "--planet-confirm", "--planet-key", "--planet-pre",
 SCENARIO_FLAGS = {
     "deforestation": _OPTICAL + _PLANET + _MAP + ("--thr", "--forest-thr"),
     "mining": _OPTICAL + _PLANET + _MAP + ("--thr", "--drop-thr"),
+    # No --map: the sheet is this scenario's main output, not an extra.
+    "new-openings": ("--min-ha", "--title", "--credit"),
     "urbanization": _OPTICAL + _MAP + ("--thr",),
     "urban-trend": ("--start-year", "--end-year", "--epochs", "--cell-km"),
     # urban-history is the scenario that confirms change against Planet imagery,
@@ -1027,6 +1038,8 @@ NOT_APPLICABLE = {
     # serves it. insar reads ASF regardless of --backend, so offering the choice
     # would be a lie about where the data came from.
     "insar": ("--backend", "--ee-key", "--drive", "--drive-folder"),
+    # Reads image stacks around one point: no region polygon, no Drive export.
+    "new-openings": ("--drive", "--drive-folder", "--admin", "--bbox"),
     "insar-series": ("--backend", "--ee-key", "--drive", "--drive-folder"),
 }
 

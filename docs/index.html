@@ -259,6 +259,9 @@ earthchange -s fire-danger --admin "Kalimantan Tengah" --date 2026-08-01</code><
     <tr><td><b>deforestation</b></td>
       <td>ΔNDVI &lt; 0. NDVI = (NIR−Red)/(NIR+Red) = (B8−B4)/(B8+B4). <span class="en">Vegetation loss lowers NDVI.</span><span class="id">Kehilangan vegetasi menurunkan NDVI.</span></td>
       <td>Sentinel-2</td><td>NDVI (Rouse 1973; Tucker 1979)</td></tr>
+    <tr><td><b>new-openings</b></td>
+      <td><span class="en">Ground with NDVI &gt; 0.6 in <code>--pre</code> and NDVI &lt; 0.4 (or water) in both of its last two clear looks in <code>--post</code>. Haze is masked as well as cloud. Each patch gets an area, dates, and a label, <b>pit-like</b> or <b>other clearing</b>, from its SWIR/red ratio, and everything is drawn on one sheet with dated close-ups. The label was calibrated on one site (Capkala, 2026), so check it against the close-ups.</span><span class="id">Tanah dengan NDVI &gt; 0,6 pada <code>--pre</code> dan NDVI &lt; 0,4 (atau air) pada dua pengamatan jelas terakhir di <code>--post</code>. Kabut asap disaring selain awan. Tiap petak mendapat luas, tanggal, dan label <b>mirip tambang</b> atau <b>bukaan lain</b> dari rasio SWIR/merah, lalu digambar pada satu lembar dengan panel perbesaran bertanggal. Label dikalibrasi di satu lokasi (Capkala, 2026), jadi cocokkan dengan panelnya.</span></td>
+      <td>Sentinel-2 + S1</td><td>NDVI, MNDWI (Xu 2006), VH</td></tr>
     <tr><td><b>urbanization</b></td>
       <td>ΔNDBI &gt; 0. NDBI = (SWIR−NIR)/(SWIR+NIR) = (B11−B8)/(B11+B8). <span class="en">Built-up reflects more SWIR.</span><span class="id">Permukaan terbangun memantulkan lebih banyak SWIR.</span></td>
       <td>Sentinel-2</td><td><a href="https://www.tandfonline.com/doi/abs/10.1080/01431160304987">Zha et&nbsp;al. 2003</a></td></tr>
@@ -468,8 +471,8 @@ earthchange hutan     batas_desa.geojson        2019 2025      # your own bounda
       <td><span class="en">Interferograms are processed by ASF HyP3 from Sentinel-1 SLC, which needs an Earthdata login (in <code>~/.netrc</code>), not Earth Engine.</span><span class="id">Interferogram diproses ASF HyP3 dari Sentinel-1 SLC, yang memerlukan login Earthdata (di <code>~/.netrc</code>), bukan Earth Engine.</span></td>
     </tr>
     <tr>
-      <td><b><span class="en">Either backend</span><span class="id">Kedua backend</span></b><br>8</td>
-      <td><code>deforestation</code> · <code>mining</code> · <code>urbanization</code> · <code>burn</code> · <code>water</code> · <code>flood</code> · <code>disturbance</code> · <code>urban-trend</code></td>
+      <td><b><span class="en">Either backend</span><span class="id">Kedua backend</span></b><br>9</td>
+      <td><code>deforestation</code> · <code>mining</code> · <code>new-openings</code> · <code>urbanization</code> · <code>burn</code> · <code>water</code> · <code>flood</code> · <code>disturbance</code> · <code>urban-trend</code></td>
       <td><span class="en">Optical and SAR change detection from Sentinel-1/2 and Landsat, which Microsoft Planetary Computer also carries. Add <code>--backend mpc</code> and <b>no account is needed</b>. Note the two backends are not identical: cloud masking and scene availability differ, so results will not match to the pixel. <code>disturbance</code> also runs on <code>--backend cdse</code> (Copernicus Data Space, free OAuth client) for passes Earth Engine has not ingested yet.</span><span class="id">Deteksi perubahan optik dan SAR dari Sentinel-1/2 dan Landsat, yang juga tersedia di Microsoft Planetary Computer. Tambahkan <code>--backend mpc</code> dan <b>tidak perlu akun</b>. Perhatikan keduanya tidak identik: masking awan dan ketersediaan citra berbeda, jadi hasilnya tidak akan sama persis. <code>disturbance</code> juga bisa memakai <code>--backend cdse</code> (Copernicus Data Space, klien OAuth gratis) untuk lintasan yang belum dimuat Earth Engine.</span></td>
     </tr>
     <tr>
@@ -479,17 +482,17 @@ earthchange hutan     batas_desa.geojson        2019 2025      # your own bounda
     </tr>
   </table>
 
-  <p class="en"><b>If you have no Earth Engine account</b>, twelve scenarios need
-  no account at all (the three in the first row, the eight that run on Planetary
+  <p class="en"><b>If you have no Earth Engine account</b>, thirteen scenarios need
+  no account at all (the three in the first row, the nine that run on Planetary
   Computer, and <code>embeddings</code> with TESSERA), and the two InSAR scenarios
-  need only a free Earthdata login: fourteen of the thirty-five. Almost all of the
+  need only a free Earthdata login: fifteen of the thirty-six. Almost all of the
   fire-and-smoke chain needs an account, because the weather and air-quality
   archives it is built on live only there. The short commands below
   (<a href="#short">§4</a>) all run without one.</p>
-  <p class="id"><b>Bila Anda belum punya akun Earth Engine</b>, dua belas skenario
-  tidak memerlukan akun apa pun (tiga di baris pertama, delapan yang berjalan di
+  <p class="id"><b>Bila Anda belum punya akun Earth Engine</b>, tiga belas skenario
+  tidak memerlukan akun apa pun (tiga di baris pertama, sembilan yang berjalan di
   Planetary Computer, dan <code>embeddings</code> dengan TESSERA), dan dua skenario
-  InSAR hanya perlu login Earthdata gratis: empat belas dari tiga puluh lima.
+  InSAR hanya perlu login Earthdata gratis: lima belas dari tiga puluh enam.
   Hampir seluruh rantai kebakaran-asap memerlukan akun, sebab arsip cuaca dan
   kualitas udara yang menjadi dasarnya hanya ada di sana. Perintah singkat
   (<a href="#short">§4</a>) semuanya berjalan tanpa akun.</p>
@@ -504,6 +507,10 @@ earthchange -s mining --lat -3.333 --lon 122.25
 #   set the 3 SIRAD periods (R/G/B) yourself with --epochs:
 earthchange -s mining --lat -3.333 --lon 122.25 \
     --epochs 2024-01-01:2024-06-30,2024-07-01:2024-12-31,2025-01-01:2025-06-30
+
+# New openings since a baseline — outlines, dates and close-ups on one sheet
+earthchange -s new-openings --lat 0.6784 --lon 109.0836 --radius 3 -n Capkala \
+    --pre 2026-04-01:2026-06-30 --post 2026-07-01:2026-12-29
 
 # Urbanisation — built-up (NDBI) gain
 earthchange -s urbanization --lat -6.2 --lon 106.8 --radius 12

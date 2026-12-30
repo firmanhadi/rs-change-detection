@@ -27,6 +27,10 @@ Examples (installed CLI — after `pip install earthchange`)
     earthchange -s disturbance --lat 1.9983 --lon 99.4235 \
         --pre 2025-11-01:2025-11-11 --post 2025-11-26:2025-11-29
 
+    # New openings since a baseline: outlines, dates and close-ups on one sheet
+    earthchange -s new-openings --lat 0.6784 --lon 109.0836 --radius 3 -n Capkala \
+        --pre 2026-04-01:2026-06-30 --post 2026-07-01:2026-12-29
+
     # Urban history: built-up by decade since 1980 (GHSL + Landsat), a metro area
     earthchange -s urban-history --lat -6.2 --lon 106.85 --radius 45 -n jabodetabek
 
@@ -487,6 +491,17 @@ def dispatch_special(cfg, args, lat, lon, radius, name, run_dir, run_id, params)
                            config_key=ee_key, admin=args.admin, bbox=bb,
                            canopy_thr=args.canopy_thr, with_open_ground=args.open_ground,
                            start_year=args.start_year, end_year=args.end_year)
+        return True
+
+    if method == "new-openings":
+        from . import new_openings
+        if lat is None or args.bbox:
+            raise SystemExit("new-openings needs a point: --lat/--lon, --city or --site "
+                             "(with --radius up to 8 km).")
+        new_openings.run(args.backend, lat, lon, radius, name, run_dir, run_id,
+                         pre=params["pre"], post=params["post"], config_key=ee_key,
+                         min_ha=args.min_ha or None, lang=args.lang,
+                         title=args.title, credit=args.credit)
         return True
 
     if method == "timelapse":
@@ -1079,7 +1094,11 @@ def build_parser():
                          "50 (cm)")
     ap.add_argument("--min-ha", type=float, default=0.0,
                     help="fire-zones: drop zones with less than this much "
-                         "burned area from the table (default 0, keep all)")
+                         "burned area from the table (default 0, keep all). "
+                         "new-openings: smallest patch to report (default 0.05)")
+    ap.add_argument("--title", help="new-openings: heading for the map sheet "
+                                    "(default: the --name and the --post period)")
+    ap.add_argument("--credit", help="new-openings: name to credit in the footer")
     ap.add_argument("--zone-grid", type=float, default=500.0, metavar="METRES",
                     help="fire-danger: grid for the --zones cross-tabulation "
                          "(default 500). Areas are measured on this grid; the "
