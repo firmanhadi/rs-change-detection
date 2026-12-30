@@ -1,0 +1,351 @@
+## Studi kasus: karhutla lima provinsi (@sec-karhutla-provinsi)
+
+**1. ★ Provinsi lain.** Ini run baru. Totalnya hampir sama dengan tabel, tetapi porsi gambutnya tidak:
+
+```{python}
+#| code-fold: true
+#| code-summary: "Kalimantan Tengah, 2001–2024"
+import earthchange as ec
+import numpy as np
+import pandas as pd
+
+kalteng = ec.run("fire-history", out_dir="kasus-karhutla-kalteng",
+                 admin="Kalimantan Tengah", end_year=2024)
+k = kalteng.stats
+print(f"total 2001-2024 : {k['total_burned_ha']:,.0f} ha")
+print(f"di gambut       : {k['peat_share_pct']:.0f}%")
+print(f"lapisan gambut  : {k['peat_definition']}")
+```
+
+Luasnya cocok karena sumbernya sama, MCD64A1. Porsi gambutnya melonjak karena tabel memakai
+peta Gumbricht, sedangkan run ini memakai proxy SOC bawaan. Inilah alasan @sec-gambut ditulis.
+
+Soal resolusi: cari baris `Saved:` untuk `fire_frequency.tif`. Bila petanya dikasarkan, baris
+itu diakhiri `(coarsened to … m to fit)`. Bila tidak ada tambahan itu, petanya tersimpan pada
+resolusi aslinya. Server bisa memberi jawaban berbeda di hari lain, jadi catat apa yang
+tertulis di layar Anda.
+
+**2. ★★ Dua sisi patahan.**
+
+```{python}
+#| code-fold: true
+#| code-summary: "Perubahan rata-rata, 2016–2024 terhadap 2001–2015"
+_r = ec.Run("riwayat-api-riau", [])
+_b = ec.Run("riwayat-api-banding", [])
+_k = ec.Run("riwayat-api-kalbar", [])
+prov = {**_b.stats["areas"], "Riau": _r.stats, "Kalimantan Barat": _k.stats}
+
+def patahan(deret):
+    d = pd.Series({int(t): v for t, v in deret.items()}, dtype=float)
+    return 100 * (d.loc[2016:2024].mean() / d.loc[2001:2015].mean() - 1)
+
+print(f"{'provinsi':18}{'luas terbakar':>15}{'titik panas':>13}")
+for nama, p in prov.items():
+    print(f"{nama:18}{patahan(p['burned_ha_by_year']):14.0f}%"
+          f"{patahan(p['hotspots_by_year']):12.0f}%")
+```
+
+Di Riau dan Sumatera Selatan kedua ukuran hampir kembar. Di Jambi titik panasnya turun lebih
+dalam daripada luasnya. Kalimantan Barat yang paling berbeda, dan arahnya terbalik: luas
+terbakarnya turun jauh lebih dalam daripada titik panasnya. Salah satu penjelasan yang
+mungkin adalah api kecil: cukup panas untuk tertangkap sebagai titik panas, terlalu sempit
+untuk terpetakan pada piksel 500 m. Data ini tidak membuktikannya, tetapi menunjukkan
+di mana harus bertanya.
+
+**3. ★★★ Tulis batasannya.** Contoh:
+
+> Menurut MCD64A1, rata-rata luas terbakar tahunan Kalimantan Barat pada 2016–2024 jauh di
+> bawah 2001–2015. Angka ini berasal dari MODIS 500 m di dalam batas provinsi GAUL 2025, dan
+> cenderung **meremehkan** api kecil serta api gambut di bawah permukaan. Porsi gambutnya
+> memakai proxy karbon tanah, bukan peta gambut.
+
+Periksa kata kerja Anda. "Terbakar" menyatakan keadaan. "Dibakar" menuduh seseorang, dan
+satelit tidak melihat orangnya.
+
+## Studi kasus: asap Palangka Raya (@sec-asap)
+
+**1. ★ Jendela yang lebih pendek.**
+
+```{python}
+#| code-fold: true
+#| code-summary: "Dua rata-rata dari deret yang sama"
+asap = ec.Run("asap-palangkaraya", [])
+pm = pd.Series(asap.stats["pm25_ugm3_by_day"])
+print(f"23-29 Juli : {pm['2026-07-23':'2026-07-29'].mean():.1f} µg/m³")
+print(f"1-29 Juli  : {pm.mean():.1f} µg/m³")
+```
+
+Yang ingin terdengar gawat memilih baris pertama. Yang ingin menenangkan memilih baris
+kedua. Keduanya jujur **bila jendelanya disebut**, dan keduanya menyesatkan bila tidak. Yang
+paling membantu pembaca biasanya grafiknya, karena lonjakannya terlihat sendiri.
+
+**2. ★★ Kubu Raya dengan batas sungguhan.** Ini run baru:
+
+```{python}
+#| code-fold: true
+#| code-summary: "Kubu Raya, batas GAUL 2025"
+kubu = ec.run("haze", out_dir="kasus-asap-kuburaya", admin="Kubu Raya",
+              haze_start="2026-07-01", haze_end="2026-07-29")
+u = kubu.stats
+print("PM2.5 29 Juli    :", u["latest"]["pm25"], u["latest"]["ispu"])
+print("hari di atas WHO :", u["days_above_who24h"], "dari",
+      u["window"]["days"])
+print("titik panas      :", u["total_hotspots"])
+```
+
+Kategorinya sama dengan tabel, angkanya tidak. Dua alasan yang pasti:
+
+- **Wilayahnya berbeda.** Tabel memakai kotak, yang ikut memuat laut dan kabupaten tetangga.
+  Run ini memakai batas kabupatennya.
+- **Jendelanya berbeda.** Tabel mencakup 46 hari, run ini 29 hari. Jumlah titik panas dan
+  jumlah hari tidak bisa dibandingkan begitu saja.
+
+Alasan ketiga mungkin juga berlaku: data mendekati waktu nyata dapat diperbarui sesudah
+Juli 2026.
+
+**3. ★★★ Keluhan dari kota Anda.** Tidak ada satu jawaban benar. Paragraf yang baik menyebut
+tempat, rentang tanggal, dan angka PM2.5, mengatakan bahwa angka itu keluaran **model** CAMS,
+dan menunjuk pemeriksa di darat: stasiun pemantau KLHK atau BMKG terdekat, atau catatan
+jarak pandang bandara. Kalau modelnya tenang sementara warga mengeluh, tulis itu juga. Asap
+dari pembakaran sampah di satu gang terlalu kecil untuk model ini.
+
+## Studi kasus: perpindahan penduduk (@sec-populasi)
+
+**1. ★ Dua kota.** Kotak itu kira-kira Jakarta dan kota-kota di sekelilingnya:
+
+```{python}
+#| code-fold: true
+#| code-summary: "Penduduk di dalam kotak"
+jawa = ec.Run("populasi-jawa", [])
+sel = pd.read_csv(jawa.path("pop_cells.csv"))
+kotak = sel[sel.lon.between(106.6, 107.1) & sel.lat.between(-6.5, -6.0)]
+awal, akhir = kotak.pop_1990.sum(), kotak.pop_2020.sum()
+print(f"1990: {awal/1e6:.1f} juta   2020: {akhir/1e6:.1f} juta")
+print(f"tumbuh {100 * (akhir / awal - 1):.0f}%"
+      f" ({(akhir - awal)/1e6:+.1f} juta)")
+```
+
+Bandingkan dengan pertumbuhan seluruh Jawa di bab itu. Ingat bahwa sel di tepi kotak dihitung
+utuh atau tidak sama sekali, menurut titik tengahnya.
+
+**2. ★★ Pulau lain.** Ini run baru:
+
+```{python}
+#| code-fold: true
+#| code-summary: "Bali, 1990–2020"
+bali = ec.run("population-change", out_dir="kasus-populasi-bali",
+              bbox="114.4,-8.9,115.75,-8.0", cell_km=2, name="Bali")
+b = bali.stats
+print(f"{b['pop_1990']/1e6:.2f} → {b['pop_2020']/1e6:.2f} juta orang")
+print(f"{b['net_change']/1e6:+.2f} juta ({b['net_change_pct']:+.0f}%)")
+```
+
+Persentasenya hampir sama, jumlah orangnya lebih rendah. Kotak dan ukuran selnya berbeda dari
+yang dipakai tabel, sehingga sel di garis pantai dan pulau kecil di sekitarnya ikut atau
+gugur secara berbeda. Itulah gunanya melaporkan dua angka: persentasenya tampak sepakat,
+jumlahnya memperlihatkan selisih.
+
+**3. ★★★ Judul berita.** Dari baris Papua di tabel:
+
+- Persentase saja: "Penduduk Papua melonjak 490%."
+- Angka mutlak saja: "Penduduk Papua bertambah 6,4 juta."
+- Yang lebih jujur: "Model GHSL: penduduk Papua naik dari 1,3 menjadi 7,7 juta sejak 1990."
+
+Yang dikorbankan adalah kejutannya, dan beberapa kata tambahan. Judul ketiga memuat titik
+awal yang kecil, dan menyebut bahwa ini model. Sebelum dipakai, cocokkan dengan sensus BPS.
+
+## Studi kasus: pulau kecil memanas (@sec-pulau)
+
+**1. ★ Geser ujungnya.**
+
+```{python}
+#| code-fold: true
+#| code-summary: "Tren SST dengan dua tahun akhir"
+rajaampat = ec.Run("panas-raja-ampat", [])
+
+def tren(run, kunci, awal, akhir):
+    d = {int(t): v for t, v in run.stats[kunci].items()
+         if v is not None and awal <= int(t) <= akhir}
+    return 10 * np.polyfit(list(d), list(d.values()), 1)[0]
+
+for akhir in (2025, 2026):
+    print(f"2000-{akhir}: {tren(rajaampat, 'sst_series', 2000, akhir):+.3f}"
+          " °C per dekade")
+```
+
+Satu tahun di ujung deret menggeser tren cukup jauh untuk mengubah kalimat laporan. Titik di
+ujung memang punya pengaruh paling besar pada garis lurus. Tahun 2026 juga perlu dicurigai
+secara khusus: apakah semua bulannya sudah masuk saat run dibuat?
+
+**2. ★★ Gugus pulau lain.** Karimunjawa adalah run baru:
+
+```{python}
+#| code-fold: true
+#| code-summary: "Karimunjawa dan Raja Ampat, 2003–2019"
+karimun = ec.run("island-heat", out_dir="kasus-panas-karimunjawa",
+                 lat=-5.85, lon=110.42, radius=25, lst_source="modis",
+                 name="Karimunjawa")
+print(f"{'tren 2003-2019':16}{'Karimunjawa':>13}{'Raja Ampat':>12}")
+for nama, kunci in (("SST", "sst_series"), ("Wet-bulb", "wetbulb_series")):
+    print(f"{nama:16}{tren(karimun, kunci, 2003, 2019):+13.2f}"
+          f"{tren(rajaampat, kunci, 2003, 2019):+12.2f}")
+```
+
+Satuannya °C per dekade. Dua batasan yang perlu ditulis: tujuh belas tahun terlalu pendek
+untuk memisahkan pemanasan dari ayunan alami seperti El Niño, dan kedua besaran berasal dari
+kisi yang jauh lebih kasar daripada pulaunya. Jadi yang dibandingkan adalah **perairan dan
+udara di sekitar** kedua gugus, bukan pulaunya.
+
+**3. ★★★ Tabel yang jujur.** Tiga-tiganya bisa dibela. Contoh pembelaan untuk memindahkan LST
+ke catatan: "Tren LST berubah tanda ketika rentangnya digeser, dan pikselnya mencampur darat
+dengan laut. Pembaca yang hanya melihat tabel akan mengira daratannya mendingin. Karena itu
+nilainya disebut di catatan, beserta alasannya, bukan di tabel." Yang tidak bisa dibela
+adalah menghapusnya diam-diam.
+
+## Keterbatasan yang harus dinyatakan (@sec-keterbatasan)
+
+**1. ★ Observasi atau model?**
+
+| Keluaran | Sifat | Boleh "terukur oleh satelit"? |
+|:--|:--|:--|
+| Peta ΔNDVI | observasi | ya, sebagai NDVI, bukan sebagai "hutan" |
+| Luas terbakar MCD64A1 | observasi + algoritma | "terdeteksi", bukan "terukur" |
+| PM2.5 harian | model CAMS | tidak |
+| Penduduk per sel | model GHSL | tidak |
+| Suhu laut | observasi teranalisis | dengan menyebut OISST |
+| Porsi gambut | proxy, atau peta lain | tidak |
+
+: Jawaban latihan pertama. {tbl-colwidths="[30,30,40]"}
+
+**2. ★★ Arah biasnya.** Tiga contoh:
+
+- **Luas terbakar:** cenderung terlalu **kecil**, karena api kecil dan api bawah permukaan
+  luput.
+- **Suhu permukaan pulau kecil:** arahnya **tidak diketahui**. Campuran laut dan darat di tiap
+  piksel berubah dari tahun ke tahun.
+- **Porsi gambut dari proxy SOC:** **bergantung tempat**. Tabel di @sec-gambut menunjukkan
+  terlalu besar di Kalimantan Tengah dan dekat di Riau.
+
+"Tidak diketahui" adalah jawaban yang sah. Yang tidak sah adalah mengosongkannya.
+
+**3. ★★★ Tulis ulang.** Biasanya yang tidak bisa diisi adalah periode pembanding, batas
+wilayah, dan ambangnya. Itu bukan kegagalan Anda. Itulah temuan latihannya: kalimat yang
+tampak lengkap ternyata tidak bisa diperiksa siapa pun. Tulis bagian yang kosong itu sebagai
+pertanyaan kepada sumbernya.
+
+## Memilih lapisan gambut (@sec-gambut)
+
+**1. ★ Satu kalimat.**
+
+```{python}
+#| code-fold: true
+#| code-summary: "Angka untuk kalimatnya"
+gambut = ec.Run("kasus-gambut-soc", []).stats
+print(gambut["peat_share_pct"], "% |", gambut["peat_definition"])
+```
+
+Contoh: "Pada 2013–2015, `{python} f"{gambut['peat_share_pct']:.0f}"`% dari luas terbakar di
+kotak 24 × 24 km ini berada di tanah dengan karbon organik OpenLandMap ≥ 30 pada kedalaman
+10 cm, sebuah **proxy** gambut." Kata *proxy* wajib ada.
+
+**2. ★★ Tanpa gambut.** Dua run baru:
+
+```{python}
+#| code-fold: true
+#| code-summary: "Kotak yang sama besar di Sumba"
+for lapisan in ("soc", "peatgrids"):
+    s = ec.run("fire-history", out_dir=f"kasus-gambut-sumba-{lapisan}",
+               peat_source=lapisan, lat=-9.75, lon=120.25, radius=12,
+               start_year=2013, end_year=2015, name="Sumba").stats
+    print(f"{lapisan:10}{s['total_burned_ha']:8,.0f} ha terbakar,"
+          f" {s['peat_share_pct']:.0f}% di gambut")
+```
+
+Kedua lapisan sepakat. Itu kabar baik, tetapi kecil: lapisan yang benar menyebut "tidak ada" di
+padang rumput belum tentu benar menyebut "ada" di pesisir Riau. Perbedaan definisi baru terasa
+di tempat yang mungkin bergambut, dan justru di sanalah angkanya diperdebatkan.
+
+**3. ★★★ Dua laporan.** Tiga pertanyaan yang hampir selalu cukup:
+
+1. Peta gambut apa yang dipakai, versi mana, dan apa ambang tebal atau karbonnya?
+2. Pembaginya apa: seluruh luas terbakar, atau luas gambut di provinsi itu?
+3. Batas wilayah, rentang tahun, dan data kebakarannya sama atau tidak?
+
+Kalau ketiganya sudah dijawab dan angkanya masih berbeda, barulah layak bertanya siapa yang
+salah hitung.
+
+## Reproduksibilitas (@sec-reproduksibilitas)
+
+**1. ★ Empat baris.** Selnya sudah ada di bab itu. Ganti `run` dengan nama variabel run Anda.
+Untuk skenario Earth Engine, `sensor` bisa saja tidak ada; pakai `dataset` atau `sources`.
+Bila Anda ragu, cetak `list(run.stats)`.
+
+**2. ★★ Paragraf pelaporan.**
+
+```{python}
+#| code-fold: true
+#| code-summary: "Angka untuk paragrafnya"
+konawe = ec.Run("konawe-mpc", [])
+h = konawe.stats["results"]
+print("terpengaruh:", round(h["pct_affected"], 1), "%")
+print("ambang     :", h["threshold"])
+print("citra      :", h["scenes_pre"], "sebelum,",
+      h["scenes_post"], "sesudah")
+```
+
+> Pada kotak 10 × 10 km di Konawe Utara (3,333 LS, 122,25 BT),
+> `{python} f"{h['pct_affected']:.1f}".replace(".", ",")`% piksel daratan mengalami penurunan NDVI
+> lebih dari 0,15 antara komposit 2023 dan 2025. Sumber: Sentinel-2 dari Microsoft Planetary
+> Computer, dihitung dengan `earthchange` pada 31 Desember 2026. Angka ini mencakup
+> semua sebab, termasuk panen dan kekeringan, sehingga cenderung **lebih besar** daripada
+> kehilangan hutan. Belum diperiksa di lapangan.
+
+Perhatikan bahwa paragraf itu tidak menyebut siapa pun.
+
+**3. ★★★ Uji oleh orang lain.** Tempat berhenti yang paling sering: periode yang tidak ditulis
+karena "bawaannya sudah begitu", satuan radius, dan *backend*. Setiap pertanyaan teman Anda
+adalah satu kata yang hilang dari paragraf. Tambahkan katanya, jangan menjelaskannya secara
+lisan.
+
+## Proyek akhir: kabupaten Anda sendiri (@sec-proyek)
+
+**1. ★ Ulangi contohnya.** Tabel yang sama, dengan ambang yang lebih rapat:
+
+```{python}
+#| code-fold: true
+#| code-summary: "Lima ambang untuk Temayang"
+import json
+import rasterio
+from rasterio.features import geometry_mask
+
+temayang = ec.Run("proyek-temayang", [])
+with rasterio.open(temayang.tif()) as src:
+    air, t = src.read(1), src.transform
+with open(temayang.path("wilayah.geojson")) as f:
+    batas = json.load(f)["geometry"]
+baris, kolom = np.indices(air.shape)
+lon, lat = t.c + (kolom + 0.5) * t.a, t.f + (baris + 0.5) * t.e
+ha = abs(t.a) * 111320 * np.cos(np.radians(lat)) * abs(t.e) * 110574 / 1e4
+dalam = geometry_mask([batas], air.shape, t, invert=True)
+di_a = (lon > 111.888) & (lon < 111.924) & (lat > -7.386) & (lat < -7.361)
+di_b = (lon > 111.845) & (lon < 111.888) & (lat > -7.392) & (lat < -7.360)
+print("ambang     total  A Gongseng   B Pacal  tersebar")
+for ambang in (0.10, 0.15, 0.25, 0.30, 0.40):
+    basah = (air > ambang) & dalam
+    n = [ha[basah & m].sum() for m in (True, di_a, di_b, ~di_a & ~di_b)]
+    print(f"{ambang:6.2f}{n[0]:10.0f}{n[1]:12.0f}{n[2]:10.0f}{n[3]:10.0f}")
+```
+
+Bandingkan kolom B dan *tersebar* baris demi baris. Pada 0,15 piksel tersebar masih lebih
+luas daripada Waduk Pacal; pada 0,25 sudah jauh lebih kecil. Peralihannya ada di antara
+keduanya. Kolom A paling sedikit berubah, dan itulah yang membuatnya layak dilaporkan.
+
+**2. ★★ Tempat Anda, versi kecil.** Tidak ada kunci jawaban. Tiga tanda bahwa Anda sudah di
+jalur yang benar: Anda bisa menyebut nama setidaknya tiga bercak terbesar, Anda tahu angka
+mana yang berubah saat ambang digeser, dan hal tak terduga yang Anda tulis bukan "hasilnya
+sesuai dugaan".
+
+**3. ★★★ Tempat Anda, sampai selesai.** Penilai kedua paling sering memberi nilai lebih rendah
+pada *Pencocokan* dan *Batasan*, karena bagian itu terasa jelas hanya bagi yang mengerjakan.
+Jangan berdebat soal nilainya. Tanyakan kalimat mana yang membuatnya ragu, lalu perbaiki
+kalimat itu.

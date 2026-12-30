@@ -1,0 +1,670 @@
+---
+jupyter: python3
+---
+
+# Menyiapkan Google Earth Engine {#sec-earth-engine}
+
+```{python}
+#| include: false
+import _siapkan
+import contextlib
+import io
+import os
+import warnings
+warnings.filterwarnings("ignore")
+import earthchange.gee_utils as _g
+
+# Folder ditulis seperti di komputer pembaca: relatif terhadap folder kerja.
+os.chdir(_siapkan.HASIL)
+
+# initialize_ee mencetak akun yang dipakai. Baris itu tidak boleh masuk buku.
+_mulai = _g.initialize_ee
+
+def _senyap(*a, **k):
+    with contextlib.redirect_stdout(io.StringIO()):
+        return _mulai(*a, **k)
+
+_g.initialize_ee = _senyap
+
+def koma(x, n=1):
+    """Angka gaya Indonesia: 1.234,5"""
+    s = f"{x:,.{n}f}"
+    return s.replace(",", "_").replace(".", ",").replace("_", ".")
+```
+
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- mendaftarkan sebuah proyek Google Cloud untuk Earth Engine, tanpa biaya, bila
+  pemakaian Anda nonkomersial;
+- masuk ke Earth Engine dari komputer sendiri dan membuktikan sambungannya hidup;
+- menjalankan analisis yang sama lewat dua sumber data dan membandingkan hasilnya;
+- memakai perbandingan itu untuk menguji alatnya sendiri.
+
+**Yang Anda perlukan:** akun Google, folder `konawe-mpc` dari @sec-run-pertama, dan
+environment `earthchange` dari @sec-instalasi.
+
+**Waktu:** kira-kira 45 menit. Pendaftarannya hanya sekali seumur proyek.
+:::
+
+Sampai di sini Anda bekerja tanpa akun apa pun. Mengapa sekarang mendaftar?
+
+Backend `mpc` mengunduh potongan citra, lalu menghitungnya di komputer Anda. Cara itu
+bagus untuk beberapa puluh citra di kotak kecil. **Google Earth Engine** membalik
+urutannya: permintaan Anda dikirim ke server Google, dihitung di sana, dan yang
+kembali hanya hasilnya. Karena itu skenario yang membutuhkan arsip puluhan tahun, wilayah
+yang luas, atau data selain citra hanya tersedia di sana:
+
+| Tema | Contoh skenario yang hanya ada di Earth Engine |
+|------|-----------------------------------------------|
+| Kebakaran dan asap | `fire-history`, `fire-danger`, `haze`, `smoke-exposure` |
+| Kekeringan | `drought`, `drought-paddy` |
+| Panas dan kota | `urban-heat`, `island-heat`, `transit-access` |
+| Hutan dan penduduk | `forest-history`, `forest-account`, `population-change` |
+| Tampilan | `imagery`, `timelapse` |
+
+: Sebagian skenario yang membutuhkan Earth Engine. Daftar lengkapnya di @sec-daftar-skenario. {#tbl-earth-engine-skenario}
+
+Ada alasan kedua yang sama pentingnya: sumber data kedua membuat Anda bisa menguji yang
+pertama. Di bab ini perbandingan itu menemukan sebuah kekeliruan, dan kekeliruannya
+bukan di lapangan, melainkan di `earthchange` sendiri.
+
+::: {.callout-note}
+## Layarnya bisa berubah
+Google sering mengganti letak tombol dan tulisan di halamannya. Nama tombol di bab ini
+dicocokkan dengan dokumentasi resmi pada Desember 2026. Karena halaman pendaftarannya
+hanya terlihat setelah masuk dengan akun pribadi, saya tidak menampilkan gambarnya.
+Kalau tulisan di layar Anda berbeda, cari yang maknanya sama, atau buka panduan resminya:
+<https://developers.google.com/earth-engine/guides/access>.
+:::
+
+## Langkah 1 — Periksa pustakanya
+
+Paket yang berbicara dengan Earth Engine bernama `earthengine-api`. Bila di
+@sec-instalasi Anda memasang `earthchange[all]`, pustaka itu sudah ada.
+
+1. Buka terminal **baru** (Windows: **Miniforge Prompt**). Biarkan terminal yang
+   menjalankan JupyterLab tetap terbuka.
+2. Aktifkan environment:
+
+   ```bash
+   conda activate earthchange
+   ```
+
+3. Tanyakan keberadaan pustakanya:
+
+   ```bash
+   pip show earthengine-api
+   ```
+
+![Pustaka Earth Engine sudah terpasang. Nomor versi Anda boleh lebih baru. (Dirender dari teks sesi nyata; bagian bertanda titik tiga tegak dipotong.)](../gambar/layar/05-01-pip-show.png){#fig-layar-05-01 .layar fig-alt="Terminal menampilkan pip show earthengine-api dengan nama, versi, dan ringkasan paket."}
+
+Bila muncul nama dan nomor versi seperti di @fig-layar-05-01, lanjut ke Langkah 2.
+
+::: {.macet}
+**`Package(s) not found: earthengine-api`.** Ekstra `gee` belum terpasang. Ketik
+`pip install "earthchange[gee]"`, tunggu sampai *prompt* kembali, lalu ulangi butir 3.
+
+**`command not found: pip`, atau paketnya tidak ada padahal sudah dipasang.** Lihat awal
+*prompt*. Kalau tulisannya bukan `(earthchange)`, ulangi butir 2.
+:::
+
+## Langkah 2 — Pastikan pemakaian Anda nonkomersial {#sec-earth-engine-syarat}
+
+Earth Engine gratis untuk pemakaian **nonkomersial**. Google menentukan siapa yang
+termasuk, dan Andalah yang menyatakannya saat mendaftar.
+
+1. Buka <https://earthengine.google.com/noncommercial/> di peramban.
+2. Gulir sampai daftar jenis lembaga (@fig-layar-05-02).
+3. Klik jenis yang paling cocok dengan Anda, lalu baca syaratnya.
+
+![Halaman syarat pemakaian nonkomersial. **1** pilihan untuk kampus dan sekolah.](../gambar/layar/05-02-noncommercial.png){#fig-layar-05-02 .layar fig-alt="Halaman Google Earth Engine dengan daftar jenis lembaga: nonprofit, akademik, media, lembaga pemerintah tertentu, dan pelatih atau peserta pelatihan."}
+
+Garis besarnya: mahasiswa, dosen, peneliti, organisasi nirlaba, media berita, peserta
+pelatihan, dan perorangan yang memakainya bukan untuk usaha biasanya memenuhi syarat.
+Pekerjaan konsultansi berbayar tidak.
+
+::: {.callout-important}
+## Untuk pegawai instansi pemerintah
+Hanya lembaga pemerintah **tertentu** yang boleh memakai jalur nonkomersial, antara lain
+untuk penelitian ilmiah. Pemakaian operasional sehari-hari oleh pemerintah memerlukan
+lisensi komersial. Baca bagian **Certain government agencies** di halaman itu sebelum
+mendaftar, dan jangan memilih kategori yang tidak sesuai hanya supaya lolos.
+:::
+
+Kalau pemakaian Anda tidak memenuhi syarat, Anda tetap bisa memakai `backend="mpc"`
+untuk skenario yang mendukungnya (@tbl-earth-engine-backend).
+
+## Langkah 3 — Buat proyek Google Cloud {#sec-earth-engine-proyek}
+
+Setiap permintaan ke Earth Engine harus tercatat atas nama sebuah **proyek**. Anggap saja
+seperti nomor pelanggan: bukan tempat menyimpan berkas Anda, hanya identitas untuk
+mencatat pemakaian.
+
+1. Buka <https://console.cloud.google.com/projectcreate>.
+2. Masuk dengan akun Google Anda. Kalau kampus Anda menyediakan akun Google, pakai akun
+   itu bila diizinkan.
+3. Bila ini pertama kalinya, Google mungkin meminta persetujuan atas ketentuan layanannya.
+   Baca, lalu setujui.
+4. Di jendela **New project**, isi nama proyek, misalnya `Belajar Earthchange`. Panjangnya
+   4 sampai 30 karakter.
+5. Cari **Project ID** di dekat nama itu. Google membuatnya otomatis. **Catat ID ini**,
+   persis hurufnya.
+6. Klik **Create**, lalu tunggu beberapa saat.
+
+::: {.callout-warning}
+## Nama proyek bukan Project ID
+Keduanya mirip tetapi berbeda. Nama boleh memakai spasi dan huruf besar, dan bisa
+diganti. **Project ID** diawali huruf kecil, tanpa spasi, sering berakhiran angka, dan
+tidak bisa diganti setelah proyeknya dibuat. Yang diminta Earth Engine adalah **Project ID**.
+:::
+
+::: {.macet}
+**Anda tidak diizinkan membuat proyek.** Akun kampus atau kantor kadang dibatasi oleh
+pengelola TI-nya. Minta izin kepada mereka, atau pakai akun Google pribadi.
+
+**Diminta kartu kredit atau rekening penagihan.** Mendaftarkan proyek nonkomersial dengan
+tier Community tidak memerlukannya. Jangan diisi. Kembali ke alamat di butir 1, dan di
+Langkah 4 pastikan Anda memilih jalur nonkomersial dan tier Community.
+:::
+
+## Langkah 4 — Daftarkan proyek itu ke Earth Engine {#sec-earth-engine-daftar}
+
+1. Buka <https://console.cloud.google.com/earth-engine/configuration>.
+2. Pastikan halaman itu memakai proyek dari Langkah 3. Kalau yang tampil proyek lain,
+   ganti dulu ke proyek yang benar.
+3. Bila Anda dialihkan ke halaman **Earth Engine API**, aktifkan dulu API-nya di sana.
+   Sesudah aktif, buka lagi alamat di butir 1.
+4. Pada bagian **Organization category**, pilih jenis lembaga atau peran Anda.
+5. Pada bagian **Noncommercial eligibility**, jawab beberapa pertanyaan singkat tentang
+   pemakaian Anda. Jawab apa adanya.
+6. Pada bagian pemilihan *tier*, pilih **Community Tier**.
+7. Selesaikan pendaftarannya. Aksesnya langsung aktif, tanpa menunggu persetujuan lewat
+   surel.
+
+![Panduan resmi pendaftaran. **1** bagian yang memuat langkah terbaru, bila layar Anda berbeda dari buku ini.](../gambar/layar/05-03-panduan-akses.png){#fig-layar-05-03 .layar fig-alt="Halaman dokumentasi Earth Engine access dengan daftar isi; bagian Registration walkthrough disorot."}
+
+*Tier* adalah jatah hitungan per bulan, diukur dalam EECU-jam:
+
+| Tier | Jatah per bulan | Syarat |
+|------|----------------:|--------|
+| Community | 150 | tidak ada syarat tambahan |
+| Contributor | 1.000 | perlu rekening penagihan aktif |
+| Partner | sampai 100.000 | mengajukan permohonan tersendiri |
+
+: Tier nonkomersial Earth Engine menurut dokumentasi resmi, Desember 2026. {#tbl-earth-engine-tier}
+
+Mulailah dari Community; tier bisa diganti kapan saja. Kalau jatahnya habis, permintaan
+Anda berjalan lebih lambat sampai bulan berikutnya, dan **tidak berubah menjadi
+tagihan**.
+
+::: {.periksa}
+Buka lagi alamat di butir 1. Halaman itu sekarang menampilkan proyek Anda sebagai proyek
+yang sudah terdaftar, bukan formulir kosong. Google meminta status nonkomersial ini
+diverifikasi ulang secara berkala. Kalau suatu hari akses Anda berhenti, periksa halaman ini
+lebih dulu.
+:::
+
+::: {.macet}
+**`Permission denied`.** Biasanya Anda sedang memakai akun Google yang lain. Periksa
+akun mana yang sedang masuk. Proyek yang Anda buat sendiri otomatis memberi
+Anda peran **Owner**, dan itu cukup.
+
+**Halaman terus memilih akun yang salah.** Buka jendela penyamaran (*incognito*), masuk
+hanya dengan satu akun, lalu ulangi.
+
+**API tidak bisa diaktifkan.** Akun lembaga Anda mungkin membatasinya. Hubungi pengelola
+TI, atau ulangi Langkah 3 dengan akun pribadi.
+:::
+
+## Langkah 5 — Masuk dari komputer Anda {#sec-earth-engine-masuk}
+
+Proyek sudah terdaftar, tetapi komputer Anda belum dikenal. Ini dilakukan sekali
+saja.
+
+1. Kembali ke terminal dari Langkah 1. Pastikan awal *prompt*-nya `(earthchange)`.
+2. Ketik, lalu tekan {{< kbd Enter >}}:
+
+   ```bash
+   earthengine authenticate
+   ```
+
+3. Terminal menulis sebuah alamat panjang dan menunggu (@fig-layar-05-05). Peramban
+   biasanya terbuka sendiri. Kalau tidak, salin seluruh alamat itu ke peramban.
+4. Di peramban, pilih akun Google yang **sama** dengan akun pemilik proyek tadi.
+5. Muncul halaman persetujuan yang menyebut apa saja yang boleh diakses. Baca, lalu
+   klik **Allow**.
+6. Peramban memberi tahu bahwa Anda berhasil masuk. Tutup tab itu.
+7. Kembali ke terminal. Di sana tertulis `Successfully saved authorization token.`
+
+![Terminal menunggu Anda menyelesaikan langkah di peramban. Alamat masuknya dipotong dari gambar ini. (Dirender dari teks sesi nyata; bagian bertanda titik tiga tegak dipotong.)](../gambar/layar/05-05-authenticate.png){#fig-layar-05-05 .layar fig-alt="Terminal menjalankan earthengine authenticate dan menampilkan Waiting for successful authorization from web browser."}
+
+Izin itu disimpan sebagai berkas kecil di folder pengguna Anda. Berkas itu setara dengan
+kunci rumah: jangan dibagikan, jangan disalin ke folder proyek, dan jangan diunggah ke
+GitHub.
+
+::: {.macet}
+**`Credentials already exist. Use --force to refresh.`** Komputer ini sudah pernah masuk.
+Lanjut saja ke Langkah 6. Untuk berganti akun, ketik `earthengine authenticate --force`.
+
+**Terminal terus menunggu.** Tekan {{< kbd Ctrl-C >}}, lalu ulangi butir 2. Pastikan
+peramban dibuka di komputer yang sama dengan terminalnya.
+
+**`command not found: earthengine`.** Environment belum aktif, atau pustakanya belum
+terpasang. Kembali ke Langkah 1.
+
+**Anda mencobanya dari sel notebook dengan `!earthengine …`.** Cara itu sering macet di
+JupyterLab. Pakai terminal.
+:::
+
+## Langkah 6 — Beri tahu proyek mana yang dipakai {#sec-earth-engine-set}
+
+1. Ambil catatan **Project ID** dari Langkah 3.
+2. Ketik perintah berikut, dengan `ID-PROYEK-ANDA` diganti ID itu:
+
+   ```bash
+   earthengine set_project ID-PROYEK-ANDA
+   ```
+
+3. Tekan {{< kbd Enter >}}. Jawabannya
+   `Successfully saved project id` (@fig-layar-05-06).
+
+![ID proyek tersimpan. Perintah ini tidak memeriksa apakah ID-nya benar. (Dirender dari teks sesi nyata.)](../gambar/layar/05-06-set-project.png){#fig-layar-05-06 .layar fig-alt="Terminal menjalankan earthengine set_project dengan ID contoh dan menjawab Successfully saved project id."}
+
+Hati-hati: perintah ini menyimpan apa pun yang Anda ketik, termasuk yang salah ketik. Yang
+memeriksanya adalah langkah berikutnya.
+
+## Langkah 7 — Uji dengan satu sel {#sec-earth-engine-uji}
+
+Sebelum menjalankan analisis, pastikan sambungannya hidup.
+
+1. Kembali ke JupyterLab dan buka `analisis-pertama.ipynb`.
+2. Klik sel kosong paling bawah.
+3. Ketik sel berikut, lalu tekan {{< kbd Shift-Enter >}}:
+
+```{python}
+import ee
+import earthchange.gee_utils as g
+
+g.initialize_ee()
+print(ee.String("Earth Engine menjawab").getInfo())
+```
+
+Kalimat itu terlihat sepele. Tetapi ia baru saja dikirim ke server Google, diterima, dan
+dikirim balik. Kalau ia muncul, akun, proyek, dan izin Anda semuanya benar.
+
+::: {.periksa}
+Di layar Anda ada **satu baris tambahan** di atasnya,
+`GEE: user credentials (earthengine authenticate)`. Baris itu menyebutkan izin mana yang
+dipakai. Baris itu disembunyikan dari buku karena sel-sel buku ini dijalankan dengan jenis izin
+lain, yaitu akun layanan (@sec-earth-engine-server).
+:::
+
+Kalau sambungannya belum siap, yang muncul adalah kotak merah muda seperti
+@fig-layar-05-04. Baca kalimat setelah `Earth Engine could not start:`, karena di sanalah
+penyebabnya.
+
+![Pesan di komputer yang belum melewati Langkah 5. Bagian bawah pesannya dipotong.](../gambar/layar/05-04-belum-masuk.png){#fig-layar-05-04 .layar fig-alt="Notebook menampilkan galat SystemExit: Earth Engine could not start, dengan anjuran menjalankan earthengine authenticate dan earthengine set_project."}
+
+::: {.macet}
+**`Please authorize access…`** Izin belum tersimpan. Ulangi Langkah 5.
+
+**`no project found`, atau pesan bahwa sebuah *quota project* dibutuhkan.** Ulangi
+Langkah 6.
+
+**`Earth Engine API has not been used in project … or it is disabled`.** API-nya belum
+aktif, atau ID proyeknya salah ketik. Cocokkan ID di pesan itu dengan catatan Anda, lalu
+ulangi Langkah 4.
+
+**Pesan bahwa proyeknya belum terdaftar.** Pendaftaran di Langkah 4 belum selesai.
+
+**Sudah diperbaiki tetapi pesannya tetap sama.** Pilih **Kernel → Restart Kernel…**, lalu
+jalankan sel ini lagi.
+:::
+
+## Langkah 8 — Jalankan analisis yang sama {#sec-earth-engine-run}
+
+Sekarang ulangi run dari @sec-run-pertama. Tempat, radius, dan periodenya sama. Yang
+berubah hanya dua hal: `backend="mpc"` dihapus, karena Earth Engine adalah bawaannya, dan
+`out_dir` diganti supaya hasil lama tidak tertimpa.
+
+1. Ketik di sel baru, lalu tekan {{< kbd Shift-Enter >}}:
+
+```{python}
+#| output: false
+import earthchange as ec
+
+gee = ec.run("deforestation", out_dir="deforestasi-contoh",
+             lat=-3.333, lon=122.25, radius=5, map=True)
+```
+
+2. Tunggu sampai `[*]` berganti angka. Hitungannya berjalan di server, dan komputer Anda
+   hanya mengunduh hasil akhirnya.
+3. Buka folder `deforestasi-contoh` di panel berkas (@fig-layar-05-07). Isinya enam jenis
+   berkas yang sudah Anda kenal, ditambah dua gambar baru.
+
+![Folder hasil dari Earth Engine. **1** dua pratinjau citra yang tidak dibuat oleh backend `mpc`.](../gambar/layar/05-07-isi-folder.png){#fig-layar-05-07 .layar fig-alt="Panel berkas JupyterLab menampilkan delapan berkas di folder deforestasi-contoh; dua berkas preview disorot."}
+
+4. Tampilkan kedua pratinjau itu:
+
+```{python}
+#| label: fig-earth-engine-pratinjau
+#| fig-cap: "Citra yang dibandingkan: komposit median 2023 dan 2025 di kotak 10 × 10 km di Konawe Utara, dalam warna semu inframerah gelombang pendek (SWIR). Hijau berarti vegetasi, kemerahan berarti tanah terbuka, hampir hitam berarti air."
+#| fig-alt: "Dua citra satelit berdampingan, 2023 di kiri dan 2025 di kanan. Beberapa bidang yang hijau pada 2023 tampak kemerahan pada 2025."
+import matplotlib.pyplot as plt
+
+fig, sumbu = plt.subplots(1, 2, figsize=(7, 3.8), dpi=150,
+                          layout="constrained")
+for ax, kunci, tahun in zip(sumbu, ["pre", "post"], [2023, 2025]):
+    ax.imshow(plt.imread(gee.find(f"*preview_{kunci}*.png")))
+    ax.set_title(tahun)
+    ax.axis("off")
+plt.show()
+```
+
+Inilah hadiah terbesar dari mendaftar. Sebelumnya Anda hanya melihat *selisih*. Sekarang
+Anda bisa menunjuk sebuah bercak merah di peta, lalu memeriksa dengan mata sendiri apakah
+di citra 2025 tempat itu memang lebih terbuka daripada di citra 2023.
+
+## Langkah 9 — Baca catatan tambahan di stats.json {#sec-earth-engine-stats}
+
+Earth Engine juga mencatat bukti yang tidak ada di run pertama.
+
+1. Lihat berapa kali tanahnya benar-benar terlihat:
+
+```{python}
+jernih = gee.stats["results"]["clear_observations"]
+print("Minimal wajib   :", jernih["min_obs_required"], "kali")
+print("Dibuang         :", jernih["pct_dropped_too_few"], "% area")
+print("Rata-rata 2023  :", jernih["pre_median_per_pixel"], "kali")
+print("Rata-rata 2025  :", jernih["post_median_per_pixel"], "kali")
+```
+
+Dari `{python} gee.stats["results"]["scenes_pre"]` citra tahun 2023, sebuah piksel
+rata-rata hanya terlihat jernih sekitar
+`{python} koma(jernih["pre_median_per_pixel"], 0)` kali. Sisanya tertutup awan atau
+bayangannya. Piksel yang terlihat kurang dari `{python} jernih["min_obs_required"]` kali
+di salah satu tahun tidak dinilai sama sekali.
+
+(Nama kuncinya memuat kata `median`, tetapi yang dihitung program adalah rata-rata seluruh
+area. Karena itu nilainya bisa pecahan.)
+
+2. Lihat citra mana saja yang dipakai:
+
+```{python}
+citra = gee.stats["results"]["images_used"]
+for c in citra["post"]["scenes"][:5]:
+    print(c["date"], f"awan {c['cloud_pct']:>4}%")
+print("... jumlah citra 2025:", citra["post"]["count"])
+```
+
+Daftar tanggal ini membuat hasil Anda bisa diperiksa orang lain. Simpan bersama petanya.
+
+## Langkah 10 — Bandingkan kedua backend {#sec-earth-engine-banding}
+
+Dua sumber, tempat yang sama, tahun yang sama. Apakah angkanya sama?
+
+1. Buka hasil lama dan jajarkan angkanya:
+
+```{python}
+mpc = ec.Run("konawe-mpc", [])
+a, b = mpc.stats["results"], gee.stats["results"]
+
+print(f"{'':<14}{'mpc':>9}{'gee':>9}")
+for k in ["pct_affected", "pct_severe", "mean", "threshold",
+          "scenes_pre", "scenes_post"]:
+    print(f"{k:<14}{a[k]:>9.4g}{b[k]:>9.4g}")
+```
+
+Angka utamanya nyaris sama: backend `mpc` melaporkan vegetasi turun
+`{python} koma(a["pct_affected"], 2)`%, Earth Engine `{python} koma(b["pct_affected"], 2)`%.
+Tetapi dua angka yang sama belum tentu menunjuk tempat yang sama. Periksa pikselnya.
+
+2. Kedua GeoTIFF memakai ukuran piksel yang sedikit berlainan, jadi yang satu harus
+   ditata ulang mengikuti yang lain. Ketik atau salin sel ini:
+
+```{python}
+import numpy as np
+import rasterio
+from rasterio.warp import reproject
+
+with rasterio.open(mpc.tif()) as src:
+    A = src.read(1)
+    petak, crs, tepi = src.transform, src.crs, src.bounds
+
+with rasterio.open(gee.tif()) as src:
+    asli = src.read(1).astype("float32")
+    asli[asli == src.nodata] = np.nan
+    B = np.full(A.shape, np.nan, "float32")
+    reproject(asli, B, src_transform=src.transform, src_crs=src.crs,
+              dst_transform=petak, dst_crs=crs,
+              src_nodata=np.nan, dst_nodata=np.nan)
+
+dua = np.isfinite(A) & np.isfinite(B)      # piksel yang dinilai keduanya
+turun_A, turun_B = A < -0.15, B < -0.15
+
+
+def persen(syarat, di=dua):
+    return 100 * syarat[di].mean()
+
+
+print(f"Turun menurut keduanya : {persen(turun_A & turun_B):.2f}%")
+print(f"Hanya menurut mpc      : {persen(turun_A & ~turun_B):.2f}%")
+print(f"Hanya menurut gee      : {persen(turun_B & ~turun_A):.2f}%")
+```
+
+Baris pertama yang terpenting: sebagian besar vegetasi turun ditemukan oleh **keduanya**.
+Bercak-bercak itulah yang paling layak dipercaya.
+
+3. Jajarkan petanya:
+
+```{python}
+#| label: fig-earth-engine-banding
+#| fig-cap: "Perubahan NDVI 2023 ke 2025 menurut dua backend, di kotak 10 × 10 km di Konawe Utara. Bercak-bercaknya berada di tempat yang sama."
+#| fig-alt: "Dua peta perubahan NDVI berdampingan. Bercak dan pita merahnya sama letak dan bentuknya di kedua peta."
+fig, sumbu = plt.subplots(1, 2, figsize=(7, 3.8), dpi=150,
+                          layout="constrained")
+batas = [tepi.left, tepi.right, tepi.bottom, tepi.top]
+for ax, data, nama in zip(sumbu, [A, B], ["mpc", "gee"]):
+    ax.imshow(data, cmap="RdYlGn", vmin=-0.6, vmax=0.6, extent=batas)
+    ax.set_title(nama)
+    ax.set_xticks([])
+    ax.set_yticks([])
+plt.show()
+```
+
+4. Lalu di mana keduanya berselisih? Hitung berapa banyak piksel yang diperselisihkan itu
+   menempel pada bercak yang disepakati:
+
+```{python}
+from scipy import ndimage
+
+sepakat = turun_A & turun_B & dua
+sekitar = ndimage.binary_dilation(sepakat, np.ones((3, 3)))
+for nama, selisih in [("hanya mpc", turun_A & ~turun_B & dua),
+                      ("hanya gee", turun_B & ~turun_A & dua)]:
+    menempel = 100 * (selisih & sekitar).sum() / selisih.sum()
+    print(f"{nama}: {menempel:.0f}% menempel pada bercak yang disepakati")
+```
+
+`binary_dilation` melebarkan bercak satu piksel ke segala arah. Jadi sebagian besar
+perselisihannya hanya soal letak **tepi**: di pinggir bercak, nilainya dekat ambang, dan
+petak piksel kedua sumber sedikit berlainan. Percayai bercak yang padu, bukan piksel tunggal
+di pinggirnya.
+
+::: {.periksa}
+`pct_affected` kedua backend seharusnya hanya berselisih beberapa per sepuluh persen.
+Desimalnya boleh berbeda dari buku ini karena arsip citra diperbarui (@sec-reproduksibilitas).
+Kalau `mpc` Anda sekitar 4,5%, paket Anda masih 0.4.0 atau lebih lama. Baca Langkah 11.
+:::
+
+::: {.macet}
+**`NameError: name 'gee' is not defined`.** Kernel baru dimulai ulang. Jalankan lagi
+`gee = ec.Run("deforestasi-contoh", [])` dengan huruf R besar, supaya tidak mengunduh ulang.
+
+**`gee.tif()` tidak menemukan berkas.** Run di Langkah 8 belum selesai. Periksa apakah ada
+`stats.json` di foldernya.
+:::
+
+## Langkah 11 — Ketika perbandingan menemukan bug {#sec-earth-engine-sebab}
+
+Kedua backend melakukan pekerjaan yang sama: Sentinel-2 yang sudah dikoreksi atmosfernya,
+citra dengan awan di bawah kira-kira 60%, kelas awan dan bayangan yang sama, median setahun, dan air
+dibuang. Perbedaannya ada di rincian yang bisa dibaca di kode `earthchange`:
+
+| Yang dikerjakan | `gee` | `mpc` |
+|-----------------|-------|-------|
+| Tempat menghitung | server Google | komputer Anda |
+| `scenes_…` menghitung | citra | berkas katalog |
+| Kode awan tiap piksel | diambil dari piksel terdekat | sama; sampai versi 0.4.0 ikut dihaluskan |
+| Minimal terlihat jernih | 2 kali tiap tahun | tidak disyaratkan |
+| Bukti yang dicatat | pratinjau, tanggal, pengamatan jernih | jumlah berkas |
+
+: Perbedaan cara kerja kedua backend untuk skenario `deforestation`. {#tbl-earth-engine-beda}
+
+**Jumlah citra.** `{python} a["scenes_pre"]` lawan `{python} b["scenes_pre"]` untuk 2023
+tampak seperti perbedaan besar, padahal tanggalnya sama. Katalog Planetary Computer
+menyimpan banyak tanggal 2023 dua kali: versi awal dan versi olah ulang. Berkas dari hari yang
+sama digabung sebelum mediannya dihitung. Jadi jangan membaca angka itu sebagai "datanya
+hampir dua kali lipat".
+
+**Syarat minimal.** Di Earth Engine, piksel yang terlalu jarang terlihat dibuang. Di `mpc`
+ia tetap dinilai. Median dari satu atau dua pandangan tidak kuat menahan awan yang lolos.
+
+**Kode awan: kekeliruan yang ditemukan lewat perbandingan ini.** Waktu bab ini pertama kali
+ditulis, dengan `earthchange` 0.4.0, kedua angkanya tidak sedekat sekarang. `mpc` melaporkan
+4,5%, Earth Engine 4,1%, dan hampir seluruh selisihnya berasal dari satu pojok di barat daya.
+Di sana merah dan hijau bertaburan di peta `mpc`, tetapi tidak di peta Earth Engine
+(@fig-earth-engine-topeng, kiri).
+
+Penyebabnya ada di cara membaca kode awan. Setiap piksel Sentinel-2 membawa kode kelas: 4
+untuk vegetasi, 9 untuk awan tebal, dan seterusnya. Itu label, bukan ukuran. Versi 0.4.0
+menghaluskan semua lapisan ketika menyesuaikannya ke petak yang sama, termasuk lapisan kode
+ini. Di tepi awan, kode 9 berubah menjadi 8,92. Program mencari kode yang **tepat** 8 atau 9,
+tidak menemukannya, lalu menganggap piksel itu cerah. Di kotak kita, sekitar satu dari
+sepuluh piksel awan dan bayangan lolos dengan cara itu.
+
+![Pojok barat daya kotak yang sama, dari dua run dengan perintah yang sama. Kiri: `earthchange` 0.4.0. Kanan: 0.4.1, yang mengambil kode awan dari piksel terdekat. Taburannya hilang; bercak dan jalur merah yang padu tetap di tempatnya.](../gambar/topeng-awan.png){#fig-earth-engine-topeng fig-alt="Dua peta perubahan NDVI pojok barat daya. Peta kiri penuh titik merah dan hijau yang acak; peta kanan bersih, dengan satu jalur merah berkelok yang jelas."}
+
+Perbaikannya kecil: sejak versi 0.4.1, kode awan diambil dari piksel terdekat, sehingga
+labelnya tetap utuh. Sesudahnya, angka di pojok itu turun dari 11,1% menjadi 5,4%, hampir sama dengan
+Earth Engine. Tidak ada yang berubah di lapangan. Yang berubah hanya alatnya.
+
+Tiga pelajaran dari sini berlaku untuk alat apa pun:
+
+- **Bentuk yang aneh adalah petunjuk.** Taburan acak sudah mencurigakan sebelum ada angka pembanding.
+- **Bandingkan petanya, bukan hanya angkanya.** Selisih 0,4 poin persen tampak sepele; petanya
+  menunjukkan bahwa selisih itu menumpuk di satu tempat.
+- **Catat versinya.** Run `mpc` lama dari versi 0.4.0 atau sebelumnya perlu diulang sebelum dibandingkan dengan
+  run baru.
+
+::: {.callout-warning}
+## Earth Engine bukan kunci jawaban
+Kedua hasil berasal dari satelit yang sama. Kalau keduanya sepakat, itu berarti
+pengolahannya konsisten, bukan berarti hutannya terbukti hilang. Kabut tipis yang lolos dari
+kode awan akan menipu keduanya dengan cara yang sama. Pembuktian tetap memerlukan sumber lain:
+citra resolusi tinggi atau kunjungan lapangan (@sec-keterbatasan).
+:::
+
+Untuk laporan, sebutkan backend yang dipakai dan jangan mencampurnya. Membandingkan angka
+2023 dari `mpc` dengan angka 2025 dari `gee` tetap akan mencampur perubahan di lapangan dengan
+perbedaan cara mengolah.
+
+## Memilih backend {#sec-earth-engine-pilih}
+
+| `backend=` | Akun | Bisa menjalankan | Pakai bila |
+|------------|------|------------------|------------|
+| `"gee"` (bawaan) | Google + proyek terdaftar | hampir semua skenario | pilihan umum |
+| `"mpc"` | tidak perlu | perubahan dasar: vegetasi, kota, bakar, air, banjir, tambang | belum punya akun, atau untuk pembanding |
+| `"cdse"` | Copernicus Data Space | hanya `disturbance` | riwayat radar tanpa Earth Engine |
+
+: Tiga pilihan `backend`. Dukungan per skenario ada di @sec-daftar-skenario. {#tbl-earth-engine-backend}
+
+Beberapa skenario tidak memakai satu pun dari ketiganya. `insar`, misalnya, memakai layanan
+ASF dengan akun NASA Earthdata, dan `smoke-video` membaca siaran data terbuka secara
+langsung.
+
+## Untuk server: akun layanan {#sec-earth-engine-server}
+
+**Lewati bagian ini kalau Anda bekerja di laptop sendiri.** Langkah 5 sudah cukup.
+
+Server yang bekerja sendiri tengah malam tidak bisa mengeklik **Allow** di peramban. Untuk itu ada
+**akun layanan** (*service account*): identitas khusus program, dengan berkas kunci
+berformat JSON.
+
+1. Buka **Google Cloud Console**, lalu pilih menu **IAM & Admin → Service accounts**. Pilih
+   proyek yang sudah terdaftar di Langkah 4.
+2. Klik **+ CREATE SERVICE ACCOUNT** dan ikuti isiannya. Akun ini memerlukan izin memakai
+   Earth Engine; dokumentasinya menyebut peran **Earth Engine Resource Viewer**, dan
+   kadang juga **Service Usage Consumer**.
+3. Di daftar akun, buka menu tiga titik di baris akun itu, lalu pilih
+   **Create key → JSON**. Sebuah berkas terunduh.
+4. Pindahkan berkas itu ke folder yang hanya bisa dibaca oleh Anda, **di luar** folder
+   proyek dan di luar Git.
+5. Beri tahu `earthchange` letaknya, dengan salah satu dari dua cara. Lewat variabel
+   lingkungan, yang berlaku untuk semua run di terminal itu:
+
+::: {.panel-tabset group="os"}
+## macOS / Linux
+
+```bash
+export EARTHCHANGE_EE_KEY="/path/ke/kunci.json"
+```
+
+## Windows
+
+```bat
+set "EARTHCHANGE_EE_KEY=C:\path\ke\kunci.json"
+```
+:::
+
+Atau langsung di pemanggilannya:
+
+```python
+ec.run("deforestation", out_dir="uji-server",
+       lat=-3.333, lon=122.25, radius=5,
+       ee_key="/path/ke/kunci.json")
+```
+
+Kalau beberapa kunci tersedia sekaligus, `earthchange` memakai yang pertama ditemukan dengan
+urutan ini: `ee_key`, lalu `EARTHCHANGE_EE_KEY`, lalu berkas kunci di lokasi bawaannya, dan
+terakhir izin pribadi dari `earthengine authenticate`. Baris `GEE: …` di awal setiap run
+menyebutkan mana yang terpakai.
+
+::: {.callout-important}
+## Kunci adalah kata sandi
+Siapa pun yang memegang berkas itu bisa memakai jatah proyek Anda. Jangan menaruhnya di
+notebook, di repositori, di surel, atau di grup percakapan. Baris `GEE: …` memuat alamat akun
+layanan dan letak kuncinya, jadi hapus baris itu sebelum membagikan notebook. Kalau
+kunci terlanjur tersebar, hapus kuncinya di halaman **Service accounts**, lalu buat yang
+baru. Untuk server di Google Cloud, Google menyarankan cara tanpa berkas kunci, yaitu
+*Application Default Credentials*.
+:::
+
+::: {.coba}
+1. ★ Dari `images_used`, cari tanggal citra 2023 dengan awan paling sedikit. Berapa persen
+   awannya?
+2. ★★ Jalankan kedua backend untuk tempat yang Anda kenal, dengan `radius=3`. Hitung berapa
+   persen area yang turun menurut keduanya, dan berapa yang hanya menurut salah satunya. Di mana
+   letak ketidaksepakatannya?
+3. ★★★ Bulan lalu Anda melaporkan 4,5% kepada atasan, dihitung dengan versi 0.4.0. Sekarang
+   angkanya `{python} koma(a["pct_affected"])`%. Tulis dua kalimat ralat yang jujur, dan
+   yang tidak membuat pembacanya mengira hutannya tumbuh kembali.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- Earth Engine memerlukan tiga hal: proyek Google Cloud yang terdaftar, izin dari
+  `earthengine authenticate`, dan `earthengine set_project`.
+- Pemakaian nonkomersial tidak ditagih, tetapi berkuota dan perlu diverifikasi ulang secara
+  berkala.
+- Run lewat Earth Engine menyimpan pratinjau citra, tanggal, dan jumlah pengamatan jernih.
+- Dua backend sepakat pada bercaknya; yang diperselisihkan kebanyakan hanya piksel di tepinya.
+- Membandingkan dua sumber juga menguji alatnya. Di bab ini cara itu menemukan sebuah bug.
+- **Batasan yang harus diingat:** dua pengolahan yang sepakat tetap berasal dari satelit yang
+  sama. Itu bukan bukti lapangan.
+:::
+
+Sekarang Anda punya dua sumber data dan satu pembanding yang bisa dipercaya. Berikutnya kita
+mengganti pengaturannya satu per satu, dan melihat apa yang ikut berubah: @sec-konsep.

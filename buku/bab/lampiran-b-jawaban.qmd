@@ -1,0 +1,36 @@
+---
+jupyter: python3
+---
+
+# Petunjuk dan jawaban latihan {#sec-jawaban}
+
+```{python}
+#| include: false
+import _siapkan
+import os
+# Sel jawaban ditulis persis seperti di folder kerja pembaca (lihat bab 4):
+# ec.Run("nama-folder", []) harus terbaca relatif terhadap folder hasil buku.
+os.chdir(_siapkan.HASIL)
+```
+
+Lampiran ini memuat petunjuk dan jawaban untuk kotak **Coba Sendiri** di tiap bab. Kerjakan dulu latihannya; buka halaman ini hanya bila sudah mencoba.
+
+::: {.callout-note}
+## Sel yang membaca, dan sel yang mengunduh
+Sel dengan `ec.Run("nama-folder", [])`, huruf R besar, hanya membuka folder yang sudah Anda
+buat di bab yang bersangkutan. Tidak ada yang diunduh. Sel dengan `ec.run(...)`, huruf r
+kecil, menjalankan analisis **baru**: ia mengunduh data dan butuh waktu, dan kebanyakan
+butuh akun Earth Engine.
+:::
+
+{{< include _jawaban-dasar-a.qmd >}}
+
+{{< include _jawaban-dasar-b.qmd >}}
+
+{{< include _jawaban-dasar-c.qmd >}}
+
+{{< include _jawaban-tema-a.qmd >}}
+
+{{< include _jawaban-tema-b.qmd >}}
+
+{{< include _jawaban-kasus.qmd >}}

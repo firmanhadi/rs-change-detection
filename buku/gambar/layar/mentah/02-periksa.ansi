@@ -1,0 +1,59 @@
+[0m[27m[24m[J(base) nama@komputer ~ % [K[?2004hcconda activate earthchange[?2004l
+[0m[27m[24m[J(earthchange) nama@komputer ~ % [K[?2004hppip show earthchange[?2004l
+Name: earthchange
+Version: 0.4.1
+Summary: Multipurpose satellite environmental monitoring and change detection: fire danger, smoke exposure, drought, heat, flood and land change, via Google Earth Engine or Microsoft Planetary Computer.
+Home-page: https://github.com/firmanhadi/rs-change-detection
+Author: 
+Author-email: Firman Hadi <firmanhadi21@lecturer.undip.ac.id>
+License: MIT
+Location: /private/tmp/ecbook/rumah/miniforge3/envs/earthchange/lib/python3.12/site-packages
+Requires: requests
+Required-by: 
+[0m[27m[24m[J(earthchange) nama@komputer ~ % [K[?2004heearthchange --list[?2004l
+Available scenarios (-s):
+
+  deforestation  Deforestation — vegetation loss (Sentinel-2 NDVI)
+  mining         Mining — radar temporal (SIRAD) + NDVI loss (S1 + S2)
+  new-openings   New openings — ground stripped since a baseline, patch by patch, pits told from fields, with dated close-ups (Sentinel-2 + S1)
+  urbanization   Urbanisation — built-up gain (Sentinel-2 NDBI)
+  urban-trend    Urban growth timing — NDBI over 3 epochs (Landsat)
+  urban-history  Urban history — built-up by decade since 1980 (GHSL + Landsat)
+  flood          Flood — SAR water extent, event vs baseline (Sentinel-1 VV)
+  disturbance    Disturbance — flood/landslide impact via SAR VH change (Sentinel-1)
+  insar          InSAR — coherence change (damage proxy) or line-of-sight displacement, from Sentinel-1 SLC via ASF HyP3
+  insar-series   InSAR time series — line-of-sight velocity from a stack of interferograms (Sentinel-1 SLC via ASF HyP3)
+  smoke-track    Smoke trajectories — air-parcel paths from the fires (kinematic, or HYSPLIT with --engine hysplit)
+  drought-paddy  Paddy drought — planting delay (Sentinel-1), water adequacy (WaPOR ETa vs Kc x ET0) and a 7-day rainfall outlook (GFS)
+  drought-paddy-island Paddy drought for a whole island — tiled, resumable, mosaicked, with an island web bundle
+  smoke-dispersion Smoke dispersion — HYSPLIT concentration field, not just trajectories
+  smoke-exposure Smoke exposure — person-days by ISPU class, per district, with age split
+  smoke-video    Wildfire smoke map video — 3-D terrain + CAMS smoke + FIRMS fires (no GEE)
+  fire-record    Fire-season accountability record — danger, hotspots & burned area by zone
+  fire-danger    Fire danger rating — Canadian FWI System (ERA5-Land)
+  imagery        Imagery — source GeoTIFF + previews, no change detection
+  burn           Burn severity — dNBR (Sentinel-2)
+  water          Surface-water change (Sentinel-2 NDWI)
+  coastline      Coastline — sea boundary & shoreline change (Sentinel-1 SAR)
+  transit-access Transit access — % population near public transport (SDG 11.2.1, WorldPop + OSM)
+  island-heat    Island heat — SST + LST + wet-bulb trends for small islands (OISST/Landsat/ERA5)
+  urban-heat     Urban heat island — SUHII + hot-spot map + decadal trend (GHSL + Landsat LST)
+  forest-history Forest history — multi-epoch deforestation, year-of-loss map + trajectory (S2/Landsat NDVI)
+  forest-account Forest account — tree-cover loss by year, primary forest and driver (Hansen GFC, WRI/Google drivers), per regency; optional open ground (Dynamic World)
+  embeddings     Embeddings — change, similarity, few-shot classes and clusters from AlphaEarth (Earth Engine) or TESSERA (geotessera) annual embeddings
+  timelapse      Timelapse — one cloud-free true-colour frame per year, as PNGs + MP4 (Landsat since 1984, or Sentinel-2)
+  haze           Haze — smoke & air quality from fires: PM2.5 + aerosol index + hotspots (CAMS/S5P/FIRMS)
+  drought        Drought — rainfall deficit (CHIRPS), vegetation health (MODIS VCI/TCI/VHI) & ENSO state (OISST)
+  fire-history   Fire history — burned area per year, recurrence map & fire season (MODIS + FIRMS)
+  fire-national  Fire recurrence, national — how often every pixel burned and how much of it is peat, province by province (MODIS + FIRMS)
+  fire-zones     Fire recurrence per zone — burned & repeat-burn area inside any polygon layer (KHG, concessions), from a fire-national run
+  fire-hotspot   Fire hotspot brief — last N days of active fire by admin unit and forest function, as printable JPEG pages (FIRMS)
+  population-change Population change — two GHSL epochs, gained/lost/present map + 3D spike forest (GHS_POP)
+
+Built-up methods (--method) · Sentinel-2: NDBI, UI, BU, IBI
+                            · Landsat (thermal, auto): NDISI, EBBI
+
+Location: --lat LAT --lon LON  |  -l 'lat,lon'  |  --city 'Name, Country'  |  --site NAME
+[0m[27m[24m[J(earthchange) nama@komputer ~ % [K[?2004hppython -c "import earthchange as ec; print(ec.run)"[?2004l
+<function run at 0x105212020>
+[0m[27m[24m[J(earthchange) nama@komputer ~ % [K[?2004h

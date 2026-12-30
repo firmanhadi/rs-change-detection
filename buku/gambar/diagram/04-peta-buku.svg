@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="550.26pt" height="286.272pt" viewBox="0 0 550.26 286.272" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-30T22:48:10.854292</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.1, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 286.272 
+L 550.26 286.272 
+L 550.26 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 24.5694 171.9648 
+L 105.1446 171.9648 
+Q 110.799 171.9648 110.799 166.0512 
+L 110.799 63.3024 
+Q 110.799 57.3888 105.1446 57.3888 
+L 24.5694 57.3888 
+Q 18.915 57.3888 18.915 63.3024 
+L 18.915 166.0512 
+Q 18.915 171.9648 24.5694 171.9648 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #e8f3ee; stroke: #1a5e47; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 129.5292 171.9648 
+L 210.1044 171.9648 
+Q 215.7588 171.9648 215.7588 166.0512 
+L 215.7588 63.3024 
+Q 215.7588 57.3888 210.1044 57.3888 
+L 129.5292 57.3888 
+Q 123.8748 57.3888 123.8748 63.3024 
+L 123.8748 166.0512 
+Q 123.8748 171.9648 129.5292 171.9648 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #eaf5f6; stroke: #0e6b74; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 234.489 171.9648 
+L 315.0642 171.9648 
+Q 320.7186 171.9648 320.7186 166.0512 
+L 320.7186 63.3024 
+Q 320.7186 57.3888 315.0642 57.3888 
+L 234.489 57.3888 
+Q 228.8346 57.3888 228.8346 63.3024 
+L 228.8346 166.0512 
+Q 228.8346 171.9648 234.489 171.9648 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #eff3f5; stroke: #2f4858; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 339.4488 171.9648 
+L 420.024 171.9648 
+Q 425.6784 171.9648 425.6784 166.0512 
+L 425.6784 63.3024 
+Q 425.6784 57.3888 420.024 57.3888 
+L 339.4488 57.3888 
+Q 333.7944 57.3888 333.7944 63.3024 
+L 333.7944 166.0512 
+Q 333.7944 171.9648 339.4488 171.9648 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #fcf1eb; stroke: #a6461b; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 444.4086 171.9648 
+L 524.9838 171.9648 
+Q 530.6382 171.9648 530.6382 166.0512 
+L 530.6382 63.3024 
+Q 530.6382 57.3888 524.9838 57.3888 
+L 444.4086 57.3888 
+Q 438.7542 57.3888 438.7542 63.3024 
+L 438.7542 166.0512 
+Q 438.7542 171.9648 444.4086 171.9648 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #f1effa; stroke: #493f84; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 24.5694 263.256 
+L 525.6906 263.256 
+Q 531.345 263.256 531.345 257.3424 
+L 531.345 198.2064 
+Q 531.345 192.2928 525.6906 192.2928 
+L 24.5694 192.2928 
+Q 18.915 192.2928 18.915 198.2064 
+L 18.915 257.3424 
+Q 18.915 263.256 24.5694 263.256 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #fdf5e8; stroke: #c47314; stroke-width: 1.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 73.3386 235.536 
+L 476.2146 235.536 
+" clip-path="url(#pb73844aaa0)" style="fill: none; stroke-dasharray: 7.4,3.2; stroke-dashoffset: 0; stroke: #c47314; stroke-width: 2"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #1d2420" x="15.381" y="26.1464" transform="rotate(-0 15.381 26.1464)">Peta buku: lima bagian dan kasus berlanjut</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #53625b" x="15.381" y="42.056" transform="rotate(-0 15.381 42.056)">Satu lokasi (Konawe Utara, Sulawesi Tenggara) dipakai berulang agar pola kerjanya melekat sebelum Anda memilih wilayah sendiri</text>
+   </g>
+   <g id="patch_8">
+    <path d="M 23.8626 84.7392 
+L 105.8514 84.7392 
+Q 110.799 84.7392 110.799 79.5648 
+L 110.799 62.5632 
+Q 110.799 57.3888 105.8514 57.3888 
+L 23.8626 57.3888 
+Q 18.915 57.3888 18.915 62.5632 
+L 18.915 79.5648 
+Q 18.915 84.7392 23.8626 84.7392 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #1a5e47; stroke: #1a5e47; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 128.8224 84.7392 
+L 210.8112 84.7392 
+Q 215.7588 84.7392 215.7588 79.5648 
+L 215.7588 62.5632 
+Q 215.7588 57.3888 210.8112 57.3888 
+L 128.8224 57.3888 
+Q 123.8748 57.3888 123.8748 62.5632 
+L 123.8748 79.5648 
+Q 123.8748 84.7392 128.8224 84.7392 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #0e6b74; stroke: #0e6b74; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 233.7822 84.7392 
+L 315.771 84.7392 
+Q 320.7186 84.7392 320.7186 79.5648 
+L 320.7186 62.5632 
+Q 320.7186 57.3888 315.771 57.3888 
+L 233.7822 57.3888 
+Q 228.8346 57.3888 228.8346 62.5632 
+L 228.8346 79.5648 
+Q 228.8346 84.7392 233.7822 84.7392 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #2f4858; stroke: #2f4858; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 338.742 84.7392 
+L 420.7308 84.7392 
+Q 425.6784 84.7392 425.6784 79.5648 
+L 425.6784 62.5632 
+Q 425.6784 57.3888 420.7308 57.3888 
+L 338.742 57.3888 
+Q 333.7944 57.3888 333.7944 62.5632 
+L 333.7944 79.5648 
+Q 333.7944 84.7392 338.742 84.7392 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #a6461b; stroke: #a6461b; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 443.7018 84.7392 
+L 525.6906 84.7392 
+Q 530.6382 84.7392 530.6382 79.5648 
+L 530.6382 62.5632 
+Q 530.6382 57.3888 525.6906 57.3888 
+L 443.7018 57.3888 
+Q 438.7542 57.3888 438.7542 62.5632 
+L 438.7542 79.5648 
+Q 438.7542 84.7392 443.7018 84.7392 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #493f84; stroke: #493f84; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 8.5px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #a6461b" x="28.4568" y="205.3912" transform="rotate(-0 28.4568 205.3912)">KASUS BERLANJUT · KONAWE UTARA, SULAWESI TENGGARA</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #dff5eb" x="23.8626" y="69.0984" transform="rotate(-0 23.8626 69.0984)">BAGIAN I</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 7.3px; font-family: 'IBM Plex Sans'; text-anchor: end; fill: #dff5eb" x="105.8514" y="69.0424" transform="rotate(-0 105.8514 69.0424)">Bab 1–7</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #ffffff" x="23.8626" y="80.6624" transform="rotate(-0 23.8626 80.6624)">Mulai dari Nol</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(24.5694 112.7328)">Instalasi, run pertama</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(24.5694 124.1728)">(MPC tanpa akun),</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(24.5694 135.59655)">baca hasil &amp; QGIS,</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(24.5694 146.764675)">Earth Engine, pola API</text>
+   </g>
+   <g id="patch_13">
+    <path d="M 114.564746 114.3072 
+Q 117.336303 114.3072 118.77223 114.3072 
+" clip-path="url(#pb73844aaa0)" style="fill: none; stroke: #53625b; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 112.27223 110.3072 
+L 118.77223 114.3072 
+L 112.27223 118.3072 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #53625b; stroke: #53625b; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #dff5eb" x="128.8224" y="69.0984" transform="rotate(-0 128.8224 69.0984)">BAGIAN II</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 7.3px; font-family: 'IBM Plex Sans'; text-anchor: end; fill: #dff5eb" x="210.8112" y="69.0424" transform="rotate(-0 210.8112 69.0424)">Bab 8–13</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #ffffff" x="128.8224" y="80.6624" transform="rotate(-0 128.8224 80.6624)">Praktikum Tema</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(129.5292 112.684675)">Vegetasi, tambang &amp;</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(129.5292 124.0928)">bukaan baru, api,</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(129.5292 135.4528)">air &amp; pesisir, kota,</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(129.5292 146.8128)">iklim &amp; panas</text>
+   </g>
+   <g id="patch_14">
+    <path d="M 219.524546 114.3072 
+Q 222.296103 114.3072 223.73203 114.3072 
+" clip-path="url(#pb73844aaa0)" style="fill: none; stroke: #53625b; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 217.23203 110.3072 
+L 223.73203 114.3072 
+L 217.23203 118.3072 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #53625b; stroke: #53625b; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #dff5eb" x="233.7822" y="69.0984" transform="rotate(-0 233.7822 69.0984)">BAGIAN III</text>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 7.3px; font-family: 'IBM Plex Sans'; text-anchor: end; fill: #dff5eb" x="315.771" y="69.0424" transform="rotate(-0 315.771 69.0424)">Bab 14–17</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #ffffff" x="233.7822" y="80.6624" transform="rotate(-0 233.7822 80.6624)">Studi Kasus</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(234.489 112.7328)">Karhutla provinsi,</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(234.489 124.044675)">asap Palangka Raya,</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(234.489 135.4528)">populasi Jawa,</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(234.489 146.8128)">pulau kecil</text>
+   </g>
+   <g id="patch_15">
+    <path d="M 324.484346 114.3072 
+Q 327.255903 114.3072 328.69183 114.3072 
+" clip-path="url(#pb73844aaa0)" style="fill: none; stroke: #53625b; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 322.19183 110.3072 
+L 328.69183 114.3072 
+L 322.19183 118.3072 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #53625b; stroke: #53625b; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #dff5eb" x="338.742" y="69.0984" transform="rotate(-0 338.742 69.0984)">BAGIAN IV</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 7.3px; font-family: 'IBM Plex Sans'; text-anchor: end; fill: #dff5eb" x="420.7308" y="69.0424" transform="rotate(-0 420.7308 69.0424)">Bab 18–20</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #ffffff" x="338.742" y="80.6624" transform="rotate(-0 338.742 80.6624)">Kejujuran Data</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(339.4488 113.000925)">Keterbatasan citra,</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(339.4488 124.044675)">lapisan gambut,</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(339.4488 135.4528)">reproduksibilitas</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(339.4488 146.8128)">hasil &amp; laporan</text>
+   </g>
+   <g id="patch_16">
+    <path d="M 429.444146 114.3072 
+Q 432.215703 114.3072 433.65163 114.3072 
+" clip-path="url(#pb73844aaa0)" style="fill: none; stroke: #53625b; stroke-width: 1.4; stroke-linecap: round"/>
+    <path d="M 427.15163 110.3072 
+L 433.65163 114.3072 
+L 427.15163 118.3072 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #53625b; stroke: #53625b; stroke-width: 1.4; stroke-linecap: round"/>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 7.5px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #dff5eb" x="443.7018" y="69.0984" transform="rotate(-0 443.7018 69.0984)">BAGIAN V</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 7.3px; font-family: 'IBM Plex Sans'; text-anchor: end; fill: #dff5eb" x="525.6906" y="69.0424" transform="rotate(-0 525.6906 69.0424)">Bab 21</text>
+   </g>
+   <g id="text_22">
+    <text style="font-weight: 700; font-size: 9.2px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #ffffff" x="443.7018" y="80.6624" transform="rotate(-0 443.7018 80.6624)">Giliran Anda</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(444.4086 112.684675)">Proyek mini lengkap</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(444.4086 124.0928)">di kabupaten pilihan</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(444.4086 136.204675)">Anda sendiri</text>
+    <text style="font-size: 8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(444.4086 147.564675)">dari awal ke akhir</text>
+   </g>
+   <g id="patch_17">
+    <path d="M 64.857 189.926494 
+Q 64.857 183.05575 64.857 177.616037 
+" clip-path="url(#pb73844aaa0)" style="fill: none; stroke: #1a5e47; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 60.857 184.116037 
+L 64.857 177.616037 
+L 68.857 184.116037 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #1a5e47; stroke: #1a5e47; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 27.75 256.2336 
+L 118.9272 256.2336 
+Q 123.168 256.2336 123.168 251.7984 
+L 123.168 219.2736 
+Q 123.168 214.8384 118.9272 214.8384 
+L 27.75 214.8384 
+Q 23.5092 214.8384 23.5092 219.2736 
+L 23.5092 251.7984 
+Q 23.5092 256.2336 27.75 256.2336 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #ffffff; stroke: #1a5e47; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 169.8168 189.926494 
+Q 169.8168 183.05575 169.8168 177.616037 
+" clip-path="url(#pb73844aaa0)" style="fill: none; stroke: #0e6b74; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 165.8168 184.116037 
+L 169.8168 177.616037 
+L 173.8168 184.116037 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #0e6b74; stroke: #0e6b74; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 140.1312 256.2336 
+L 231.3084 256.2336 
+Q 235.5492 256.2336 235.5492 251.7984 
+L 235.5492 219.2736 
+Q 235.5492 214.8384 231.3084 214.8384 
+L 140.1312 214.8384 
+Q 135.8904 214.8384 135.8904 219.2736 
+L 135.8904 251.7984 
+Q 135.8904 256.2336 140.1312 256.2336 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #ffffff; stroke: #0e6b74; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 484.6962 189.926494 
+Q 484.6962 183.05575 484.6962 177.616037 
+" clip-path="url(#pb73844aaa0)" style="fill: none; stroke: #493f84; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 480.6962 184.116037 
+L 484.6962 177.616037 
+L 488.6962 184.116037 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #493f84; stroke: #493f84; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 430.626 256.2336 
+L 521.8032 256.2336 
+Q 526.044 256.2336 526.044 251.7984 
+L 526.044 219.2736 
+Q 526.044 214.8384 521.8032 214.8384 
+L 430.626 214.8384 
+Q 426.3852 214.8384 426.3852 219.2736 
+L 426.3852 251.7984 
+Q 426.3852 256.2336 430.626 256.2336 
+z
+" clip-path="url(#pb73844aaa0)" style="fill: #ffffff; stroke: #493f84; stroke-width: 1.3; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 8.3px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #1a5e47" x="73.3386" y="226.772" transform="rotate(-0 73.3386 226.772)">Bab 3–6</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 7px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(32.427975 239.749191)">deforestation (MPC → EE),</text>
+    <text style="font-size: 7px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(28.377272 248.6988)">baca hasil &amp; ubah parameter</text>
+   </g>
+   <g id="text_26">
+    <text style="font-weight: 700; font-size: 8.3px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #0e6b74" x="185.7198" y="226.772" transform="rotate(-0 185.7198 226.772)">Bab 9</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 7px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(148.697456 239.416691)">mining &amp; new-openings</text>
+    <text style="font-size: 7px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(150.008863 249.356691)">di lokasi Konawe Utara</text>
+   </g>
+   <g id="text_28">
+    <text style="font-weight: 700; font-size: 8.3px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #493f84" x="476.2146" y="226.772" transform="rotate(-0 476.2146 226.772)">Bab 21</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 7px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(444.918038 239.416691)">Ulangi alur penuh di</text>
+    <text style="font-size: 7px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(439.118428 248.6988)">kabupaten pilihan Anda</text>
+   </g>
+   <g id="text_30">
+    <g id="patch_23">
+     <path d="M 260.980106 249.292 
+L 400.954294 249.292 
+L 400.954294 221.78 
+L 260.980106 221.78 
+z
+" style="fill: #fdf5e8"/>
+    </g>
+    <text style="font-style: italic; font-size: 7.6px; font-family: 'IBM Plex Sans'; fill: #53625b" transform="translate(264.476106 232.534)">Diperluas ke studi kasus Indonesia (III)</text>
+    <text style="font-style: italic; font-size: 7.6px; font-family: 'IBM Plex Sans'; fill: #53625b" transform="translate(286.827825 242.794)">dan uji kejujuran data (IV)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pb73844aaa0">
+   <rect x="10.08" y="10.08" width="530.1" height="266.112"/>
+  </clipPath>
+ </defs>
+</svg>

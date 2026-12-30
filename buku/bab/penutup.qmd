@@ -1,0 +1,59 @@
+# Penutup {.unnumbered}
+
+Sampai juga di sini.
+
+Kalau Anda mengerjakan buku ini di depan komputer, bukan hanya membacanya, coba tengok
+sebentar folder `belajar-earthchange` Anda. Isinya sekarang berderet: peta, GeoTIFF,
+`stats.json`, beberapa percobaan yang gagal, dan beberapa yang berhasil setelah gagal.
+Semuanya buatan Anda, dari citra yang bisa diperiksa siapa saja.
+
+Beberapa hal yang sekarang bisa Anda lakukan sendiri:
+
+- menyiapkan komputer untuk analisis citra satelit, dengan atau tanpa akun Earth Engine;
+- menerjemahkan pertanyaan biasa ("sawah di sini ke mana?") menjadi skenario, lokasi,
+  dan dua periode;
+- membaca peta perubahan, menghitung luasnya dalam hektare, dan membukanya di QGIS;
+- mengubah satu pengaturan pada satu waktu, dan menjelaskan mengapa angkanya ikut
+  berubah;
+- mengatakan "saya tidak tahu" di tempat yang tepat, dengan alasan yang jelas.
+
+Yang terakhir itu sering dianggap kelemahan. Menurut saya justru itu tanda seseorang
+sudah paham alatnya.
+
+## Kalau hanya satu yang diingat {.unnumbered}
+
+Nama skenario bisa dicari lagi. Nama argumen ada di lembar contekan (@sec-contekan).
+Yang saya harap menetap cuma satu kalimat, dan Anda sudah bertemu dengannya di halaman
+depan:
+
+> Angka tanpa sumber dan tanpa batasan itu bukan bukti.
+
+Jadi setiap kali sebuah persentase keluar dari layar Anda, tanyakan empat hal sebelum
+membagikannya. Citranya dari sensor apa, dan berapa banyak? Periodenya kapan? Ambangnya
+berapa, dan siapa yang memilihnya? Apa yang **tidak** bisa dilihat oleh cara ini? Empat
+jawaban itu muat dalam dua kalimat. Tuliskan dua kalimat itu di bawah petanya, selalu.
+
+## Ke mana setelah ini {.unnumbered}
+
+**Kerjakan proyek akhirnya**, kalau belum. @sec-proyek menempuh rute lengkap untuk
+kabupaten pilihan Anda sendiri. Di situlah isi buku ini berubah dari latihan menjadi
+pekerjaan Anda.
+
+**Buka skenario yang belum Anda sentuh.** Daftar lengkapnya di @sec-daftar-skenario,
+dan setiap skenario punya bantuannya sendiri lewat `earthchange -s <nama> --help`.
+
+**Baca dokumentasinya.** Paket ini terus berubah, dan perubahan terbaru lebih dulu
+tercatat di [repositorinya](https://github.com/firmanhadi/rs-change-detection) daripada
+di buku.
+
+**Laporkan yang janggal.** Kalau sebuah perintah gagal, atau lebih penting lagi, kalau
+hasilnya keluar mulus tetapi menurut pengetahuan Anda tentang lapangan itu keliru,
+tuliskan di [halaman Issues](https://github.com/firmanhadi/rs-change-detection/issues).
+Sertakan perintah lengkapnya (`run.command` menuliskannya untuk Anda), isi `stats.json`,
+dan apa yang Anda ketahui dari lapangan. Orang yang mengenal tempatnya sering melihat
+kesalahan yang tidak mungkin terlihat dari orbit.
+
+Satelitnya akan lewat lagi dalam beberapa hari, dengan atau tanpa kita. Rekamannya
+terbuka untuk siapa saja. Sekarang Anda tahu cara membacanya.
+
+Selamat bekerja.

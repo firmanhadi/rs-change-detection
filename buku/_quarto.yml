@@ -30,15 +30,19 @@ book:
     right: "Dibuat dengan [Quarto](https://quarto.org) dan [earthchange](https://pypi.org/project/earthchange/)"
   chapters:
     - index.qmd
-    - part: "I · Dasar"
+    - part: "I · Mulai dari Nol"
       chapters:
         - bab/01-pengantar.qmd
         - bab/02-instalasi.qmd
-        - bab/03-konsep.qmd
-        - bab/04-perintah-singkat.qmd
-    - part: "II · Skenario"
+        - bab/03-run-pertama.qmd
+        - bab/04-membaca-hasil.qmd
+        - bab/05-earth-engine.qmd
+        - bab/06-konsep.qmd
+        - bab/07-perintah-singkat.qmd
+    - part: "II · Praktikum per Tema"
       chapters:
         - bab/10-vegetasi.qmd
+        - bab/15-bukaan-baru.qmd
         - bab/11-api.qmd
         - bab/12-air-pesisir.qmd
         - bab/13-kota-populasi.qmd
@@ -54,8 +58,16 @@ book:
         - bab/30-keterbatasan.qmd
         - bab/31-gambut.qmd
         - bab/32-reproduksibilitas.qmd
+    - part: "V · Giliran Anda"
+      chapters:
+        - bab/40-proyek-mini.qmd
+    - bab/penutup.qmd
     - bab/89-masalah.qmd
     - bab/90-referensi.qmd
+  appendices:
+    - bab/lampiran-a-contekan.qmd
+    - bab/lampiran-b-jawaban.qmd
+    - bab/lampiran-c-skenario.qmd
 
 bibliography: referensi.bib
 csl: apa.csl
@@ -64,12 +76,23 @@ language:
   crossref-eq-title: "Persamaan"
   crossref-eq-prefix: "Persamaan"
 
+filters:
+  - at: pre-ast
+    path: tabset-pdf.lua
+  - kotak.lua
+
 format:
   html:
     theme:
       light: [litera, theme.scss]
-      dark: [darkly, theme.scss]
+      dark: [darkly, theme.scss, theme-dark.scss]
+    respect-user-color-scheme: true
     css: gaya.css
+    grid:
+      sidebar-width: 220px
+      body-width: 820px
+      margin-width: 185px
+      gutter-width: 1.2rem
     toc: true
     toc-title: "Di halaman ini"
     number-sections: true
@@ -83,32 +106,30 @@ format:
     tbl-cap-location: top
   pdf:
     documentclass: scrbook
+    pdf-engine: lualatex
     papersize: a4
+    fontsize: 10.5pt
+    linestretch: 1.22
     lang: id
     geometry:
-      - top=25mm
+      - top=24mm
       - bottom=25mm
       - inner=28mm
       - outer=22mm
+      - headsep=8mm
+      - footskip=12mm
     colorlinks: true
+    linkcolor: ecHijau
+    urlcolor: ecHijau
+    citecolor: ecHijau
     number-sections: true
     number-depth: 3
     toc-depth: 2
-    fig-pos: 'H'
+    fig-pos: '!htbp'
     fig-align: center
     code-overflow: wrap
     include-in-header:
-      text: |
-        \usepackage{float}
-        % Bungkus baris kode yang panjang agar tidak keluar dari kotak/halaman
-        \usepackage{fvextra}
-        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
-        % Sampul depan sebagai halaman 1, sampul belakang sebagai halaman terakhir
-        \usepackage{pdfpages}
-        \AtBeginDocument{\includepdf[pages=1,fitpaper=true]{gambar/sampul-depan.pdf}\setcounter{page}{1}}
-        \AtEndDocument{\clearpage\includepdf[pages=1,fitpaper=true]{gambar/sampul-belakang.pdf}}
-        % Pemenggalan kata bahasa Indonesia (dibuat oleh hyphenation/buat.py)
-        \input{hyphenation/pemenggalan.tex}
+      - _gaya-pdf.tex
 
 lang: id
 jupyter: python3

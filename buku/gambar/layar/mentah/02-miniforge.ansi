@@ -1,0 +1,588 @@
+[0m[27m[24m[Jnama@komputer ~ % [K[?2004hbbash ~/Downloads/Miniforge3-Darwin-arm64.sh[?2004l
+
+Welcome to Miniforge3 26.11.0-0
+
+In order to continue the installation process, please review the license
+agreement.
+Please, press ENTER to continue
+>>> 
+[?1h=Miniforge installer code uses BSD-3-Clause license as stated below.
+
+Binary packages that come with it have their own licensing terms
+and by installing miniforge you agree to the licensing terms of individual
+packages as well. They include different OSI-approved licenses including
+the GNU General Public License and can be found in pkgs/<pkg-name>/info/licenses
+folders.
+
+Miniforge installer comes with a bootstrapping executable that is used
+when installing miniforge and is deleted after miniforge is installed.
+The bootstrapping executable uses micromamba, cli11, cpp-filesystem,
+curl, c-ares, krb5, libarchive, libev, lz4, nghttp2, openssl, libsolv,
+nlohmann-json, reproc and zstd which are licensed under BSD-3-Clause,
+MIT and OpenSSL licenses. Licenses and copyright notices of these
+projects can be found at the following URL.
+https://github.com/conda-forge/micromamba-feedstock/tree/master/recipe.
+
+=============================================================================
+
+Copyright (c) 2019-2022, conda-forge
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice,
+:[K[Kthis list of conditions and the following disclaimer in the documentation
+and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors
+may be used to endorse or promote products derived from this software without
+specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+[7m(END)[27m[K[K[K[?1l>
+Do you accept the license terms? [yes|no]
+>>> yes
+
+Miniforge3 will now be installed into this location:
+/private/tmp/ecbook/rumah-baru/miniforge3
+
+  - Press ENTER to confirm the location
+  - Press CTRL-C to abort the installation
+  - Or specify a different location below
+    Note: environment variables will NOT be expanded.
+
+[/private/tmp/ecbook/rumah-baru/miniforge3] >>> 
+PREFIX=/private/tmp/ecbook/rumah-baru/miniforge3
+/usr/bin/shasum
+Unpacking bootstrapper...
+Unpacking payload...
+Extracting bzip2-1.0.8-h4e30115_10.conda
+Extracting c-ares-1.34.9-h74c22ad_0.conda
+Extracting ca-certificates-2026.11.20-hbd8a1cb_0.conda
+Extracting icu-79.1-py311h7f96da7_0.conda
+Extracting libcxx-23.1.7-hc645fd0_0.conda
+Extracting libev-4.33-h1a92334_3.conda
+Extracting libexpat-2.11.0-h367fcd6_0.conda
+Extracting libffi-3.7.0-h47dc5ef_1.conda
+Extracting libiconv-1.18-he4c29f2_3.conda
+Extracting liblzma-5.8.5-hd9a3630_0.conda
+Extracting libmpdec-4.0.0-h84a0fba_2.conda
+Extracting libpython-3.14.11-h0af5753_100_cp314.conda
+Extracting libzlib-1.3.2-hd9a3630_4.conda
+Extracting lzo-2.10-h74c22ad_1003.conda
+Extracting ncurses-6.6-he64c551_1.conda
+Extracting nlohmann_json-abi-3.12.0-h0f90c79_2.conda
+Extracting pybind11-abi-11-hc364b38_1.conda
+Extracting python_abi-3.14-9_cp314.conda
+Extracting reproc-14.2.8.post0-hdca3b7d_0.conda
+Extracting tzdata-2026e-h5d301ff_0.conda
+Extracting cpp-expected-1.3.1-h3feff0a_1.conda
+Extracting fmt-12.1.0-h99e4e11_1.conda
+Extracting howardhinnant_date-3.0.5-h4ddebb9_0.conda
+Extracting libedit-3.1.20260512-pl5321h26f1114_0.conda
+Extracting libmsgpack-c-6.1.0-h784d473_7.conda
+Extracting libpsl-0.23.1-h697dbc8_4.conda
+Extracting libsolv-0.7.41-h2da27d0_0.conda
+Extracting libsqlite-3.55.0-he18a9e5_0.conda
+Extracting libxml2-16-2.15.4-ha49afa4_2.conda
+Extracting lz4-c-1.11.1-ha89b795_0.conda
+Extracting openssl-3.6.5-h55eecbc_0.conda
+Extracting readline-8.3-hf868849_2.conda
+Extracting reproc-cpp-14.2.8.post0-h2fd3d4c_0.conda
+Extracting simdjson-5.3.0-he80e296_0.conda
+Extracting tk-8.6.13-hbeba79b_4.conda
+Extracting yaml-cpp-0.8.0-h784d473_1.conda
+Extracting zstd-1.6.0-hc9dc16f_0.conda
+Extracting krb5-1.22.5-h1ffefc8_1.conda
+Extracting libnghttp2-1.71.0-hf8569fa_1.conda
+Extracting libssh2-1.11.1-hbf2880b_3.conda
+Extracting libxml2-2.15.4-h70d4af1_2.conda
+Extracting python-3.14.11-h44ed58d_100_cp314.conda
+Extracting spdlog-1.17.0-h760df91_2.conda
+Extracting libarchive-3.8.11-gpl_h8f0630e_102.conda
+Extracting libcurl-8.24.0-h48bb406_0.conda
+Extracting tomli-2.5.0-pyh5ded981_0.conda
+Extracting tomli-w-1.2.0-pyhd8ed1ab_0.conda
+Extracting libmamba-2.10.0-py314hc6d0598_5.conda
+Extracting menuinst-2.5.2-pyhba3e0a1_4.conda
+Extracting archspec-0.2.9-pyh5ded981_0.conda
+Extracting backports.zstd-1.9.0-py314h723298c_0.conda
+Extracting boltons-26.2.0-pyhd8ed1ab_0.conda
+Extracting cached_property-2.0.1-pyhcf101f3_0.conda
+Extracting certifi-2026.11.20-pyhd8ed1ab_0.conda
+Extracting charset-normalizer-3.5.1-pyhd8ed1ab_0.conda
+Extracting colorama-0.4.6-pyhd8ed1ab_1.conda
+Extracting conda-self-0.4.0-pyhd8ed1ab_0.conda
+Extracting cpython-3.14.11-py314hd8ed1ab_100.conda
+Extracting distro-1.9.0-pyhd8ed1ab_1.conda
+Extracting frozendict-2.5.1-pyhb5810a6_0.conda
+Extracting idna-3.22-pyh5ded981_0.conda
+Extracting lazy-importer-0.1.0-pyh5ded981_0.conda
+Extracting libmamba-spdlog-2.10.0-hdaad4df_5.conda
+Extracting mamba-2.10.0-hf4043bc_5.conda
+Extracting markupsafe-3.0.4-py314he08ecf6_5.conda
+Extracting msgpack-python-1.2.4-py314h1433326_1.conda
+Extracting packaging-26.4-pyhc364b38_0.conda
+Extracting pip-26.3.1-pyh145f28c_0.conda
+Extracting platformdirs-4.16.0-pyh5ded981_0.conda
+Extracting pluggy-1.7.0-pyh5ded981_0.conda
+Extracting pycosat-0.6.6-py314hcd3153d_6.conda
+Extracting pyproject_hooks-1.3.3-pyhd8ed1ab_0.conda
+Extracting python-installer-1.1.0-pyhe730653_0.conda
+Extracting ruamel.yaml.clib-0.2.15-py314hef190fd_6.conda
+Extracting setuptools-84.2.1-pyhe730653_0.conda
+Extracting tqdm-4.70.2-pyhfa0c392_0.conda
+Extracting truststore-0.10.5-pyh5ded981_0.conda
+Extracting typing_extensions-4.16.0-pyhcf101f3_0.conda
+Extracting urllib3-2.8.1-pyh5ded981_0.conda
+Extracting zipp-4.1.2-pyh5ded981_0.conda
+Extracting anyio-4.16.0-pyh5ded981_1.conda
+Extracting cached-property-2.0.1-pyhcf101f3_0.conda
+Extracting conda-package-streaming-0.13.0-pyhd8ed1ab_0.conda
+Extracting conda-pycosat-solver-26.10.0-pyh5ded981_0.conda
+Extracting h11-0.16.0-pyhcf101f3_1.conda
+Extracting importlib-metadata-10.2.0-pyh5ded981_0.conda
+Extracting jinja2-3.1.6-pyhcf101f3_1.conda
+Extracting libmambapy-2.10.0-py314h306c5f7_5.conda
+Extracting python-gil-3.14.11-h4df99d1_100.conda
+Extracting requests-2.34.2-pyhcf101f3_0.conda
+Extracting ruamel.yaml-0.19.1-pyhcf101f3_0.conda
+Extracting typing-extensions-4.16.0-h69aa097_0.conda
+Extracting typing-inspection-0.4.5-pyh5ded981_0.conda
+Extracting _python_abi3_support-1.0-hd8ed1ab_3.conda
+Extracting annotated-types-0.8.0-pyhd8ed1ab_0.conda
+Extracting conda-libmamba-solver-26.10.0-pyh5ded981_0.conda
+Extracting conda-package-handling-2.6.0-pyh5ded981_0.conda
+Extracting httpcore2-2.18.1-pyh5ded981_0.conda
+Extracting pydantic-core-2.50.5-py314h50bbb68_0.conda
+Extracting python-build-1.6.1-pyhc364b38_0.conda
+Extracting httpx2-2.18.1-pyhdcde35f_0.conda
+Extracting py-rattler-0.28.1-py311h1e0e963_0.conda
+Extracting pydantic-2.14.4-pyh5ded981_0.conda
+Extracting conda-rattler-solver-26.11.0-pyh5ded981_1.conda
+Extracting unearth-0.19.0-pyhd8ed1ab_0.conda
+Extracting conda-index-0.13.0-pyh5ded981_0.conda
+Extracting conda-pypi-26.12.0-pyh5ded981_0.conda
+Extracting conda-lockfiles-0.2.2-pyhd8ed1ab_0.conda
+Extracting conda-26.11.0-py314hb1e8f34_0.conda
+
+Installing base environment...
+
+Transaction
+
+  Prefix: /private/tmp/ecbook/rumah-baru/miniforge3
+
+  Updating specs:
+
+   - bzip2==1.0.8=h4e30115_10
+   - c-ares==1.34.9=h74c22ad_0
+   - ca-certificates==2026.11.20=hbd8a1cb_0
+   - icu==79.1=py311h7f96da7_0
+   - libcxx==23.1.7=hc645fd0_0
+   - libev==4.33=h1a92334_3
+   - libexpat==2.11.0=h367fcd6_0
+   - libffi==3.7.0=h47dc5ef_1
+   - libiconv==1.18=he4c29f2_3
+   - liblzma==5.8.5=hd9a3630_0
+   - libmpdec==4.0.0=h84a0fba_2
+   - libpython==3.14.11=h0af5753_100_cp314
+   - libzlib==1.3.2=hd9a3630_4
+   - lzo==2.10=h74c22ad_1003
+   - ncurses==6.6=he64c551_1
+   - nlohmann_json-abi==3.12.0=h0f90c79_2
+   - pybind11-abi==11=hc364b38_1
+   - python_abi==3.14=9_cp314
+   - reproc==14.2.8.post0=hdca3b7d_0
+   - tzdata==2026e=h5d301ff_0
+   - cpp-expected==1.3.1=h3feff0a_1
+   - fmt==12.1.0=h99e4e11_1
+   - howardhinnant_date==3.0.5=h4ddebb9_0
+   - libedit==3.1.20260512=pl5321h26f1114_0
+   - libmsgpack-c==6.1.0=h784d473_7
+   - libpsl==0.23.1=h697dbc8_4
+   - libsolv==0.7.41=h2da27d0_0
+   - libsqlite==3.55.0=he18a9e5_0
+   - libxml2-16==2.15.4=ha49afa4_2
+   - lz4-c==1.11.1=ha89b795_0
+   - openssl==3.6.5=h55eecbc_0
+   - readline==8.3=hf868849_2
+   - reproc-cpp==14.2.8.post0=h2fd3d4c_0
+   - simdjson==5.3.0=he80e296_0
+   - tk==8.6.13=hbeba79b_4
+   - yaml-cpp==0.8.0=h784d473_1
+   - zstd==1.6.0=hc9dc16f_0
+   - krb5==1.22.5=h1ffefc8_1
+   - libnghttp2==1.71.0=hf8569fa_1
+   - libssh2==1.11.1=hbf2880b_3
+   - libxml2==2.15.4=h70d4af1_2
+   - python==3.14.11=h44ed58d_100_cp314
+   - spdlog==1.17.0=h760df91_2
+   - libarchive==3.8.11=gpl_h8f0630e_102
+   - libcurl==8.24.0=h48bb406_0
+   - tomli==2.5.0=pyh5ded981_0
+   - tomli-w==1.2.0=pyhd8ed1ab_0
+   - libmamba==2.10.0=py314hc6d0598_5
+   - menuinst==2.5.2=pyhba3e0a1_4
+   - archspec==0.2.9=pyh5ded981_0
+   - backports.zstd==1.9.0=py314h723298c_0
+   - boltons==26.2.0=pyhd8ed1ab_0
+   - cached_property==2.0.1=pyhcf101f3_0
+   - certifi==2026.11.20=pyhd8ed1ab_0
+   - charset-normalizer==3.5.1=pyhd8ed1ab_0
+   - colorama==0.4.6=pyhd8ed1ab_1
+   - conda-self==0.4.0=pyhd8ed1ab_0
+   - cpython==3.14.11=py314hd8ed1ab_100
+   - distro==1.9.0=pyhd8ed1ab_1
+   - frozendict==2.5.1=pyhb5810a6_0
+   - idna==3.22=pyh5ded981_0
+   - lazy-importer==0.1.0=pyh5ded981_0
+   - libmamba-spdlog==2.10.0=hdaad4df_5
+   - mamba==2.10.0=hf4043bc_5
+   - markupsafe==3.0.4=py314he08ecf6_5
+   - msgpack-python==1.2.4=py314h1433326_1
+   - packaging==26.4=pyhc364b38_0
+   - pip==26.3.1=pyh145f28c_0
+   - platformdirs==4.16.0=pyh5ded981_0
+   - pluggy==1.7.0=pyh5ded981_0
+   - pycosat==0.6.6=py314hcd3153d_6
+   - pyproject_hooks==1.3.3=pyhd8ed1ab_0
+   - python-installer==1.1.0=pyhe730653_0
+   - ruamel.yaml.clib==0.2.15=py314hef190fd_6
+   - setuptools==84.2.1=pyhe730653_0
+   - tqdm==4.70.2=pyhfa0c392_0
+   - truststore==0.10.5=pyh5ded981_0
+   - typing_extensions==4.16.0=pyhcf101f3_0
+   - urllib3==2.8.1=pyh5ded981_0
+   - zipp==4.1.2=pyh5ded981_0
+   - anyio==4.16.0=pyh5ded981_1
+   - cached-property==2.0.1=pyhcf101f3_0
+   - conda-package-streaming==0.13.0=pyhd8ed1ab_0
+   - conda-pycosat-solver==26.10.0=pyh5ded981_0
+   - h11==0.16.0=pyhcf101f3_1
+   - importlib-metadata==10.2.0=pyh5ded981_0
+   - jinja2==3.1.6=pyhcf101f3_1
+   - libmambapy==2.10.0=py314h306c5f7_5
+   - python-gil==3.14.11=h4df99d1_100
+   - requests==2.34.2=pyhcf101f3_0
+   - ruamel.yaml==0.19.1=pyhcf101f3_0
+   - typing-extensions==4.16.0=h69aa097_0
+   - typing-inspection==0.4.5=pyh5ded981_0
+   - _python_abi3_support==1.0=hd8ed1ab_3
+   - annotated-types==0.8.0=pyhd8ed1ab_0
+   - conda-libmamba-solver==26.10.0=pyh5ded981_0
+   - conda-package-handling==2.6.0=pyh5ded981_0
+   - httpcore2==2.18.1=pyh5ded981_0
+   - pydantic-core==2.50.5=py314h50bbb68_0
+   - python-build==1.6.1=pyhc364b38_0
+   - httpx2==2.18.1=pyhdcde35f_0
+   - py-rattler==0.28.1=py311h1e0e963_0
+   - pydantic==2.14.4=pyh5ded981_0
+   - conda-rattler-solver==26.11.0=pyh5ded981_1
+   - unearth==0.19.0=pyhd8ed1ab_0
+   - conda-index==0.13.0=pyh5ded981_0
+   - conda-pypi==26.12.0=pyh5ded981_0
+   - conda-lockfiles==0.2.2=pyhd8ed1ab_0
+   - conda==26.11.0=py314hb1e8f34_0
+
+
+  Package                         Version  Build               Channel         Size
+─────────────────────────────────────────────────────────────────────────────────────
+  Install:
+─────────────────────────────────────────────────────────────────────────────────────
+
+  [32m+ _python_abi3_support   [0m           1.0  hd8ed1ab_3          conda-forge         
+  [32m+ annotated-types        [0m         0.8.0  pyhd8ed1ab_0        conda-forge         
+  [32m+ anyio                  [0m        4.16.0  pyh5ded981_1        conda-forge         
+  [32m+ archspec               [0m         0.2.9  pyh5ded981_0        conda-forge         
+  [32m+ backports.zstd         [0m         1.9.0  py314h723298c_0     conda-forge         
+  [32m+ boltons                [0m        26.2.0  pyhd8ed1ab_0        conda-forge         
+  [32m+ bzip2                  [0m         1.0.8  h4e30115_10         conda-forge         
+  [32m+ c-ares                 [0m        1.34.9  h74c22ad_0          conda-forge         
+  [32m+ ca-certificates        [0m    2026.11.20  hbd8a1cb_0          conda-forge         
+  [32m+ cached-property        [0m         2.0.1  pyhcf101f3_0        conda-forge         
+  [32m+ cached_property        [0m         2.0.1  pyhcf101f3_0        conda-forge         
+  [32m+ certifi                [0m    2026.11.20  pyhd8ed1ab_0        conda-forge         
+  [32m+ charset-normalizer     [0m         3.5.1  pyhd8ed1ab_0        conda-forge         
+  [32m+ colorama               [0m         0.4.6  pyhd8ed1ab_1        conda-forge         
+  [32m+ conda                  [0m       26.11.0  py314hb1e8f34_0     conda-forge         
+  [32m+ conda-index            [0m        0.13.0  pyh5ded981_0        conda-forge         
+  [32m+ conda-libmamba-solver  [0m       26.10.0  pyh5ded981_0        conda-forge         
+  [32m+ conda-lockfiles        [0m         0.2.2  pyhd8ed1ab_0        conda-forge         
+  [32m+ conda-package-handling [0m         2.6.0  pyh5ded981_0        conda-forge         
+  [32m+ conda-package-streaming[0m        0.13.0  pyhd8ed1ab_0        conda-forge         
+  [32m+ conda-pycosat-solver   [0m       26.10.0  pyh5ded981_0        conda-forge         
+  [32m+ conda-pypi             [0m       26.12.0  pyh5ded981_0        conda-forge         
+  [32m+ conda-rattler-solver   [0m       26.11.0  pyh5ded981_1        conda-forge         
+  [32m+ conda-self             [0m         0.4.0  pyhd8ed1ab_0        conda-forge         
+  [32m+ cpp-expected           [0m         1.3.1  h3feff0a_1          conda-forge         
+  [32m+ cpython                [0m       3.14.11  py314hd8ed1ab_100   conda-forge         
+  [32m+ distro                 [0m         1.9.0  pyhd8ed1ab_1        conda-forge         
+  [32m+ fmt                    [0m        12.1.0  h99e4e11_1          conda-forge         
+  [32m+ frozendict             [0m         2.5.1  pyhb5810a6_0        conda-forge         
+  [32m+ h11                    [0m        0.16.0  pyhcf101f3_1        conda-forge         
+  [32m+ howardhinnant_date     [0m         3.0.5  h4ddebb9_0          conda-forge         
+  [32m+ httpcore2              [0m        2.18.1  pyh5ded981_0        conda-forge         
+  [32m+ httpx2                 [0m        2.18.1  pyhdcde35f_0        conda-forge         
+  [32m+ icu                    [0m          79.1  py311h7f96da7_0     conda-forge         
+  [32m+ idna                   [0m          3.22  pyh5ded981_0        conda-forge         
+  [32m+ importlib-metadata     [0m        10.2.0  pyh5ded981_0        conda-forge         
+  [32m+ jinja2                 [0m         3.1.6  pyhcf101f3_1        conda-forge         
+  [32m+ krb5                   [0m        1.22.5  h1ffefc8_1          conda-forge         
+  [32m+ lazy-importer          [0m         0.1.0  pyh5ded981_0        conda-forge         
+  [32m+ libarchive             [0m        3.8.11  gpl_h8f0630e_102    conda-forge         
+  [32m+ libcurl                [0m        8.24.0  h48bb406_0          conda-forge         
+  [32m+ libcxx                 [0m        23.1.7  hc645fd0_0          conda-forge         
+  [32m+ libedit                [0m  3.1.20260512  pl5321h26f1114_0    conda-forge         
+  [32m+ libev                  [0m          4.33  h1a92334_3          conda-forge         
+  [32m+ libexpat               [0m        2.11.0  h367fcd6_0          conda-forge         
+  [32m+ libffi                 [0m         3.7.0  h47dc5ef_1          conda-forge         
+  [32m+ libiconv               [0m          1.18  he4c29f2_3          conda-forge         
+  [32m+ liblzma                [0m         5.8.5  hd9a3630_0          conda-forge         
+  [32m+ libmamba               [0m        2.10.0  py314hc6d0598_5     conda-forge         
+  [32m+ libmamba-spdlog        [0m        2.10.0  hdaad4df_5          conda-forge         
+  [32m+ libmambapy             [0m        2.10.0  py314h306c5f7_5     conda-forge         
+  [32m+ libmpdec               [0m         4.0.0  h84a0fba_2          conda-forge         
+  [32m+ libmsgpack-c           [0m         6.1.0  h784d473_7          conda-forge         
+  [32m+ libnghttp2             [0m        1.71.0  hf8569fa_1          conda-forge         
+  [32m+ libpsl                 [0m        0.23.1  h697dbc8_4          conda-forge         
+  [32m+ libpython              [0m       3.14.11  h0af5753_100_cp314  conda-forge         
+  [32m+ libsolv                [0m        0.7.41  h2da27d0_0          conda-forge         
+  [32m+ libsqlite              [0m        3.55.0  he18a9e5_0          conda-forge         
+  [32m+ libssh2                [0m        1.11.1  hbf2880b_3          conda-forge         
+  [32m+ libxml2                [0m        2.15.4  h70d4af1_2          conda-forge         
+  [32m+ libxml2-16             [0m        2.15.4  ha49afa4_2          conda-forge         
+  [32m+ libzlib                [0m         1.3.2  hd9a3630_4          conda-forge         
+  [32m+ lz4-c                  [0m        1.11.1  ha89b795_0          conda-forge         
+  [32m+ lzo                    [0m          2.10  h74c22ad_1003       conda-forge         
+  [32m+ mamba                  [0m        2.10.0  hf4043bc_5          conda-forge         
+  [32m+ markupsafe             [0m         3.0.4  py314he08ecf6_5     conda-forge         
+  [32m+ menuinst               [0m         2.5.2  pyhba3e0a1_4        conda-forge         
+  [32m+ msgpack-python         [0m         1.2.4  py314h1433326_1     conda-forge         
+  [32m+ ncurses                [0m           6.6  he64c551_1          conda-forge         
+  [32m+ nlohmann_json-abi      [0m        3.12.0  h0f90c79_2          conda-forge         
+  [32m+ openssl                [0m         3.6.5  h55eecbc_0          conda-forge         
+  [32m+ packaging              [0m          26.4  pyhc364b38_0        conda-forge         
+  [32m+ pip                    [0m        26.3.1  pyh145f28c_0        conda-forge         
+  [32m+ platformdirs           [0m        4.16.0  pyh5ded981_0        conda-forge         
+  [32m+ pluggy                 [0m         1.7.0  pyh5ded981_0        conda-forge         
+  [32m+ py-rattler             [0m        0.28.1  py311h1e0e963_0     conda-forge         
+  [32m+ pybind11-abi           [0m            11  hc364b38_1          conda-forge         
+  [32m+ pycosat                [0m         0.6.6  py314hcd3153d_6     conda-forge         
+  [32m+ pydantic               [0m        2.14.4  pyh5ded981_0        conda-forge         
+  [32m+ pydantic-core          [0m        2.50.5  py314h50bbb68_0     conda-forge         
+  [32m+ pyproject_hooks        [0m         1.3.3  pyhd8ed1ab_0        conda-forge         
+  [32m+ python                 [0m       3.14.11  h44ed58d_100_cp314  conda-forge         
+  [32m+ python-build           [0m         1.6.1  pyhc364b38_0        conda-forge         
+  [32m+ python-gil             [0m       3.14.11  h4df99d1_100        conda-forge         
+  [32m+ python-installer       [0m         1.1.0  pyhe730653_0        conda-forge         
+  [32m+ python_abi             [0m          3.14  9_cp314             conda-forge         
+  [32m+ readline               [0m           8.3  hf868849_2          conda-forge         
+  [32m+ reproc                 [0m  14.2.8.post0  hdca3b7d_0          conda-forge         
+  [32m+ reproc-cpp             [0m  14.2.8.post0  h2fd3d4c_0          conda-forge         
+  [32m+ requests               [0m        2.34.2  pyhcf101f3_0        conda-forge         
+  [32m+ ruamel.yaml            [0m        0.19.1  pyhcf101f3_0        conda-forge         
+  [32m+ ruamel.yaml.clib       [0m        0.2.15  py314hef190fd_6     conda-forge         
+  [32m+ setuptools             [0m        84.2.1  pyhe730653_0        conda-forge         
+  [32m+ simdjson               [0m         5.3.0  he80e296_0          conda-forge         
+  [32m+ spdlog                 [0m        1.17.0  h760df91_2          conda-forge         
+  [32m+ tk                     [0m        8.6.13  hbeba79b_4          conda-forge         
+  [32m+ tomli                  [0m         2.5.0  pyh5ded981_0        conda-forge         
+  [32m+ tomli-w                [0m         1.2.0  pyhd8ed1ab_0        conda-forge         
+  [32m+ tqdm                   [0m        4.70.2  pyhfa0c392_0        conda-forge         
+  [32m+ truststore             [0m        0.10.5  pyh5ded981_0        conda-forge         
+  [32m+ typing-extensions      [0m        4.16.0  h69aa097_0          conda-forge         
+  [32m+ typing-inspection      [0m         0.4.5  pyh5ded981_0        conda-forge         
+  [32m+ typing_extensions      [0m        4.16.0  pyhcf101f3_0        conda-forge         
+  [32m+ tzdata                 [0m         2026e  h5d301ff_0          conda-forge         
+  [32m+ unearth                [0m        0.19.0  pyhd8ed1ab_0        conda-forge         
+  [32m+ urllib3                [0m         2.8.1  pyh5ded981_0        conda-forge         
+  [32m+ yaml-cpp               [0m         0.8.0  h784d473_1          conda-forge         
+  [32m+ zipp                   [0m         4.1.2  pyh5ded981_0        conda-forge         
+  [32m+ zstd                   [0m         1.6.0  hc9dc16f_0          conda-forge         
+
+  Summary:
+
+  Install: 109 packages
+
+  Total download: 0 B
+
+─────────────────────────────────────────────────────────────────────────────────────
+
+
+[33m[1mwarning  libmamba[m Security Warning: This transaction includes executing package scripts (pre/post-link/unlink) if present. These scripts can contain arbitrary code. Please ensure you trust the package sources.
+
+Transaction starting
+[?25l[2K[0G[+] 0.0s
+[2K[1A[2K[0G[?25hLinking bzip2-1.0.8-h4e30115_10
+Linking c-ares-1.34.9-h74c22ad_0
+Linking ca-certificates-2026.11.20-hbd8a1cb_0
+Linking icu-79.1-py311h7f96da7_0
+Linking libcxx-23.1.7-hc645fd0_0
+Linking libev-4.33-h1a92334_3
+Linking libexpat-2.11.0-h367fcd6_0
+Linking libffi-3.7.0-h47dc5ef_1
+Linking libiconv-1.18-he4c29f2_3
+Linking liblzma-5.8.5-hd9a3630_0
+Linking libmpdec-4.0.0-h84a0fba_2
+Linking libpython-3.14.11-h0af5753_100_cp314
+Linking libzlib-1.3.2-hd9a3630_4
+Linking lzo-2.10-h74c22ad_1003
+Linking ncurses-6.6-he64c551_1
+Linking nlohmann_json-abi-3.12.0-h0f90c79_2
+Linking pybind11-abi-11-hc364b38_1
+Linking python_abi-3.14-9_cp314
+Linking reproc-14.2.8.post0-hdca3b7d_0
+Linking tzdata-2026e-h5d301ff_0
+Linking cpp-expected-1.3.1-h3feff0a_1
+Linking fmt-12.1.0-h99e4e11_1
+Linking howardhinnant_date-3.0.5-h4ddebb9_0
+Linking libedit-3.1.20260512-pl5321h26f1114_0
+Linking libmsgpack-c-6.1.0-h784d473_7
+Linking libpsl-0.23.1-h697dbc8_4
+Linking libsolv-0.7.41-h2da27d0_0
+Linking libsqlite-3.55.0-he18a9e5_0
+Linking libxml2-16-2.15.4-ha49afa4_2
+Linking lz4-c-1.11.1-ha89b795_0
+Linking openssl-3.6.5-h55eecbc_0
+Linking readline-8.3-hf868849_2
+Linking reproc-cpp-14.2.8.post0-h2fd3d4c_0
+Linking simdjson-5.3.0-he80e296_0
+Linking tk-8.6.13-hbeba79b_4
+Linking yaml-cpp-0.8.0-h784d473_1
+Linking zstd-1.6.0-hc9dc16f_0
+Linking krb5-1.22.5-h1ffefc8_1
+Linking libnghttp2-1.71.0-hf8569fa_1
+Linking libssh2-1.11.1-hbf2880b_3
+Linking libxml2-2.15.4-h70d4af1_2
+Linking python-3.14.11-h44ed58d_100_cp314
+Linking spdlog-1.17.0-h760df91_2
+Linking libarchive-3.8.11-gpl_h8f0630e_102
+Linking libcurl-8.24.0-h48bb406_0
+Linking tomli-2.5.0-pyh5ded981_0
+Linking tomli-w-1.2.0-pyhd8ed1ab_0
+Linking libmamba-2.10.0-py314hc6d0598_5
+Linking menuinst-2.5.2-pyhba3e0a1_4
+Linking archspec-0.2.9-pyh5ded981_0
+Linking backports.zstd-1.9.0-py314h723298c_0
+Linking boltons-26.2.0-pyhd8ed1ab_0
+Linking cached_property-2.0.1-pyhcf101f3_0
+Linking certifi-2026.11.20-pyhd8ed1ab_0
+Linking charset-normalizer-3.5.1-pyhd8ed1ab_0
+Linking colorama-0.4.6-pyhd8ed1ab_1
+Linking conda-self-0.4.0-pyhd8ed1ab_0
+Linking cpython-3.14.11-py314hd8ed1ab_100
+Linking distro-1.9.0-pyhd8ed1ab_1
+Linking frozendict-2.5.1-pyhb5810a6_0
+Linking idna-3.22-pyh5ded981_0
+Linking lazy-importer-0.1.0-pyh5ded981_0
+Linking libmamba-spdlog-2.10.0-hdaad4df_5
+Linking mamba-2.10.0-hf4043bc_5
+Linking markupsafe-3.0.4-py314he08ecf6_5
+Linking msgpack-python-1.2.4-py314h1433326_1
+Linking packaging-26.4-pyhc364b38_0
+Linking pip-26.3.1-pyh145f28c_0
+Linking platformdirs-4.16.0-pyh5ded981_0
+Linking pluggy-1.7.0-pyh5ded981_0
+Linking pycosat-0.6.6-py314hcd3153d_6
+Linking pyproject_hooks-1.3.3-pyhd8ed1ab_0
+Linking python-installer-1.1.0-pyhe730653_0
+Linking ruamel.yaml.clib-0.2.15-py314hef190fd_6
+Linking setuptools-84.2.1-pyhe730653_0
+Linking tqdm-4.70.2-pyhfa0c392_0
+Linking truststore-0.10.5-pyh5ded981_0
+Linking typing_extensions-4.16.0-pyhcf101f3_0
+Linking urllib3-2.8.1-pyh5ded981_0
+Linking zipp-4.1.2-pyh5ded981_0
+Linking anyio-4.16.0-pyh5ded981_1
+Linking cached-property-2.0.1-pyhcf101f3_0
+Linking conda-package-streaming-0.13.0-pyhd8ed1ab_0
+Linking conda-pycosat-solver-26.10.0-pyh5ded981_0
+Linking h11-0.16.0-pyhcf101f3_1
+Linking importlib-metadata-10.2.0-pyh5ded981_0
+Linking jinja2-3.1.6-pyhcf101f3_1
+Linking libmambapy-2.10.0-py314h306c5f7_5
+Linking python-gil-3.14.11-h4df99d1_100
+Linking requests-2.34.2-pyhcf101f3_0
+Linking ruamel.yaml-0.19.1-pyhcf101f3_0
+Linking typing-extensions-4.16.0-h69aa097_0
+Linking typing-inspection-0.4.5-pyh5ded981_0
+Linking _python_abi3_support-1.0-hd8ed1ab_3
+Linking annotated-types-0.8.0-pyhd8ed1ab_0
+Linking conda-libmamba-solver-26.10.0-pyh5ded981_0
+Linking conda-package-handling-2.6.0-pyh5ded981_0
+Linking httpcore2-2.18.1-pyh5ded981_0
+Linking pydantic-core-2.50.5-py314h50bbb68_0
+Linking python-build-1.6.1-pyhc364b38_0
+Linking httpx2-2.18.1-pyhdcde35f_0
+Linking py-rattler-0.28.1-py311h1e0e963_0
+Linking pydantic-2.14.4-pyh5ded981_0
+Linking conda-rattler-solver-26.11.0-pyh5ded981_1
+Linking unearth-0.19.0-pyhd8ed1ab_0
+Linking conda-index-0.13.0-pyh5ded981_0
+Linking conda-pypi-26.12.0-pyh5ded981_0
+Linking conda-lockfiles-0.2.2-pyhd8ed1ab_0
+Linking conda-26.11.0-py314hb1e8f34_0
+
+Transaction finished
+
+
+Do you wish to update your shell profile to automatically initialize conda?
+This will activate conda on startup and change the command prompt when activated.
+If you'd prefer that conda's base environment not be activated on startup,
+   run the following command when conda is activated:
+
+conda config --set auto_activate_base false
+
+Note: You can undo this later by running `conda init --reverse $SHELL`
+
+Proceed with initialization? [yes|no]
+[no] >>> yes
+no change     /private/tmp/ecbook/rumah-baru/miniforge3/condabin/conda
+no change     /private/tmp/ecbook/rumah-baru/miniforge3/bin/conda
+no change     /private/tmp/ecbook/rumah-baru/miniforge3/bin/activate
+no change     /private/tmp/ecbook/rumah-baru/miniforge3/bin/deactivate
+no change     /private/tmp/ecbook/rumah-baru/miniforge3/etc/profile.d/conda.sh
+no change     /private/tmp/ecbook/rumah-baru/miniforge3/etc/fish/conf.d/conda.fish
+no change     /private/tmp/ecbook/rumah-baru/miniforge3/shell/condabin/Conda.psm1
+no change     /private/tmp/ecbook/rumah-baru/miniforge3/shell/condabin/conda-hook.ps1
+no change     /private/tmp/ecbook/rumah-baru/miniforge3/lib/python3.14/site-packages/xontrib/conda.xsh
+no change     /private/tmp/ecbook/rumah-baru/miniforge3/etc/profile.d/conda.csh
+modified      /private/tmp/ecbook/rumah-baru/.zshrc
+
+==> For changes to take effect, close and re-open your current shell. <==
+
+Running `shell init`, which:
+ - modifies RC file: "/private/tmp/ecbook/rumah-baru/.zshrc"
+ - generates config for root prefix: [1m"/private/tmp/ecbook/rumah-baru/miniforge3"[0m
+ - sets mamba executable to: [1m"/private/tmp/ecbook/rumah-baru/miniforge3/bin/mamba"[0m
+The following has been added in your "/private/tmp/ecbook/rumah-baru/.zshrc" file
+[32m
+# >>> mamba initialize >>>
+# !! Contents within this block are managed by 'mamba shell init' !!
+export MAMBA_EXE='/private/tmp/ecbook/rumah-baru/miniforge3/bin/mamba';
+export MAMBA_ROOT_PREFIX='/private/tmp/ecbook/rumah-baru/miniforge3';
+__mamba_setup="$("$MAMBA_EXE" shell hook --shell zsh --root-prefix "$MAMBA_ROOT_PREFIX" 2> /dev/null)"
+if [ $? -eq 0 ]; then
+    eval "$__mamba_setup"
+else
+    alias mamba="$MAMBA_EXE"  # Fallback on help from mamba activate
+fi
+unset __mamba_setup
+# <<< mamba initialize <<<
+[0m
+Thank you for installing Miniforge3!
+[0m[27m[24m[Jnama@komputer ~ % [K[?2004h

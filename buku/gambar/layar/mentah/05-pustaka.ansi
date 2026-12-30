@@ -1,0 +1,13 @@
+[0m[27m[24m[J(base) nama@komputer ~ % [K[?2004hcconda activate earthchange[?2004l
+[0m[27m[24m[J(earthchange) nama@komputer ~ % [K[?2004hppip show earthengine-api[?2004l
+Name: earthengine-api
+Version: 1.7.57
+Summary: Earth Engine Python API
+Home-page: http://code.google.com/p/earthengine-api
+Author: 
+Author-email: Google LLC <noreply@google.com>
+License: Apache-2.0
+Location: /private/tmp/ecbook/rumah/miniforge3/envs/earthchange/lib/python3.12/site-packages
+Requires: google-api-python-client, google-auth, google-auth-httplib2, google-cloud-storage, httplib2, requests
+Required-by: 
+[0m[27m[24m[J(earthchange) nama@komputer ~ % [K[?2004h

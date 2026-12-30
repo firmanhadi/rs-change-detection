@@ -1,0 +1,538 @@
+---
+jupyter: python3
+---
+
+# Proyek akhir: kabupaten Anda sendiri {#sec-proyek}
+
+```{python}
+#| include: false
+import _siapkan
+```
+
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- mengubah rasa penasaran tentang satu tempat menjadi pertanyaan yang bisa dikerjakan;
+- memilih skenario dan wilayah, dan tahu apa yang dilakukan kalau wilayahnya terlalu luas
+  atau namanya tidak ditemukan;
+- memeriksa hasil Anda sendiri: apa yang bertahan ketika ambangnya digeser, dan apa yang
+  hilang;
+- menulis laporan satu halaman yang bisa diulang orang lain.
+
+**Yang Anda perlukan:** catatan tiga pertanyaan dari @sec-pengantar dan QGIS dari
+@sec-membaca-hasil. Akun Earth Engine tidak wajib. **Waktu:** satu hari kerja yang santai,
+atau empat malam.
+:::
+
+Sampai di sini saya yang memilih tempatnya, skenarionya, dan tanggalnya. Mulai halaman ini,
+Anda.
+
+Bab ini punya dua bagian. Yang pertama adalah **rute**: delapan langkah, masing-masing dengan
+keputusan yang harus Anda ambil. Yang kedua, mulai @sec-proyek-contoh, adalah **satu contoh
+yang dikerjakan sampai selesai**, lengkap dengan angka yang mula-mula tampak bagus dan
+ternyata berarti lain. Bacalah contohnya dulu sampai habis, baru kerjakan rutenya untuk
+tempat Anda.
+
+## Langkah 1 — Tulis pertanyaannya
+
+Buka catatan Anda dari @sec-pengantar. Kalau hilang, tulis lagi sekarang, **sebelum**
+membuka JupyterLab:
+
+1. Perubahan apa yang dicari?
+2. Antara kapan dan kapan?
+3. Seberapa besar wilayahnya, dan apa namanya?
+4. Hasil seperti apa yang akan membuat saya mengakui bahwa dugaan saya keliru?
+
+Nomor 4 paling sering dilewati, dan paling berharga. Tanpanya, hasil apa pun akan terasa
+membenarkan Anda.
+
+Keputusan di langkah ini: **apakah pertanyaannya bisa dijawab citra?** Satelit bisa melihat
+hijau berkurang, air bertambah, tanah terbuka, bekas api. Ia tidak bisa melihat pemilik,
+izin, niat, atau harga tanah. Kalau pertanyaan Anda memuat salah satunya, pisahkan: bagian
+yang bisa dilihat dikerjakan di sini, sisanya dikerjakan dengan dokumen dan wawancara.
+
+## Langkah 2 — Pilih skenario
+
+| Yang dicari | Mulai dari | Akun? | Bab |
+|-------------|------------|:-----:|-----|
+| Vegetasi hilang | `ec.short("hutan", …)` | tidak | @sec-singkat |
+| Bekas kebakaran | `ec.short("kebakaran", …)` | tidak | @sec-singkat |
+| Air bertambah | `ec.short("air", …)` | tidak | @sec-singkat |
+| Lahan terbangun | `ec.short("kota", …)` | tidak | @sec-singkat |
+| Genangan banjir | `ec.short("banjir", …)` | tidak | @sec-singkat |
+| Petak bukaan baru | `new-openings` | tidak wajib | @sec-bukaan |
+| Riwayat karhutla | `fire-history` | ya | @sec-api |
+| Asap | `haze` | ya | @sec-asap |
+| Penduduk | `population-change` | ya | @sec-kota |
+
+: Titik awal menurut pertanyaan {tbl-colwidths="[24,36,16,24]"}
+
+Kalau ragu, ambil lima baris pertama. Perintah singkat menghitung hektare **di dalam batas
+wilayah**, bukan persen dari petak, dan itu yang biasanya ditanyakan orang. Daftar lengkapnya
+ada di @sec-daftar-skenario.
+
+## Langkah 3 — Tentukan wilayahnya {#sec-proyek-wilayah}
+
+Mulailah dari **satu kecamatan**, meskipun yang Anda pikirkan satu kabupaten. Kecamatan
+selesai dalam hitungan menit, dan kekeliruan Anda ketahuan lebih cepat.
+
+| Anda punya | Pakai | Catatan |
+|------------|-------|---------|
+| Nama kecamatan | `ec.short("air", "Temayang, Bojonegoro", …)` | Selalu sertakan kabupatennya |
+| Berkas batas | `ec.short("air", "batas.geojson", …)` | `.gpkg` dan `.shp` juga bisa |
+| Koordinat | `ec.run(…, lat=…, lon=…, radius=…)` | Petak persegi, dihitung dalam persen |
+| Nama kabupaten | `ec.run(…, admin="Siak")` | Hanya sebagian skenario Earth Engine |
+
+: Empat cara menyebut wilayah {tbl-colwidths="[21,45,34]"}
+
+Baris terakhir perlu ditegaskan. `admin=` dikenal oleh skenario seperti `fire-history`,
+`haze`, dan `forest-account`. Skenario optik biasa (`deforestation`, `water`, `burn`,
+`urbanization`) **tidak** memakainya, dan `bbox` pun hanya diambil titik tengahnya di sana
+(@sec-konsep). Untuk keempatnya, pakai perintah singkat atau koordinat.
+
+::: {.macet judul="Kalau wilayahnya bermasalah"}
+- **`Wilayah '...' tidak ditemukan sebagai batas wilayah atau permukiman`.** Periksa
+  ejaannya, lalu tambahkan nama kabupatennya. Kalau tetap gagal, cari berkas batas dari
+  instansi Anda.
+- **`batas wilayah '...' tidak ada di OpenStreetMap`**, lalu disebut *lingkaran*. Tempatnya
+  ditemukan, tetapi hanya sebagai titik. Run tetap jalan memakai lingkaran. Luasnya **bukan**
+  luas kecamatan; tulis itu di laporan, atau pakai berkas batas.
+- **`Wilayah ini sangat luas (kotak analisis sekitar ... km ...)`.** Pilih satu kecamatan di
+  dalamnya. `force=True` memaksanya tetap jalan, dan bisa makan waktu berjam-jam.
+- **`TypeError: must be real number, not NoneType`** pada skenario optik. Anda memberi
+  `admin=` ke skenario yang memerlukan koordinat.
+:::
+
+Sebelum lanjut, periksa letaknya. Cari nama wilayah Anda di <https://www.openstreetmap.org>
+dan pastikan itu tempat yang Anda maksud. Dua kecamatan di provinsi berbeda bisa bernama
+sama; ceritanya ada di @sec-keterbatasan-nama.
+
+## Langkah 4 — Jalankan sekali, kecil dulu
+
+1. Buat notebook baru di folder `belajar-earthchange`, misalnya `proyek-saya.ipynb`.
+2. Di sel pertama, tulis keempat jawaban Langkah 1 sebagai komentar. Di situ Anda tidak bisa
+   pura-pura lupa.
+3. Jalankan skenarionya untuk satu kecamatan, dengan `out_dir` yang Anda beri nama sendiri.
+4. Selama menunggu, **jangan** mengubah pertanyaannya.
+
+## Langkah 5 — Baca, lalu curigai
+
+Buka peta sebelum membaca angkanya. Tanyakan lima hal:
+
+1. Apakah bentuk yang berubah masuk akal (petak, sungai, tepi hutan), atau seperti taburan
+   garam?
+2. Apakah tepi atau garis lurus panjangnya mengikuti jalur satelit, bukan mengikuti tanah?
+3. Berapa citra yang dipakai di tiap periode? Kalau hanya satu atau dua, awan mudah lolos.
+4. Berapa persen wilayah yang terpantau?
+5. Apakah ada hal yang sudah Anda ketahui di sana, dan apakah peta ini menemukannya?
+
+Pertanyaan nomor 5 adalah uji termurah yang Anda punya. Pilih wilayah yang paling tidak punya
+satu perubahan yang sudah Anda ketahui.
+
+## Langkah 6 — Uji kepekaannya, sekali
+
+Ubah **satu** hal: ambangnya, atau periodenya. Kalau kesimpulan Anda bertahan, tulislah
+dengan tenang. Kalau berubah, Anda baru saja menemukan batas dari yang bisa dikatakan, dan
+batas itu masuk ke laporan.
+
+Keputusan di langkah ini: jangan memilih ambang yang angkanya paling Anda sukai. Pilih
+sebelum melihat, atau laporkan keduanya.
+
+## Langkah 7 — Lihat di QGIS
+
+Tumpuk GeoTIFF-nya di atas OpenStreetMap seperti di @sec-membaca-hasil. Klik tiga bercak
+terbesar dan catat apa yang ada di bawahnya: sawah, sungai, permukiman, atau tidak jelas.
+
+## Langkah 8 — Tulis satu halaman {#sec-proyek-templat}
+
+Salin templat ini. Kalau tidak muat satu halaman, yang harus dipotong adalah pembukaannya,
+bukan batasannya.
+
+```markdown
+**Pertanyaan.** Satu kalimat, dengan tempat dan dua periode.
+
+**Data.** Satelit, sumber arsip, jumlah citra per periode.
+
+**Metode.** Skenario, indeks, ambang, batas wilayah dan asalnya.
+
+**Hasil.** Satu angka utama dari stats.json. Satu angka uji kepekaan.
+Yang bertahan dan yang tidak.
+
+**Peta.** Satu peta, dengan legenda dan skala.
+
+**Batasan.** Paling sedikit tiga. Satu di antaranya: apa yang TIDAK
+ditunjukkan data ini.
+
+**Cara mengulang.** Isi run.command, versi earthchange, tanggal run.
+```
+
+## Contoh sampai selesai: air baru di Temayang {#sec-proyek-contoh}
+
+Kecamatan Temayang ada di Kabupaten Bojonegoro, Jawa Timur. Alasan memilihnya sangat
+praktis: di sana ada perubahan yang jawabannya bisa dicocokkan. **Bendungan
+Gongseng** diresmikan pada 30 November 2021, dan menurut keterangan pemerintah
+[luas genangannya 390,6 hektare](https://setneg.go.id/baca/index/presiden_jokowi_resmikan_bendungan_tugu_dan_bendungan_gongseng_di_jawa_timur).
+Kalau cara kita benar, waduk itu harus muncul.
+
+### Pertanyaannya, ditulis dulu
+
+1. **Apa:** air permukaan yang bertambah.
+2. **Kapan:** 2019 (sebelum diresmikan) dibanding 2025 (sesudahnya).
+3. **Di mana:** Kecamatan Temayang.
+4. **Yang akan membuat dugaan saya keliru:** kalau air barunya menyebar tipis di mana-mana,
+   bukan mengumpul di satu tempat; atau kalau luasnya jauh dari 390,6 ha tanpa penjelasan.
+
+### Jalankan
+
+```{python}
+#| output: false
+import earthchange as ec
+proyek = ec.short("air", "Temayang, Bojonegoro", 2019, 2025,
+                  out_dir="proyek-temayang")
+```
+
+Waktu disiapkan untuk buku ini, run ini selesai dalam dua sampai tiga menit, tanpa akun.
+Ringkasannya:
+
+```{python}
+r = proyek.summary
+print(r["sumber_batas"])
+print("luas wilayah :", f"{r['luas_wilayah_ha']:,.0f} ha")
+print("berubah      :",
+      f"{r['persen_terpantau']:.1f}% dari yang terpantau")
+print("air baru     :", f"{r['terdampak_ha']:,.0f} ha")
+print("yang kuat    :", f"{r['kuat_ha']:,.0f} ha")
+```
+
+`persen_terpantau` adalah persentase yang berubah **dari wilayah yang terpantau**, bukan
+persentase wilayah yang terpantau. Namanya mudah menipu; saya cetak dengan kata lain supaya
+tidak salah kutip.
+
+### Buka foldernya
+
+1. Di panel kiri JupyterLab, klik dua kali folder `proyek-temayang`.
+2. Klik kanan `RINGKASAN.md`, pilih **Open With → Markdown Preview**. Ringkasan tampil
+   sebagai teks rapi, seperti di @fig-layar-40-01.
+3. Baca bagian **Batasan** sebelum bagian **Hasil**. Program sudah menuliskan sebagian
+   batasan untuk Anda.
+
+![Isi folder hasil dan `RINGKASAN.md` di JupyterLab. **1** daftar berkas; **2** angka utamanya; **3** batasan yang ditulis otomatis dan boleh Anda salin ke laporan.](../gambar/layar/40-01-ringkasan-jupyterlab.png){#fig-layar-40-01 .layar fig-alt="JupyterLab: di kiri daftar berkas folder proyek-temayang, di kanan pratinjau RINGKASAN.md dengan bagian Hasil dan Batasan."}
+
+Berhenti sebentar di angka utamanya. Tujuh ratusan hektare air baru, padahal luas genangan
+resmi waduknya 390,6 ha. Hampir dua kali lipat. Kalau laporannya ditulis sekarang,
+kalimatnya akan terdengar hebat, dan keliru.
+
+### Lihat petanya
+
+```{python}
+#| label: fig-proyek-peta
+#| fig-cap: "ΔNDWI Temayang dan sekitarnya, 2019 dibanding 2025. Garis hitam: batas kecamatan dari OpenStreetMap. Hijau tua: melewati ambang kuat 0,25. Hijau muda: hanya melewati ambang bawaan 0,10."
+#| fig-alt: "Peta Temayang. Dua kelompok hijau tua berbentuk waduk bercabang di bagian barat daya, satu di dalam batas kecamatan dan satu di tepi baratnya. Titik-titik hijau muda tersebar tipis di seluruh kecamatan."
+#| warning: false
+import json
+
+import matplotlib.pyplot as plt
+import numpy as np
+import rasterio
+from matplotlib.colors import ListedColormap
+
+with rasterio.open(proyek.tif()) as src:
+    dndwi, t, b = src.read(1), src.transform, src.bounds
+with open(proyek.path("wilayah.geojson")) as f:
+    batas = json.load(f)["geometry"]
+
+kelas = np.digitize(dndwi, [0.10, 0.25])       # 0, 1, atau 2
+warna = ListedColormap(["#f4f2ea", "#9fd18f", "#00553a"])
+fig, ax = plt.subplots(figsize=(6.4, 5.6), dpi=180)
+ax.imshow(kelas, cmap=warna, vmin=0, vmax=2, interpolation="nearest",
+          extent=[b.left, b.right, b.bottom, b.top])
+bagian = (batas["coordinates"] if batas["type"] == "Polygon"
+          else [p[0] for p in batas["coordinates"]])
+for cincin in bagian:
+    x, y = zip(*cincin)
+    ax.plot(x, y, color="black", linewidth=1.2)
+panah = dict(arrowstyle="-", color="black")
+ax.annotate("A", (111.918, -7.366), (111.945, -7.345), fontsize=13,
+            weight="bold", arrowprops=panah)
+ax.annotate("B", (111.858, -7.364), (111.846, -7.340), fontsize=13,
+            weight="bold", arrowprops=panah)
+ax.set_xlabel("bujur (°BT)")
+ax.set_ylabel("lintang (°)")
+ax.ticklabel_format(useOffset=False)
+ax.locator_params(axis="x", nbins=5)
+plt.show()
+```
+
+Tiga hal terlihat, dan tidak satu pun terbaca dari angkanya:
+
+- Ada gumpalan **A** di dalam kecamatan, dengan tepi bercabang seperti lembah yang tergenang.
+- Ada gumpalan **B** yang bentuknya serupa, tepat di batas barat.
+- Ada taburan hijau muda hampir di mana-mana.
+
+Gumpalan itu punya nama, dan namanya ada di peta umum. Letakkan hasil kita di atas
+OpenTopoMap, peta yang digambar dari data OpenStreetMap, lalu perbesar ke barat daya:
+
+```{python}
+#| label: fig-proyek-osm
+#| fig-cap: "Piksel dengan ambang kuat (garis tepi merah) di atas OpenTopoMap, dengan batas kecamatan (hitam). Kedua waduk punya nama. Dibuat dengan matplotlib dan contextily, bukan tangkapan layar. Data peta © kontributor OpenStreetMap, SRTM; gaya peta © OpenTopoMap (CC-BY-SA)."
+#| fig-alt: "Peta topografi bagian barat daya Temayang. Waduk Pacal di barat dan Waduk Gongseng di timur, keduanya bertumpuk dengan garis tepi piksel hasil analisis."
+#| warning: false
+import contextily as cx
+
+fig, ax = plt.subplots(figsize=(6.6, 4.0), dpi=180)
+ax.contour(kelas >= 2, levels=[0.5], colors="#d01c1c", linewidths=1.0,
+           extent=[b.left, b.right, b.bottom, b.top], origin="upper", zorder=4)
+for cincin in bagian:
+    x, y = zip(*cincin)
+    ax.plot(x, y, color="black", linewidth=1.5, zorder=3)
+ax.set_xlim(111.842, 111.932)
+ax.set_ylim(-7.396, -7.346)
+cx.add_basemap(ax, crs="EPSG:4326", zoom=14, attribution_size=6,
+               source=cx.providers.OpenTopoMap)
+ax.set_axis_off()
+plt.show()
+```
+
+**A** adalah Waduk Gongseng. **B** adalah **Waduk Pacal**, dan waduk itu
+[beroperasi sejak 1933](https://bojonegorokab.go.id/profil/daerah/geografi).
+
+Jadi "air baru" di B bukan waduk baru. Yang bertambah hanya airnya: tepi waduk yang di
+sebagian besar pengamatan 2019 kering, di sebagian besar pengamatan 2025 tergenang. Data ini tidak mengatakan
+sebabnya, dan saya tidak akan menebaknya di laporan.
+
+### Pisahkan dan uji ambangnya
+
+Sekarang satu perubahan saja: ambangnya. Kita hitung hektare untuk A, B, dan sisanya, pada tiga
+ambang. Batas kotaknya saya baca dari peta di atas.
+
+```{python}
+#| warning: false
+from rasterio.features import geometry_mask
+
+def koordinat(bentuk, t):
+    """Bujur, lintang, dan luas (ha) tiap piksel."""
+    baris, kolom = np.indices(bentuk)
+    lon = t.c + (kolom + 0.5) * t.a
+    lat = t.f + (baris + 0.5) * t.e
+    ha = (abs(t.a) * 111320 * np.cos(np.radians(lat))
+          * abs(t.e) * 110574 / 10_000)
+    return lon, lat, ha
+
+lon, lat, ha = koordinat(dndwi.shape, t)
+dalam = geometry_mask([batas], dndwi.shape, t, invert=True)
+kotak_a = (lon > 111.888) & (lon < 111.924) & (lat > -7.386) & (lat < -7.361)
+kotak_b = (lon > 111.845) & (lon < 111.888) & (lat > -7.392) & (lat < -7.360)
+
+hasil = {}
+print("ambang     total  A Gongseng  B Pacal*  tersebar")
+for ambang in (0.10, 0.25, 0.40):
+    air = (dndwi > ambang) & dalam
+    a = ha[air & kotak_a].sum()
+    b_ = ha[air & kotak_b].sum()
+    total = ha[air].sum()
+    hasil[ambang] = dict(total=total, a=a, b=b_, sisa=total - a - b_)
+    print(f"{ambang:6.2f} {total:9.0f} {a:11.0f} {b_:9.0f} "
+          f"{total - a - b_:9.0f}")
+print("* hanya bagian yang masuk Kecamatan Temayang")
+```
+
+Baris pertama harus sama dengan angka ringkasan. Kalau tidak, ada yang salah di kode Anda.
+
+Lalu baca ke bawah, kolom demi kolom. Kolom *tersebar* turun dari
+`{python} f"{hasil[0.10]['sisa']:.0f}"` ha menjadi hampir nol; hampir separuh angka utama kita
+ternyata piksel lepas yang tidak tahan ambang yang sedikit lebih ketat. Kolom *A* nyaris
+bertahan. Waduk barunya nyata; "tujuh ratusan hektare"-nya tidak.
+
+### Uji periodenya
+
+Satu pertanyaan tersisa: apakah A hanya besar karena musim hujan ikut dihitung? Kita ulangi
+untuk kotak kecil di sekitar waduk, khusus Juli–Oktober. Kali ini semua periodenya ditulis
+eksplisit.
+
+```{python}
+#| output: false
+kemarau = ec.run("water", out_dir="proyek-gongseng", backend="mpc",
+                 lat=-7.373, lon=111.907, radius=3, name="Gongseng", map=True,
+                 pre="2019-07-01:2019-10-31",
+                 post="2025-07-01:2025-10-31")
+```
+
+```{python}
+#| warning: false
+with rasterio.open(kemarau.tif()) as src:
+    kering, tk = src.read(1), src.transform
+lon2, lat2, ha2 = koordinat(kering.shape, tk)
+kotak_a2 = ((lon2 > 111.888) & (lon2 < 111.924)
+            & (lat2 > -7.386) & (lat2 < -7.361))
+print("ambang   setahun   Juli-Oktober")
+for ambang in hasil:
+    k = ha2[(kering > ambang) & kotak_a2].sum()
+    hasil[ambang]["kemarau"] = k
+    print(f"{ambang:6.2f} {hasil[ambang]['a']:9.0f} {k:14.0f}")
+```
+
+Selisihnya kecil di ketiga ambang. Jadi kesimpulan tentang A tahan terhadap dua uji yang
+berbeda.
+
+::: {.callout-note}
+## Mengapa tidak 390,6 hektare?
+Angka kita lebih kecil daripada angka resmi. Beberapa penjelasan cocok dengan data ini:
+angka resmi boleh jadi dihitung pada muka air penuh, sedangkan kita memakai nilai tengah
+setahun; cabang waduk yang sempit bercampur dengan tepinya di piksel 10 m; dan tempat yang
+sudah berair pada 2019, seperti alur sungainya, tidak terhitung sebagai air *baru*. Saya
+tidak tahu bagian masing-masing. Karena itu laporannya menyebut kedua angka, tanpa
+menyatakan salah satunya keliru.
+:::
+
+### Lihat di QGIS
+
+1. Masukkan GeoTIFF dari `proyek-temayang` lewat **Layer → Add Layer → Add Raster Layer…**.
+2. Seret `wilayah.geojson` dari Finder atau File Explorer ke kanvas.
+3. Tambahkan **OpenStreetMap** dari **XYZ Tiles** di panel **Browser**. Di panel **Layers**,
+   klik kanan lapisan itu dan pilih **Move to Bottom**.
+4. Warnai rasternya seperti di @sec-membaca-hasil: palet **RdYlGn**, minimum −0,6,
+   maksimum 0,6. Di halaman **Transparency**, turunkan **Global Opacity** ke sekitar 50%.
+5. Klik kanan `wilayah`, pilih **Properties… → Symbology**, klik **Simple Fill**, lalu ubah
+   **Fill style** menjadi **No Brush** supaya hanya garis batasnya yang tersisa. Garisnya
+   tipis; tebalkan lewat **Stroke width**, misalnya 0.7.
+6. Klik kanan nama rasternya, pilih **Zoom to Layer(s)**, lalu perbesar ke gumpalan hijau di
+   barat daya.
+
+![Hasil akhirnya di QGIS. **1** Waduk Gongseng, **2** Waduk Pacal, **3** urutan lapisannya. Garis hitam adalah batas kecamatan. Peta dasar: © kontributor OpenStreetMap.](../gambar/layar/40-02-qgis.png){#fig-layar-40-02 .layar fig-alt="Jendela QGIS: raster selisih NDWI setengah tembus pandang di atas OpenStreetMap. Waduk Gongseng hijau tua utuh di timur; Waduk Pacal di barat hijau tua hanya di tepinya, dengan bagian tengah pucat. Panel Layers berisi wilayah, water_dndwi_Temayang, dan OpenStreetMap."}
+
+Yang harus Anda lihat (@fig-layar-40-02): Waduk Gongseng hijau tua hampir seluruhnya,
+sedangkan di Waduk Pacal hanya tepinya yang hijau tua dan bagian tengahnya pucat. Namanya
+sama seperti di @fig-proyek-osm. Bedanya, di QGIS Anda bisa mengeklik tiap piksel dan menjelajah
+ke bagian lain kecamatan.
+
+### Laporannya {#sec-proyek-laporan}
+
+Terakhir, laporan satu halaman. Angkanya tidak saya ketik; semuanya diambil dari run di atas.
+Sel ini juga menyimpan laporannya sebagai `LAPORAN.md` di folder hasil.
+
+```{python}
+#| output: asis
+#| code-fold: true
+#| code-summary: "Kode yang menyusun laporan (salin dan ganti kalimatnya)"
+from IPython.display import Markdown
+
+p = proyek.stats["results"]
+u = hasil
+
+def bulat(x):
+    return f"{x:,.0f}".replace(",", ".")
+
+laporan = f"""
+**Pertanyaan.** Berapa luas air permukaan yang bertambah di Kecamatan Temayang,
+Bojonegoro, antara 2019 dan 2025, dan apakah letaknya di Bendungan Gongseng?
+
+**Data.** {p['sensor']} dari Microsoft Planetary Computer; {p['scenes_pre']} citra
+untuk 2019 dan {p['scenes_post']} citra untuk 2025.
+
+**Metode.** Selisih NDWI antara dua komposit median tahunan (`earthchange`
+{ec.__version__}, perintah `air`). Batas kecamatan dari OpenStreetMap, seluas
+{bulat(r['luas_wilayah_ha'])} ha. Ambang utama 0,25; ambang 0,10 dan 0,40 sebagai uji.
+
+**Hasil.** Di lokasi Waduk Gongseng, air bertambah sekitar **{bulat(u[0.25]['a'])} ha**
+({bulat(u[0.4]['a'])}–{bulat(u[0.1]['a'])} ha untuk ambang 0,40–0,10). Dihitung pada
+Juli–Oktober saja, hasilnya {bulat(u[0.25]['kemarau'])} ha. Di Waduk Pacal, waduk lama
+di batas barat, tambahan {bulat(u[0.25]['b'])} ha di dalam kecamatan menunjukkan genangan
+yang lebih luas, bukan waduk baru. Pada ambang bawaan 0,10 totalnya
+{bulat(u[0.1]['total'])} ha, tetapi {bulat(u[0.1]['sisa'])} ha di antaranya piksel tersebar
+yang hilang pada ambang lebih ketat, sehingga tidak dilaporkan sebagai air baru.
+
+**Batasan.** (1) Luas genangan resmi Bendungan Gongseng 390,6 ha; angka di sini lebih
+kecil karena yang diukur adalah nilai tengah periode, bukan genangan penuh.
+(2) Kotak pemisah kedua waduk dibaca dari peta dengan mata. (3) Belum diperiksa di
+lapangan. (4) Data ini tidak menunjukkan volume air, mutu air, sebab perubahan di
+Waduk Pacal, atau dampaknya bagi warga.
+
+**Cara mengulang.** `earthchange air "Temayang, Bojonegoro" 2019 2025`, dijalankan
+pada {proyek.stats['run_id'][:8]}.
+"""
+with open(proyek.path("LAPORAN.md"), "w", encoding="utf-8") as f:
+    f.write(laporan)
+Markdown(laporan)
+```
+
+Petanya adalah @fig-proyek-peta. Bandingkan bagian **Hasil** dengan angka pertama yang
+keluar dari komputer. Yang membuat perbedaannya bukan perintah yang lebih canggih,
+melainkan tiga pertanyaan tambahan: di mana letaknya, apa namanya, dan apakah ia bertahan
+kalau ambangnya digeser.
+
+::: {.periksa}
+Sebelum menyebut proyek Anda sendiri selesai:
+
+- `terdampak_ha` di ringkasan cocok dengan total yang Anda hitung sendiri;
+- Anda tahu nama setidaknya tiga bercak terbesar di peta;
+- laporannya memuat satu angka yang berubah ketika diuji, dan Anda mengatakannya;
+- tidak ada satu kalimat pun yang menyebut pelaku.
+:::
+
+::: {.macet}
+- **Muncul `DeprecationWarning` dari NumPy atau rasterio.** Itu peringatan antarpustaka, bukan
+  galat. Hasilnya tetap benar.
+- **`KeyError: 'geometry'`.** `wilayah.geojson` dari perintah singkat berisi satu wilayah.
+  Berkas batas Anda sendiri mungkin berbentuk kumpulan; ambil
+  `json.load(f)["features"][0]["geometry"]`.
+- **Semua angka nol.** Kotak koordinat Anda di luar petak. Ingat, lintang di selatan
+  khatulistiwa bernilai negatif.
+:::
+
+## Nilai proyek Anda sendiri {#sec-proyek-rubrik}
+
+Beri angka 0 (belum ada), 1 (ada, tetapi lemah), atau 2 (jelas) untuk tiap baris:
+
+| Unsur | Bernilai 2 kalau… |
+|-------|-------------------|
+| Pertanyaan | Tempat, perubahan, dan dua periode disebut; ditulis sebelum run |
+| Wilayah | Batas dan asalnya disebut; letaknya sudah dicocokkan di peta |
+| Hasil | Angka utama berasal dari `stats.json`, dengan satuan |
+| Uji | Satu hal diubah, dan akibatnya dilaporkan |
+| Pencocokan | Ada pembanding dari luar: lapangan, dokumen, atau orang setempat |
+| Batasan | Paling sedikit tiga, termasuk apa yang tidak ditunjukkan data |
+| Pengulangan | Orang lain bisa mengulang hanya dari laporan |
+
+: Rubrik penilaian diri {tbl-colwidths="[22,78]"}
+
+Sepuluh ke atas: layak dibagikan. Tujuh sampai sembilan: perbaiki baris yang nol dulu. Di
+bawah itu: ulangi dari Langkah 1, biasanya pertanyaannya yang belum tajam. Batas nilainya
+buatan saya, sekadar pegangan. Laporan contoh di atas pun tidak bernilai penuh: ia belum
+diperiksa di lapangan.
+
+## Menyajikan hasilnya
+
+- **Satu peta, satu angka, satu batasan.** Kalau waktunya tiga menit, itu sudah cukup.
+- **Mulai dari tempatnya**, bukan dari satelitnya. Pendengar Anda mengenal waduknya, bukan
+  NDWI-nya.
+- **Ucapkan batasannya sendiri** sebelum ada yang bertanya.
+- **Bawa petanya kepada orang yang tinggal di sana** sebelum mempublikasikannya. Tanyakan apa
+  yang keliru. Ini uji lapangan termurah.
+- **Jangan menampilkan rumah atau lahan orang** seolah-olah sebagai bukti pelanggaran. Citra
+  tidak tahu soal izin.
+- **Sertakan foldernya**, atau paling sedikit `stats.json`, supaya orang lain bisa
+  memeriksa.
+
+::: {.coba}
+1. ★ **Ulangi contohnya.** Jalankan run Temayang dan hitung ulang tabel ambangnya, tetapi
+   dengan ambang 0,15 dan 0,30. Pada ambang berapa kolom *tersebar* mulai lebih kecil
+   daripada kolom B?
+2. ★★ **Tempat Anda, versi kecil.** Kerjakan Langkah 1 sampai 6 untuk satu kecamatan. Berhenti
+   sebelum menulis laporan, dan tuliskan satu hal yang tidak Anda duga.
+3. ★★★ **Tempat Anda, sampai selesai.** Selesaikan kedelapan langkah, nilai dengan rubrik,
+   lalu minta satu orang lain menilainya tanpa melihat nilai Anda. Di baris mana kalian
+   berbeda?
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- Pertanyaan dan syarat gugurnya ditulis sebelum run pertama.
+- Mulai dari satu kecamatan; perbesar setelah caranya terbukti.
+- Angka utama yang tampak bagus harus lulus tiga hal: letaknya, namanya, dan ujinya.
+- Laporan satu halaman memuat hasil, uji, batasan, dan cara mengulang.
+- Batasan yang harus diingat: pencocokan dengan dokumen bukan pengganti lapangan. Laporan
+  Temayang ini pun belum selesai sampai ada yang melihatnya di sana.
+:::
+
+Itu proyek pertama Anda. Yang kedua selalu lebih cepat.

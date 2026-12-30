@@ -9,79 +9,382 @@ jupyter: python3
 import _siapkan
 ```
 
-Lima skenario, lima pertanyaan berbeda. Memilih yang keliru adalah kesalahan paling
-umum di tema ini.
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- memetakan bekas satu kebakaran dengan `burn`, dan memisahkannya dari lahan yang
+  sekadar mengering;
+- mengenali run `burn` yang angkanya tidak layak dikutip;
+- menyusun riwayat kebakaran 25 tahun satu provinsi dengan `fire-history`;
+- membaca musim kebakaran, membandingkan provinsi, dan menilai musim yang sedang
+  berjalan terhadap tahun-tahun sebelumnya.
+
+**Yang Anda perlukan:** Earth Engine yang sudah tersambung (@sec-earth-engine).
+**Waktu:** kira-kira 90 menit, termasuk menunggu run.
+:::
+
+Dua orang bisa sama-sama bertanya "seberapa parah kebakarannya?" dan memerlukan jawaban
+yang sama sekali berbeda. Yang satu ingin tahu batas api minggu lalu di satu lereng. Yang
+lain ingin tahu apakah tahun ini lebih buruk daripada biasanya di satu provinsi.
+
+> Mana yang Anda tanyakan: **satu kejadian**, atau **satu pola**?
+
+Memilih skenario yang keliru adalah kesalahan paling umum di tema ini:
 
 | Skenario | Menjawab | Sumber |
-|----------|----------|--------|
-| `burn` | Seberapa parah **satu** kejadian? | Sentinel-2 dNBR |
-| `fire-history` | Di mana berulang, kapan musimnya, tren antar-tahun? | MODIS MCD64A1 + FIRMS |
-| `fire-national` | Keberulangan yang sama untuk **banyak provinsi**, pada kisi yang sama | MODIS MCD64A1 + FIRMS |
-| `fire-zones` | Berapa yang terbakar di dalam **poligon Anda** (KHG, konsesi, DAS)? | raster `fire-national` |
-| `haze` | Seberapa buruk udaranya **sekarang**? | CAMS + Sentinel-5P + FIRMS |
+|-------|-----------|--------|
+| `burn` | Sejauh mana bekas **satu** kejadian? | Sentinel-2, 10 m |
+| `fire-history` | Di mana berulang, bulan apa, tahun mana? | MODIS, 500 m |
+| `fire-national` | Hal yang sama untuk **banyak provinsi** | MODIS, 500 m |
+| `fire-zones` | Berapa di dalam **poligon Anda**? | hasil `fire-national` |
+| `haze` | Seburuk apa udaranya **sekarang**? | CAMS, Sentinel-5P |
+
+Bab ini mengerjakan dua yang pertama secara rinci.
+
+## Langkah 1 — Pilih dua jendela di kedua sisi api {#sec-api-jendela}
+
+Untuk berlatih kita butuh kebakaran yang tanggalnya diketahui dari sumber lain. Pada
+September 2023 padang rumput dan lereng di kaldera Bromo, Jawa Timur, terbakar. Api
+[diberitakan](https://en.wikipedia.org/wiki/2023_Mount_Bromo_fire) mulai pada 6 September
+dan padam sekitar 14 September.
+
+1. Buat notebook baru di folder `belajar-earthchange`, beri nama `api.ipynb`, lalu
+   jalankan sel pembuka:
 
 ```{python}
 import earthchange as ec
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 from IPython.display import Image
 ```
 
-## `burn` — severity satu kejadian
-
-dNBR sepasang periode. Wajib memakai `pre` dan `post`. Contoh: kebakaran lereng
-Merbabu, Agustus–September 2025.
+2. Tentukan `pre`: berakhir **sehari sebelum** api mulai. Kita pakai 1 Agustus sampai
+   5 September.
+3. Tentukan `post`: mulai **sehari sesudah** api padam. Kita pakai 15 September sampai
+   10 Oktober. Jangan terlalu panjang, sebab rumput bisa cepat tumbuh lagi.
+4. Jalankan:
 
 ```{python}
 #| output: false
-bakar = ec.run("burn", out_dir="bakar-merbabu", lat=-7.5, lon=110.4, map=True,
-               pre="2025-08-01:2025-08-20", post="2025-09-10:2025-09-30")
+bakar = ec.run("burn", out_dir="bakar-bromo",
+               lat=-7.955, lon=112.965, radius=5, map=True,
+               pre="2023-08-01:2023-09-05",
+               post="2023-09-15:2023-10-10")
+```
+
+`burn` tidak punya periode bawaan. Tanpa `pre` dan `post` ia menolak berjalan, karena
+tidak ada periode yang masuk akal untuk semua kebakaran.
+
+## Langkah 2 — Lihat citranya sebelum angkanya {#sec-api-citra}
+
+1. Jajarkan kedua citra yang dibandingkan:
+
+```{python}
+#| label: fig-bromo-citra
+#| fig-cap: "Kaldera Bromo sebelum (Agustus–awal September 2023) dan sesudah (pertengahan September–Oktober 2023) kebakaran. Komposit SWIR2, NIR, merah: hijau = vegetasi; merah tua dan cokelat gelap yang baru muncul di kanan = bekas terbakar."
+fig, axes = plt.subplots(1, 2, figsize=(7, 3.7), dpi=180)
+for ax, sisi, judul in zip(axes, ["pre", "post"], ["Sebelum", "Sesudah"]):
+    ax.imshow(plt.imread(bakar.find(f"*preview_{sisi}*.png")))
+    ax.set_title(judul, fontsize=11)
+    ax.axis("off")
+plt.tight_layout()
+```
+
+2. Bandingkan lereng di sisi barat daya dan pinggir kaldera di selatan. Hijau di kiri,
+   merah tua di kanan, dengan tepi yang tegas. Itulah bekas apinya.
+3. Bandingkan juga hamparan gelap di tengah. Itu lautan pasir. Gelap di **kedua** citra,
+   jadi bukan bekas api.
+
+Langkah ini memakan satu menit dan paling sering dilewati. Padahal kalau mata Anda tidak
+menemukan bekas api di sini, tidak ada angka yang bisa menggantikannya.
+
+## Langkah 3 — Baca dNBR, lalu curigai persentasenya {#sec-api-dnbr}
+
+1. Tampilkan petanya:
+
+```{python}
+#| label: fig-bromo-dnbr
+#| fig-cap: "dNBR di kaldera Bromo. Merah = NBR turun."
+Image(bakar.find("*_map.png"))
+```
+
+2. Cetak angkanya:
+
+```{python}
+r = bakar.stats["results"]
+c = r["clear_observations"]
+print(f"dNBR di bawah {r['threshold']}  : {r['pct_affected']:.1f}%")
+print(f"dNBR di bawah {r['severe_threshold']} : {r['pct_severe']:.1f}%")
+print("Citra sebelum/sesudah :", r["scenes_pre"], "/", r["scenes_post"])
+print("Piksel kurang data    :", c["pct_dropped_too_few"], "%")
+```
+
+NBR membandingkan inframerah dekat, yang dipantulkan daun sehat, dengan inframerah
+gelombang pendek, yang dipantulkan tanah kering dan arang. dNBR adalah selisihnya.
+
+::: {.callout-note}
+## Tandanya terbalik dari banyak buku teks
+`earthchange` menghitung dNBR = **sesudah − sebelum**, sehingga terbakar bernilai
+**negatif**. Banyak rujukan lain, termasuk tabel keparahan USGS, menghitung sebelum −
+sesudah, sehingga terbakar bernilai positif. Periksa tandanya sebelum membandingkan
+angka dari dua sumber.
+:::
+
+3. Sekarang curigai baris pertama. Setengah kotak "terbakar"? Pada
+   @fig-bromo-dnbr, di timur laut tersebar ribuan bintik merah kecil dengan bentuk petak
+   ladang. Itu tidak menyerupai api. Agustus sampai Oktober adalah puncak kemarau:
+   ladang dipanen, rumput mengering, dan NBR ikut turun di mana-mana.
+
+::: {.macet judul="Kalau petanya kosong atau hampir kosong"}
+- **`No Sentinel-2 scenes in …`**: periodenya terlalu pendek atau terlalu berawan.
+  Lebarkan `post` beberapa minggu.
+- **Banyak bagian transparan**: piksel dengan kurang dari dua pengamatan cerah dibuang.
+  Lihat Langkah 5.
+- **Pusatnya meleset**: periksa titiknya di Google Maps, lalu ulangi.
+:::
+
+## Langkah 4 — Pisahkan bekas api dari lahan yang mengering {#sec-api-gumpal}
+
+Api meninggalkan bekas yang **padu**. Panen dan kekeringan meninggalkan bintik. Kita
+manfaatkan perbedaan itu: buang gumpalan yang lebih kecil dari 5 ha.
+
+1. Hitung luas pada tiga ambang, dengan dan tanpa saringan ukuran:
+
+```{python}
+import rasterio
+from scipy import ndimage
+
+with rasterio.open(bakar.tif()) as f:
+    dnbr = f.read(1)
+ha_piksel = 0.01 * np.cos(np.radians(7.955))   # di lintang ini
+
+def padu(ambang, minimal_ha=5):
+    """Mask piksel di bawah ambang yang menggumpal seluas minimal_ha."""
+    mask = (dnbr != 0) & (dnbr < ambang)
+    label, n = ndimage.label(mask)
+    luas = np.bincount(label.ravel()) * ha_piksel
+    luas[0] = 0                                   # 0 = latar belakang
+    return mask, (luas >= minimal_ha)[label]
+
+baris = []
+for ambang in [-0.10, -0.27, -0.44]:
+    semua, gumpal = padu(ambang)
+    baris.append({"ambang dNBR": ambang,
+                  "semua piksel (ha)": round(semua.sum() * ha_piksel),
+                  "gumpalan >= 5 ha (ha)": round(gumpal.sum() * ha_piksel)})
+luas = pd.DataFrame(baris)
+luas
+```
+
+2. Gambar hasil saringan pada ambang −0,27, dan lihat apakah bentuknya cocok dengan
+   bekas api di @fig-bromo-citra:
+
+```{python}
+#| label: fig-bromo-gumpal
+#| fig-cap: "Gumpalan dNBR di bawah −0,27 seluas 5 ha atau lebih (garis kuning), di atas citra sesudah kebakaran."
+_, gumpal = padu(-0.27)
+citra = plt.imread(bakar.find("*preview_post*.png"))
+t, l = gumpal.shape
+fig, ax = plt.subplots(figsize=(5.6, 5.6), dpi=170)
+ax.imshow(citra, extent=[0, l, t, 0])
+ax.contour(gumpal, levels=[0.5], colors="yellow", linewidths=1)
+ax.axis("off")
+plt.tight_layout()
+```
+
+```{python}
+#| include: false
+def ribu(x): return f"{x:,.0f}".replace(",", ".")
+_g = luas["gumpalan >= 5 ha (ha)"].tolist()
+```
+
+Bintik ladangnya hilang, dan garisnya mengikuti tepi merah tua. Tetapi perhatikan betapa
+besar pengaruh ambang: dari `{python} ribu(_g[2])` ha pada −0,44 sampai
+`{python} ribu(_g[1])` ha pada −0,27.
+
+3. Bandingkan dengan sumber lain. Angka yang beredar saat itu pun tidak satu:
+   [274 ha](https://en.wikipedia.org/wiki/2023_Mount_Bromo_fire) menurut BPBD Jawa Timur
+   pada 8 September 2023, ketika apinya masih menyala, lalu
+   [504 ha](https://www.detik.com/jatim/berita/d-6934461/luas-kebakaran-bromo-capai-504-hektare-tnbts-masih-hitung-total-kerugian)
+   menurut Balai Besar TNBTS pada 16 September 2023. Hasil kita kira-kira dua sampai tiga
+   setengah kali angka yang terakhir.
+
+::: {.callout-important}
+## Jangan menyetel ambang sampai cocok
+Godaannya besar: naikkan ambang terus sampai keluar 504 ha. Itu bukan pengukuran. Ada
+beberapa sebab yang mungkin untuk selisih ini. Jendela kita menangkap **semua** yang
+terbakar antara awal Agustus dan awal Oktober, bukan hanya satu kejadian. Laporan
+lapangan mungkin hanya mencakup sebagian wilayah. Dan sebagian piksel kita bisa saja
+rumput kering. Data ini tidak bisa memilih di antara ketiganya. Laporkan **rentang**
+beserta ambangnya, dan sebutkan bahwa sumber lain memberi angka lebih kecil.
+:::
+
+::: {.periksa}
+Kalimat laporan yang layak memuat empat hal: periode kedua jendela, ambang, saringan
+ukuran, dan rentang hasilnya. Coba tulis sekarang untuk Bromo. Kalau kalimat Anda hanya
+berisi satu angka, tambahkan sisanya.
+:::
+
+## Langkah 5 — Kenali run yang tidak layak dikutip {#sec-api-merbabu}
+
+Run berikut juga selesai tanpa galat dan juga menghasilkan persentase. Ini kotak di
+sekitar 7,5° LS, 110,4° BT, dekat Gunung Merbabu, pada kemarau 2025.
+
+```{python}
+#| output: false
+ragu = ec.run("burn", out_dir="bakar-merbabu", 
+              lat=-7.5, lon=110.4, map=True,
+              pre="2025-08-01:2025-08-20",
+              post="2025-09-10:2025-09-30")
 ```
 
 ```{python}
 #| label: fig-burn
-#| fig-cap: "dNBR Sentinel-2 di sekitar 7,5° LS, 110,4° BT antara Agustus dan September 2025."
-r = bakar.stats["results"]
-print(f"Terbakar (dNBR > ambang): {r['pct_affected']:.2f}% · parah: {r['pct_severe']:.2f}%")
-Image(bakar.find("*_map.png"))
+#| fig-cap: "dNBR di sekitar 7,5° LS, 110,4° BT, Agustus ke September 2025. Sebagian besar kotak kosong karena kurang pengamatan cerah."
+r2 = ragu.stats["results"]
+c2 = r2["clear_observations"]
+print(f"dNBR di bawah {r2['threshold']}  : {r2['pct_affected']:.1f}%")
+print("Citra sebelum/sesudah :", r2["scenes_pre"], "/", r2["scenes_post"])
+print("Piksel kurang data    :", c2["pct_dropped_too_few"], "%")
+Image(ragu.find("*_map.png"))
 ```
 
-## `fire-history` — rekaman panjang
+Angka pertamanya tampak wajar. Baris ketiga meruntuhkannya: hampir tiga perempat kotak
+dibuang karena awan. Persentase itu dihitung dari seperempat yang tersisa saja. Di sana
+pun yang tampak hanya bintik, tanpa satu pun gumpalan padu seperti di Bromo. Run ini
+tidak membuktikan ada kebakaran, dan tidak membuktikan tidak ada.
 
-Membangun catatan bertahun-tahun: luas terbakar per tahun (dipisah gambut vs
-mineral), peta **berapa kali** tiap piksel terbakar, musim kebakaran, dan jumlah
-titik panas FIRMS per tahun.
+Jadikan ini kebiasaan. Sebelum mengutip angka `burn`, jawab tiga pertanyaan:
+
+| Periksa | Di mana | Bromo | Merbabu |
+|---------|---------|-------|---------|
+| Berapa persen piksel dibuang? | `pct_dropped_too_few` | `{python} str(c["pct_dropped_too_few"]).replace(".", ",")`% | `{python} str(c2["pct_dropped_too_few"]).replace(".", ",")`% |
+| Berapa citra di tiap sisi? | `scenes_pre`, `scenes_post` | `{python} r["scenes_pre"]` dan `{python} r["scenes_post"]` | `{python} r2["scenes_pre"]` dan `{python} r2["scenes_post"]` |
+| Adakah bekas padu di citranya? | dua PNG pratinjau | ada | tidak |
+
+## Langkah 6 — Susun riwayat 25 tahun {#sec-api-riwayat}
+
+Sekarang pertanyaan kedua: pola. `fire-history` tidak mencari satu bekas api. Ia menghitung
+luas terbakar tiap tahun dari MODIS, sejak 2001, untuk satu wilayah administrasi.
+
+1. Jalankan untuk Riau. Cukup nama provinsinya:
 
 ```{python}
 #| output: false
 riau = ec.run("fire-history", out_dir="riwayat-api-riau", admin="Riau")
 ```
 
+2. Lihat berkasnya:
+
 ```{python}
 riau.files
 ```
 
+| Berkas | Menjawab |
+|--------|----------|
+| `fire_by_year.png` | Tahun mana yang terburuk? |
+| `fire_frequency_map.png`, `.tif` | Di mana api **berulang**? |
+| `fire_season.png` | Bulan apa? |
+| `stats.json` | Semua angka di balik grafiknya |
+
+3. Gambar sendiri deret tahunannya dari `stats.json`. Cara ini memberi Anda grafik yang
+   bisa diatur untuk laporan:
+
 ```{python}
-#| label: fig-riau-frek
-#| fig-cap: "Peta frekuensi: berapa tahun tiap piksel terbakar di Riau. Piksel yang berulang menandai koridor gambut terdrainase."
-Image(riau.find("*recurrence*.png") or riau.find("*frequency*.png"))
+#| label: fig-riau-tahun
+#| fig-cap: "Luas terbakar per tahun di Riau (MODIS MCD64A1, 500 m), dipisah menurut lapisan gambut bawaan. Garis putus-putus = rata-rata dua periode."
+s = riau.stats
+tahunan = pd.DataFrame({"total": s["burned_ha_by_year"],
+                        "gambut": s["peat_burned_ha_by_year"]})
+tahunan.index = tahunan.index.astype(int)
+ribu_ha = tahunan / 1000
+
+fig, ax = plt.subplots(figsize=(6.8, 3.4), dpi=170)
+ax.bar(ribu_ha.index, ribu_ha.gambut, color="#7f2704", label="Gambut")
+ax.bar(ribu_ha.index, ribu_ha.total - ribu_ha.gambut, bottom=ribu_ha.gambut,
+       color="#fdae6b", label="Tanah mineral")
+for a, b in [(2001, 2015), (2016, 2025)]:
+    m = ribu_ha.total.loc[a:b].mean()
+    ax.plot([a - .4, b + .4], [m, m], "k--", lw=1)
+    ax.text(b + .4, m + 5, f"{m:.0f}", ha="right", fontsize=9)
+ax.set_ylabel("ribu ha"); ax.legend(frameon=False, fontsize=9)
+ax.spines[["top", "right"]].set_visible(False)
+plt.tight_layout()
 ```
 
-Peta frekuensi biasanya lebih berguna daripada peta satu tahun: ia memisahkan
-kebakaran sekali-jalan dari **frontier yang terbakar berulang**, yang hampir selalu
-gambut terdrainase di tepi perkebunan.
+4. Baca bentuknya, bukan hanya puncaknya. Tiga tahun menonjol: 2005, 2013, dan 2014.
+   Perhatikan juga garis putus-putusnya. Rata-rata sejak 2016 kurang dari sepertiga
+   rata-rata 2001–2015. Kata "normal" untuk Riau bergantung pada tahun mana yang Anda
+   jadikan acuan.
 
-### Musim kebakaran
+::: {.callout-warning}
+## Dua hal yang tidak dikatakan angka ini
+**Totalnya bukan luas wilayah.** `total_burned_ha` menjumlahkan angka tahunan. Lahan yang
+terbakar lima tahun dihitung lima kali. **"Gambut" di sini perkiraan.** Lapisan bawaannya
+peta kandungan karbon tanah, bukan peta gambut resmi. Lihat @sec-gambut sebelum mengutip
+porsinya.
+:::
+
+::: {.macet judul="Kalau nama wilayahnya tidak ditemukan"}
+Nama dicocokkan dengan peta batas FAO GAUL: provinsi dulu, lalu kabupaten. Coba ejaan
+lain, misalnya tanpa kata "Provinsi". Kalau tetap gagal, pakai `lat`, `lon`, dan
+`radius`.
+:::
+
+## Langkah 7 — Temukan tempat yang terbakar berulang {#sec-api-berulang}
+
+1. Tampilkan peta frekuensinya:
+
+```{python}
+#| label: fig-riau-frek
+#| fig-cap: "Berapa tahun tiap piksel 500 m terbakar di Riau, 2001–2025."
+Image(riau.find("fire_frequency_map.png"))
+```
+
+2. Cari warna tergelap. Ada garis merah tua di tepi sungai besar di timur, sekitar
+   0,3° LU, 103,1° BT, dan gumpalan jingga di barat laut.
+3. Hitung seberapa sering pengulangan terjadi:
+
+```{python}
+with rasterio.open(riau.path("fire_frequency.tif")) as f:
+    kali = f.read(1)
+    baris_maks, kolom_maks = np.unravel_index(kali.argmax(), kali.shape)
+    bujur, lintang = f.xy(baris_maks, kolom_maks)
+
+pernah = (kali > 0).sum()
+for n in [1, 2, 3, 5, 10]:
+    print(f"terbakar pada {n:>2} tahun atau lebih: "
+          f"{100 * (kali >= n).sum() / pernah:5.1f}% dari yang pernah")
+print(f"terbanyak: {kali.max()} tahun, di {lintang:.2f}, {bujur:.2f}")
+```
+
+Kira-kira sepertiga lahan yang pernah terbakar, terbakar lagi. Dan ada titik yang terbakar
+pada lebih dari separuh tahun dalam rekaman ini. Peta satu tahun tidak akan pernah
+memperlihatkannya.
+
+::: {.callout-note}
+## Berulang di mana, bukan karena apa
+Peta ini menunjukkan **letak** pengulangan. Penyebabnya, entah pengeringan gambut,
+pembukaan lahan, atau kebiasaan mengelola rumput, tidak terbaca dari MODIS. Titik yang
+menonjol adalah tempat untuk mulai bertanya.
+:::
+
+## Langkah 8 — Baca musimnya, lalu bandingkan provinsi {#sec-api-musim}
+
+1. Tampilkan musim kebakaran Riau:
 
 ```{python}
 #| label: fig-riau-musim
-#| fig-cap: "Musim kebakaran Riau menurut bulan."
-Image(riau.find("*season*.png"))
+#| fig-cap: "Luas terbakar di Riau menurut bulan, dijumlahkan selama 2001–2025."
+Image(riau.find("fire_season.png"))
 ```
 
-Riau punya pola **bimodal** yang tidak dimiliki provinsi lain: kemarau pendek
-Februari–Maret ditambah puncak utama Agustus. Provinsi lain umumnya berpuncak
-tunggal pada Agustus–September.
+`stats.json` menyebut satu `peak_month`, yaitu Agustus. Grafiknya bercerita lain: ada
+**dua** musim. Yang kecil pada Februari–Maret, yang besar pada Juni–Agustus. Satu bulan
+puncak menyembunyikan yang pertama.
 
-### Membandingkan wilayah
+2. Apakah semua provinsi begitu? Jalankan tiga provinsi sekaligus dengan `areas`:
 
 ```{python}
 #| output: false
@@ -89,13 +392,54 @@ banding = ec.run("fire-history", out_dir="riwayat-api-banding",
                  areas="Riau,Jambi,Sumatera Selatan")
 ```
 
+3. Buka folder `riwayat-api-banding` di panel kiri. Isinya satu folder per provinsi,
+   ditambah satu gambar perbandingan (@fig-layar-11-01).
+
+![Hasil `areas` di JupyterLab. Tiap folder yang dibingkai berisi riwayat lengkap satu provinsi.](../gambar/layar/11-01-folder-banding.png){#fig-layar-11-01 .layar fig-alt="Tangkapan layar JupyterLab: folder riwayat-api-banding dengan tiga subfolder Jambi, Riau, dan Sumatera_Selatan dibingkai merah di panel kiri, dan gambar perbandingan tiga provinsi terbuka di kanan."}
+
+4. Angka ketiganya ada di satu `stats.json`, dikelompokkan menurut nama:
+
 ```{python}
-#| label: fig-banding
-#| fig-cap: "Panel perbandingan antar-wilayah: deret tahunan, total, porsi gambut, dan kurva musim."
-Image(banding.find("*comparison*.png"))
+baris = []
+for nama, a in banding.stats["areas"].items():
+    bulan = a["burned_ha_by_month"]
+    total = a["total_burned_ha"]
+    baris.append({"provinsi": nama,
+                  "total (ribu ha)": total / 1e3,
+                  "% luas wilayah": 100 * total / a["aoi_ha"],
+                  "% Feb-Mar": 100 * (bulan["Feb"] + bulan["Mar"]) / total,
+                  "tahun terburuk": a["worst_year"]})
+pd.DataFrame(baris).set_index("provinsi").round(1)
 ```
 
-### Membandingkan musim berjalan
+```{python}
+#| label: fig-banding
+#| fig-cap: "Panel perbandingan bawaan: deret tahunan, total, porsi gambut, dan kurva musim. Skala tegak tiap deret berbeda."
+Image(banding.find("fire_areas_comparison.png"))
+```
+
+5. Bandingkan kurva musim di kanan bawah. Di antara ketiganya, hanya Riau yang punya
+   musim Februari–Maret yang berarti. Di Sumatera Selatan apinya menumpuk pada
+   September–Oktober.
+6. Hati-hati dengan tiga deret di atas. Tinggi batangnya **tidak** sebanding, sebab skala
+   tiap panel berbeda. Untuk membandingkan besaran, pakai panel **Total** atau tabel tadi.
+
+Akibat praktisnya langsung terasa: patroli yang disiapkan untuk Agustus terlambat setengah
+tahun bagi musim pertama Riau.
+
+::: {.periksa}
+Tahun terburuk ketiga provinsi berbeda-beda. Kalau tabel Anda menampilkan tahun yang sama
+di semua baris, periksa apakah `areas` dipisah koma tanpa salah ketik.
+:::
+
+## Langkah 9 — Nilai musim yang sedang berjalan {#sec-api-berjalan}
+
+"Sudah lebih buruk daripada biasanya?" adalah pertanyaan bulan ini, bukan pertanyaan 25
+tahun. `vs_baseline=True` menghitung titik panas FIRMS sejak 1 Januari sampai hari
+Anda menjalankannya, lalu membandingkannya dengan **tanggal yang sama** pada tahun-tahun
+sebelumnya.
+
+1. Jalankan untuk Kalimantan Barat:
 
 ```{python}
 #| output: false
@@ -103,31 +447,49 @@ kalbar = ec.run("fire-history", out_dir="riwayat-api-kalbar",
                 admin="Kalimantan Barat", vs_baseline=True)
 ```
 
+2. Cetak ringkasannya:
+
+```{python}
+b = kalbar.stats["season_vs_baseline"]
+print(f"Jendela tanggal        : {b['window']}")
+print(f"Titik panas {b['current_year']}       : {b['current']:,}")
+for ket, kunci, rasio in [("seluruh rekaman", "baseline", "vs_baseline"),
+                          ("sepuluh tahun   ", "recent", "vs_recent")]:
+    y0, y1 = b[f"{kunci}_years"]
+    print(f"Rerata {ket}: {b[kunci + '_mean']:,.0f} ({y0}-{y1}), "
+          f"rasio {b['ratio_' + rasio]}")
+print(f"Peringkat              : {b['rank']} dari {b['of']} tahun")
+```
+
 ```{python}
 #| label: fig-kalbar-baseline
 #| fig-cap: "Titik panas FIRMS musim berjalan di Kalimantan Barat dibanding jendela tanggal yang sama pada tahun-tahun sebelumnya."
-Image(kalbar.find("*vs_baseline*.png"))
+Image(kalbar.find("fire_vs_baseline.png"))
 ```
 
-`vs_baseline=True` menghitung titik panas FIRMS untuk **jendela tanggal yang sama**
-(1 Januari → hari ini) di setiap tahun, sehingga musim yang belum selesai
-dibandingkan secara adil. Ia memakai FIRMS, **bukan** MCD64A1, karena luas terbakar
-tertinggal beberapa bulan sehingga tidak bisa menggambarkan musim berjalan.
+3. Baca jendela tanggalnya dulu. Angka ini berhenti pada hari run dijalankan. Kalau Anda
+   menjalankannya hari ini, jendelanya lebih panjang dan angkanya berbeda.
+
+Mengapa titik panas, bukan luas terbakar? Karena MCD64A1 terbit beberapa bulan terlambat,
+sehingga tidak bisa menggambarkan musim yang belum selesai. Titik panas terbit hampir
+seketika, tetapi satu titik panas bukan satu kebakaran. Jangan mengubahnya menjadi hektare.
 
 ::: {.callout-important}
 ## Dua garis acuan, bukan satu
-Grafiknya menarik rata-rata **seluruh rekaman** dan rata-rata **dekade terakhir**.
-Ini bukan hiasan: rezim kebakaran bergeser. Setelah krisis 2015, kelima provinsi
-rawan turun 28–75%, sehingga rata-rata panjang **meremehkan** seberapa anomali
-musim berjalan. Lihat @sec-karhutla-provinsi untuk angkanya.
+Grafiknya menarik rata-rata **seluruh rekaman** dan rata-rata **dekade terakhir**. Ini
+bukan hiasan: rezim kebakaran bergeser. Setelah krisis 2015, kebakaran di kelima provinsi
+rawan turun tajam, sehingga rata-rata panjang **meremehkan** seberapa anomali musim
+berjalan. Angkanya, untuk luas terbakar dan titik panas, ada di @tbl-karhutla-patahan.
 :::
 
-## `fire-national` — keberulangan banyak provinsi
+## Skenario lain di tema ini {#sec-api-lain}
 
-`fire-history` menjawab untuk satu wilayah. `fire-national` menjawab pertanyaan yang
-sama untuk banyak provinsi sekaligus, pada kisi 500 m yang sama: **berapa kali tiap
-piksel terbakar** sejak 2015, dan berapa yang di gambut. Tanpa `areas`, ia memakai
-seluruh 38 provinsi; contoh di sini dibatasi dua provinsi agar cepat.
+Tiga yang pertama dijalankan sungguhan untuk buku ini, tetapi dibahas ringkas.
+
+### `fire-national` — keberulangan banyak provinsi
+
+**Menjawab:** pertanyaan Langkah 7 untuk banyak provinsi sekaligus, pada kisi 500 m yang
+sama. Tanpa `areas` ia memakai seluruh 38 provinsi. Contoh ini dibatasi dua.
 
 ```{python}
 #| output: false
@@ -136,12 +498,11 @@ nasional = ec.run("fire-national", out_dir="api-nasional",
 ```
 
 ```{python}
-import pandas as pd
-prov = pd.read_csv(nasional.path("provinces.csv")).set_index("province")
-kolom = {"burned_ha": "terbakar (ha)", "repeat_ha": "terbakar ≥2× (ha)",
-         "peat_share_of_burned_pct_soc": "% di gambut (SOC)",
-         "peat_share_of_burned_pct_peatgrids": "% di gambut (PEATGRIDS)",
-         "hotspots_ratio": "titik panas musim ini ÷ rerata"}
+prov = pd.read_csv(nasional.path("provinces.csv"),
+                   index_col="province")
+kolom = {"burned_ha": "terbakar (ha)", "repeat_ha": "≥2 kali (ha)",
+         "peat_share_of_burned_pct_soc": "% gambut (SOC)",
+         "peat_share_of_burned_pct_peatgrids": "% gambut (PEATGRIDS)"}
 prov[list(kolom)].rename(columns=kolom).round(1)
 ```
 
@@ -151,84 +512,75 @@ prov[list(kolom)].rename(columns=kolom).round(1)
 Image(nasional.find("fire_recurrence_national.png"))
 ```
 
-Bila terhenti di tengah jalan, jalankan lagi pemanggilan yang sama: provinsi yang
-sudah selesai dilewati. Produk utamanya `provinces/<Provinsi>/recurrence.tif`;
-rekapnya `provinces.csv` dan `stats.json`.
+Kalau terhenti di tengah jalan, jalankan lagi pemanggilan yang sama: provinsi yang sudah
+selesai dilewati. Produk utamanya `provinces/<Provinsi>/recurrence.tif`. Tiga hal perlu
+diketahui sebelum mengutip angkanya:
 
-Tiga keputusan desainnya perlu diketahui sebelum mengutip angkanya:
+- **Hanya tahun yang lengkap.** Tahun berjalan tidak masuk hitungan keberulangan, dan
+  dilaporkan terpisah dari titik panas.
+- **Gambut memakai dua definisi.** OpenLandMap SOC nyaris tepat di Riau tetapi kira-kira
+  dua kali berlebih di Kalimantan Tengah. PEATGRIDS berlebih di keduanya. Karena itu
+  kolomnya bernama `*_soc` dan `*_peatgrids`: kutip keduanya sebagai rentang.
+- **`burned_ha` adalah luas berbeda yang terbakar sekurangnya sekali**, tidak seperti
+  `total_burned_ha` di `fire-history`. Kedua angka itu tidak boleh dibandingkan.
 
-- **Hanya tahun yang lengkap.** MCD64A1 terbit bulanan dan tertinggal berbulan-bulan,
-  sehingga tahun berjalan tidak dimasukkan ke hitungan keberulangan. Musim berjalan
-  dilaporkan terpisah dari titik panas FIRMS.
-- **Gambut sebagai rentang dua definisi.** OpenLandMap SOC ≥ 30 nyaris tepat di Riau
-  tetapi dua kali berlebih di Kalimantan Tengah; PEATGRIDS sebaliknya. Keduanya
-  dibawa, dan kolomnya bernama `*_soc` dan `*_peatgrids` sehingga tidak ada satu
-  angka "gambut" yang bisa dikutip tanpa ketidakpastiannya.
-- **`burned_ha` adalah luas berbeda yang terbakar sekurangnya sekali**, bukan jumlah
-  angka tahunan. Piksel yang terbakar enam tahun dihitung satu hektar, bukan enam.
+### `fire-zones` — per poligon pilihan Anda
 
-## `fire-zones` — per poligon pilihan Anda
-
-Pertanyaan lanjutannya selalu berbentuk sama: berapa yang terbakar di dalam *KHG
-ini*, *konsesi ini*, *DAS ini*. `fire-zones` membaca ulang raster `fire-national`
-yang sudah ada, **tanpa Earth Engine**, dengan rumus luas yang sama. Lapisan
-poligonnya milik Anda. Contoh ini memakai batas kabupaten/kota geoBoundaries (BPS
-2020, CC BY 3.0 IGO):
+**Menjawab:** berapa yang terbakar di dalam *kabupaten ini*, *DAS ini*, atau *kesatuan
+hidrologis gambut ini*. Ia membaca ulang raster `fire-national`, **tanpa Earth Engine**.
+Poligonnya milik Anda. Contoh ini memakai batas kabupaten/kota geoBoundaries (BPS 2020,
+CC BY 3.0 IGO):
 
 ```{python}
 #| output: false
-import os, requests
-kab = "hasil/kabupaten-idn.geojson"
-if not os.path.exists(kab):
-    url = ("https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/"
-           "gbOpen/IDN/ADM2/geoBoundaries-IDN-ADM2_simplified.geojson")
-    with open(kab, "wb") as f:
-        f.write(requests.get(url, timeout=120).content)
+from pathlib import Path
+import requests
 
-zona = ec.run("fire-zones", out_dir="api-per-kabupaten", zones=kab,
+kab = Path(nasional.run_dir).parent / "kabupaten-idn.geojson"
+if not kab.exists():
+    url = ("https://github.com/wmgeolab/geoBoundaries/raw/9469f09/"
+           "releaseData/gbOpen/IDN/ADM2/"
+           "geoBoundaries-IDN-ADM2_simplified.geojson")
+    kab.write_bytes(requests.get(url, timeout=120).content)
+
+zona = ec.run("fire-zones", out_dir="api-per-kabupaten", zones=str(kab),
               zone_field="shapeName", from_run=nasional.run_dir)
 ```
 
 ```{python}
 z = pd.read_csv(zona.path("zones.csv")).set_index("shapeName")
-(z.sort_values("repeat_ha", ascending=False)
-  [["burned_ha", "repeat_ha", "burned_pct_of_zone", "max_times"]]
-  .rename(columns={"burned_ha": "terbakar (ha)", "repeat_ha": "terbakar ≥2× (ha)",
-                   "burned_pct_of_zone": "% wilayah", "max_times": "maks. kali"})
-  .head(10).round(1))
+kolom = {"burned_ha": "terbakar (ha)", "repeat_ha": "≥2 kali (ha)",
+         "burned_pct_of_zone": "% wilayah", "max_times": "maks. kali"}
+(z.sort_values("repeat_ha", ascending=False)[list(kolom)]
+  .rename(columns=kolom).head(8).round(1))
 ```
 
 ```{python}
 #| label: fig-zones
-#| fig-cap: "Kabupaten/kota di Riau dan Kalimantan Tengah menurut luas terbakar berulang."
+#| fig-cap: "Kabupaten/kota di Riau dan Kalimantan Tengah menurut luas terbakar. Bagian gelap = terbakar dua kali atau lebih."
 Image(zona.find("fire_zones_ranking.png"))
 ```
 
-Keluaran lainnya: `zones.gpkg` (poligon + statistik, langsung dibuka di QGIS) dan
-`stats.json`. Untuk Kesatuan Hidrologis Gambut, ganti `zones` dengan berkas KHG dan
-`zone_field` dengan kolom kodenya.
+`zones.gpkg` berisi poligon beserta statistiknya dan langsung terbuka di QGIS.
 
 ::: {.callout-warning}
 ## Lapisan penyaring, bukan bukti
-Bekas bakar di dalam konsesi bukan bukti bahwa pemegang konsesi yang membakar.
-Atribusi memerlukan geometri bekas bakar, waktu penyalaan, angin, penguasaan lahan
-sampai tingkat blok, dan pada akhirnya proses hukum. MCD64A1 500 m juga melewatkan
-api kecil, sehingga angkanya batas bawah. Metodologi lengkapnya ada di
-`docs/fire_national.md` di repositori.
+Bekas bakar di dalam konsesi bukan bukti bahwa pemegang konsesi yang membakar. Atribusi
+memerlukan geometri bekas bakar, waktu penyalaan, angin, penguasaan lahan sampai tingkat
+blok, dan pada akhirnya proses hukum. MCD64A1 500 m juga melewatkan api kecil, sehingga
+angkanya batas bawah. Metodologi lengkapnya ada di `docs/fire_national.md` di repositori.
 :::
 
-## `haze` — udara yang dihirup
+### `haze` — udara yang dihirup
 
-Kebakaran baru separuh cerita. `haze` menggabungkan tiga deret harian:
-
-- **PM2.5 permukaan** dari CAMS, dikategorikan dengan **ISPU** dan pedoman WHO 24 jam
-- **indeks aerosol** Sentinel-5P (pelacak plume asap)
-- **titik panas FIRMS**, sehingga api penyebabnya terlihat
+**Menjawab:** seberapa buruk udaranya, hari demi hari. Ia menjajarkan PM2.5 permukaan
+dari model CAMS, indeks aerosol Sentinel-5P, dan titik panas FIRMS.
 
 ```{python}
 #| output: false
-asap = ec.run("haze", out_dir="asap-palangkaraya", lat=-2.21, lon=113.92, radius=30,
-              name="Palangka Raya", haze_start="2026-07-01", haze_end="2026-07-29")
+asap = ec.run("haze", out_dir="asap-palangkaraya", name="Palangka Raya",
+              lat=-2.21, lon=113.92, radius=30,
+              haze_start="2026-07-01", haze_end="2026-07-29")
 ```
 
 ```{python}
@@ -247,4 +599,105 @@ Kategori ISPU untuk PM2.5 (µg/m³):
 | Sangat Tidak Sehat | 150,5 – 250,4 |
 | Berbahaya | > 250,5 |
 
-Studi kasusnya ada di @sec-asap.
+**Batasnya:** CAMS adalah model, bukan alat ukur di lapangan. Pakai untuk melihat *kapan*
+episode mulai dan seberapa berat secara relatif, lalu bandingkan dengan stasiun pemantau
+terdekat. Kasus lengkapnya ada di @sec-asap.
+
+### Tujuh skenario yang tidak dijalankan untuk buku ini
+
+::: {.callout-note}
+## Baca sebagai penunjuk arah
+Kode di bagian ini **tidak dijalankan** untuk buku ini. Tidak ada hasil yang ditampilkan.
+Argumennya dicocokkan dengan kode paket versi 0.4.1.
+:::
+
+**`fire-danger`** — seberapa mudah terbakar pada satu tanggal, menurut cuaca (Canadian
+FWI dari ERA5-Land). Perlu Earth Engine. Batasnya: sel cuacanya ±11 km, dan ia menilai
+bahaya, bukan mendeteksi api.
+
+```python
+ec.run("fire-danger", out_dir="bahaya-api", admin="Ketapang",
+       date="2015-09-30", spinup=60)
+```
+
+**`fire-hotspot`** — lembar titik panas beberapa hari terakhir. Perlu Earth Engine.
+Batasnya: memakai FIRMS MODIS, sehingga jumlahnya tidak sebanding dengan hitungan VIIRS
+dari lembaga lain, dan satu api yang menyala tiga hari terhitung lebih dari sekali.
+
+```python
+ec.run("fire-hotspot", out_dir="titik-panas", admin="Riau", days=7)
+```
+
+**`fire-record`** — dokumen satu musim kebakaran per zona. Perlu Earth Engine dan berkas
+poligon Anda sendiri. Batasnya sama dengan `fire-zones`: ia mencatat letak, bukan pelaku.
+
+```python
+ec.run("fire-record", out_dir="catatan-musim", admin="Ketapang",
+       season="2019-06-01:2019-11-30",
+       zones="zona-saya.gpkg", zone_field="NAMA")
+```
+
+**`smoke-track`** — ke mana angin membawa asap dari titik api. Perlu Earth Engine dan
+`pip install "earthchange[track]"`. Batasnya: mesin bawaannya (`kinematic`) hanya
+ilustrasi, bukan dasar untuk menentukan asal asap.
+
+```python
+ec.run("smoke-track", out_dir="jejak-asap", admin="Riau",
+       date="2019-09-15", track_hours=48)
+```
+
+**`smoke-dispersion`** — sebaran konsentrasi asap dengan model HYSPLIT. Perlu program
+HYSPLIT terpasang sendiri dan unduhan data cuaca ratusan megabita. Batasnya: hasil
+bawaannya konsentrasi **relatif**, bukan µg/m³.
+
+```python
+ec.run("smoke-dispersion", out_dir="sebaran-asap",
+       lat=-2.21, lon=113.92, date="2019-09-15", layer_top=500)
+```
+
+**`smoke-exposure`** — berapa orang-hari terpapar tiap kategori ISPU. Perlu Earth Engine.
+Batasnya: PM2.5 dari model dan sebaran penduduk hasil perkiraan, sehingga ini taksiran
+paparan, bukan jumlah orang sakit.
+
+```python
+ec.run("smoke-exposure", out_dir="paparan-asap",
+       admin="Kalimantan Tengah", season="2019-08-01:2019-10-31")
+```
+
+**`smoke-video`** — video asap tujuh hari terakhir. Tanpa akun Earth Engine, tetapi perlu
+`pip install "earthchange[video]"`, `ffmpeg`, dan kartu grafis yang mendukung. Batasnya:
+hanya jendela tujuh hari yang terus bergeser, jadi kejadian lama tidak bisa dibuat ulang.
+
+```python
+ec.run("smoke-video", out_dir="video-asap",
+       bbox="108.8,-4.3,117.0,2.2")
+```
+
+## Latihan {#sec-api-latihan}
+
+::: {.coba}
+1. ★ Dari `riau.stats`, hitung porsi gambut untuk tahun 2005 dan 2013. Dua-duanya tahun
+   besar. Apakah jenis tanah yang terbakar sama?
+2. ★★ Pakai fungsi `padu` dengan ambang −0,27 dan ubah `minimal_ha` menjadi 1, 5, lalu 50.
+   Seberapa peka luasnya terhadap pilihan itu, dibanding terhadap ambang dNBR?
+3. ★★★ Seseorang menulis: "Karhutla Kalimantan Barat 2026 tiga kali lebih luas daripada
+   biasanya." Dengan hasil Langkah 9, tunjukkan apa yang keliru, lalu tulis kalimat
+   penggantinya.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- `burn` untuk satu kejadian, `fire-history` untuk pola. Keduanya tidak saling
+  menggantikan.
+- Lihat citranya dulu. Bekas api itu padu dan bertepi tegas; ladang kering berupa bintik.
+- Laporkan luas terbakar sebagai rentang, beserta ambang dan periodenya.
+- Persentase dari run yang membuang tiga perempat pikselnya tidak layak dikutip.
+- Satu bulan puncak bisa menyembunyikan musim kedua, dan satu garis rata-rata bisa
+  menyembunyikan pergeseran.
+- **Batasnya:** MODIS 500 m melewatkan api kecil, titik panas bukan hektare, dan tidak ada
+  satu pun yang menunjukkan siapa yang menyalakan.
+:::
+
+Api dan asap datang saat kering. Bab berikutnya membahas kebalikannya: air yang datang
+terlalu banyak, dan garis pantai yang perlahan bergeser (@sec-air).

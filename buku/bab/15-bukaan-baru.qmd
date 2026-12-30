@@ -1,0 +1,603 @@
+---
+jupyter: python3
+---
+
+# Tambang dan bukaan baru {#sec-bukaan}
+
+```{python}
+#| include: false
+import _siapkan
+import os
+# "deforestasi-contoh" harus terbaca seperti di folder kerja pembaca.
+os.chdir(_siapkan.HASIL)
+```
+
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- menemukan tanah yang baru terbuka petak demi petak, lengkap dengan luas dan
+  tanggalnya;
+- membaca lembar `new-openings` bagian demi bagian;
+- mengolah tabel petaknya dengan pandas dan menumpangkannya di QGIS;
+- menguji label otomatis "mirip tambang" sebelum memakainya;
+- membaca komposit radar SIRAD dari `mining` tanpa salah menafsirkan warnanya.
+
+**Yang Anda perlukan:** Earth Engine yang sudah tersambung (@sec-earth-engine) dan
+QGIS (@sec-membaca-hasil). **Waktu:** kira-kira 75 menit; run-nya sendiri hanya
+beberapa menit.
+:::
+
+Di @sec-konsep Anda memetakan perubahan NDVI di Konawe Utara, Sulawesi Tenggara, dan
+mendapat satu persentase untuk seluruh kotak. Bayangkan seseorang membaca peta itu lalu
+bertanya:
+
+> Petak yang mana? Sejak kapan terbuka? Masih terbuka sekarang? Dan apakah itu
+> perluasan galian lama, atau sesuatu yang lain?
+
+Persentase tidak bisa menjawab satu pun dari empat pertanyaan itu. Bab ini memakai
+skenario yang bisa menjawab tiga yang pertama, dan membantu Anda berhati-hati dengan
+yang keempat.
+
+## Langkah 1 — Pilih kotak yang layak diperiksa {#sec-bukaan-kotak}
+
+1. Buat notebook baru di folder `belajar-earthchange` dan beri nama
+   `bukaan.ipynb`.
+2. Buka lagi peta acuan yang Anda pakai di @sec-konsep. `ec.Run` hanya membaca foldernya;
+   tidak ada yang diunduh:
+
+```{python}
+#| output: false
+import earthchange as ec
+import pandas as pd
+from IPython.display import Image
+
+acuan = ec.Run("deforestasi-contoh", [])
+```
+
+```{python}
+#| label: fig-bukaan-acuan
+#| fig-cap: "Titik berangkat: selisih NDVI 2023 ke 2025 di sebuah titik di Konawe Utara. Merah = NDVI turun."
+print(f"NDVI turun di {acuan.stats['results']['pct_affected']:.1f}% kotak")
+Image(acuan.find("*_map.png"))
+```
+
+3. Cari di mana merahnya mengumpul. Di peta ini jawabannya sisi selatan dan tenggara,
+   sedangkan bagian tengah hampir tidak berubah.
+4. Geser titik pusat ke sana dan kecilkan radiusnya. Kita pakai `lat=-3.35`,
+   `lon=122.255`, radius 3 km.
+
+Mengapa radius sekecil itu? `new-openings` tidak merata-ratakan citra setahun. Ia
+membuka **setiap tanggal satu per satu** pada resolusi 10 m. Karena itu radiusnya
+dibatasi 8 km, dan kotak kecil jauh lebih mudah diperiksa dengan mata.
+
+## Langkah 2 — Jalankan pencarian bukaan baru {#sec-bukaan-jalankan}
+
+1. Ketik dan jalankan sel ini:
+
+```{python}
+#| output: false
+bukaan = ec.run("new-openings", out_dir="bukaan-konawe",
+                lat=-3.35, lon=122.255, radius=3, name="Konawe_Utara",
+                pre="2023-01-01:2023-12-31",
+                post="2025-01-01:2025-12-31")
+```
+
+2. Lihat berkas yang dihasilkannya:
+
+```{python}
+bukaan.files
+```
+
+| Berkas | Isi |
+|----|------------|
+| `.png`, `.pdf` | Lembar siap cetak: peta, perbesaran, dan angka total |
+| `.csv` | Satu baris per petak: luas, tanggal, koordinat, pemeriksaan radar |
+| `.geojson` | Garis tepi tiap petak, untuk QGIS |
+| `.tif` | Raster 10 m: 1 = mirip tambang, 2 = bukaan lain, 0 = teramati tanpa bukaan baru, 255 = tidak teramati |
+
+Di balik layar, sebuah petak disebut **bukaan baru** hanya kalau lolos semua syarat ini:
+
+- NDVI mediannya pada periode `pre` di atas 0,6, artinya dulu hijau;
+- pada **dua pengamatan jelas terakhir** di periode `post` NDVI-nya di bawah 0,4, atau
+  permukaannya air;
+- luasnya paling sedikit 0,05 ha, yaitu lima piksel.
+
+Syarat kedua membuang banyak alarm palsu. Awan tipis atau asap yang lolos saringan
+biasanya merusak satu tanggal, bukan dua tanggal terakhir sekaligus.
+
+::: {.macet}
+- **`--radius is limited to …`**: radiusnya melebihi 8 km. Bagi wilayahnya menjadi
+  beberapa kotak.
+- **`--pre must end before --post starts`**: kedua periode bertumpang tindih atau
+  terbalik.
+- **`No usable Sentinel-2 dates in the … window`**: semua citra pada periode itu
+  tertutup awan. Panjangkan periodenya.
+- **Tidak punya akun Earth Engine**: tambahkan `backend="mpc"`. Hasilnya mirip, tetapi
+  tidak identik.
+:::
+
+## Langkah 3 — Baca lembarnya, bagian demi bagian {#sec-bukaan-lembar}
+
+1. Tampilkan lembarnya:
+
+```{python}
+#| label: fig-bukaan-lembar
+#| fig-cap: "Lembar `new-openings` untuk kotak 6 × 6 km di Konawe Utara, 2023 dibanding 2025."
+Image(bukaan.find("*.png"))
+```
+
+2. Baca dulu **judul dan anak judulnya**. Di sana tertulis definisi yang dipakai: masih
+   hijau pada 2023, terbuka pada dua pengamatan jelas terakhir di 2025.
+3. Lihat **citra besar di kiri**. Tanggalnya September 2023, jadi inilah keadaan
+   *sebelum*. Garis berwarna menandai bagian yang kemudian terbuka. Hamparan kuning
+   pucat dan jingga **tanpa garis** memang sudah terbuka pada 2023, sehingga tidak
+   dihitung.
+4. Baca **legendanya**: jingga untuk "mirip tambang", biru muda untuk "bukaan lain".
+   Jangan percaya dulu pada pembagian ini. Kita uji di Langkah 5.
+5. Perbesar **panel A**, lokasi dengan bukaan mirip tambang terluas:
+
+```{python}
+#| label: fig-bukaan-panel
+#| fig-cap: "Panel A diperbesar: satu tempat pada tiga tanggal. Garis jingga sama di ketiganya."
+import matplotlib.pyplot as plt
+
+lembar = plt.imread(bukaan.find("*.png"))
+t, l = lembar.shape[:2]
+fig, ax = plt.subplots(figsize=(7, 2.6), dpi=180)
+ax.imshow(lembar[int(.105*t):int(.365*t), int(.535*l):])
+ax.axis("off")
+plt.tight_layout()
+```
+
+6. Ikuti satu garis dari kiri ke kanan. Pada Desember 2023 isinya hijau. Pada Juni 2025
+   isinya cokelat kemerahan. Pada 31 Desember 2025 masih terbuka, sebagian lebih terang.
+7. Terakhir, baca **dua baris di bawah peta**: totalnya, berapa persen kotak yang
+   teramati cukup jelas, dan kalimat yang tidak boleh dipotong kalau lembar ini Anda
+   bagikan, yaitu bahwa citra satelit tidak menunjukkan pelaku atau status izin.
+
+::: {.periksa}
+Kalau baris total menyebut "teramati cukup jelas" jauh di bawah 100%, bagian yang tidak
+teramati **bukan** berarti aman. Di sana citranya memang kurang. Lihat nilai 255 di
+GeoTIFF untuk mengetahui letaknya.
+:::
+
+## Langkah 4 — Buka tabel petaknya {#sec-bukaan-tabel}
+
+Lembar tadi untuk dilihat. Tabelnya untuk dikerjakan.
+
+1. Di panel berkas JupyterLab, buka folder `bukaan-konawe`, lalu klik dua kali
+   `new-openings_Konawe_Utara.csv`. JupyterLab menampilkannya sebagai tabel.
+
+![Tabel petak dibuka langsung di JupyterLab. Tiap baris satu petak, diurutkan dari yang terluas.](../gambar/layar/15-01-tabel-petak.png){#fig-layar-15-01 .layar fig-alt="Tangkapan layar JupyterLab: folder bukaan-konawe di panel berkas kiri dan isi berkas CSV sebagai tabel di kanan, dengan kolom id, ha, kind, last_green, first_open, dan seterusnya."}
+
+2. Kembali ke notebook dan baca berkas yang sama dengan pandas:
+
+```{python}
+petak = pd.read_csv(bukaan.path("new-openings_Konawe_Utara.csv"))
+petak[["id", "ha", "kind", "last_green", "first_open", "last_seen"]].head(8)
+```
+
+3. Pahami tiga kolom tanggalnya sebelum mengutipnya:
+
+| Kolom | Arti | Yang sering disalahpahami |
+|------|----------|----------|
+| `last_green` | Tanggal terakhir petak terlihat hijau | Bukan tanggal pembukaan |
+| `first_open` | Tanggal pertama petak **terlihat** terbuka | Bisa terbuka lebih awal |
+| `last_seen` | Pengamatan jelas terakhir | Setelah itu kita tidak tahu |
+
+4. Lihat baris pertama. Terakhir hijau pada Desember 2023, pertama terlihat terbuka pada
+   Februari 2025. Kejadiannya bisa kapan saja di antaranya, sebab kita tidak meminta
+   citra 2024 sama sekali. Hitung berapa banyak petak yang bernasib sama:
+
+```{python}
+celah = petak.last_green < "2024-01-01"
+print("Terakhir hijau pada 2023:", celah.sum(), "dari", len(petak), "petak")
+print(f"Luasnya: {petak.ha[celah].sum():.1f} dari {petak.ha.sum():.1f} ha")
+```
+
+Untuk petak seperti itu, kalimat "dibuka Februari 2025" keliru. Yang benar: "terbuka di
+antara Desember 2023 dan Februari 2025". Kalau tanggalnya penting, jalankan ulang dengan
+`pre` yang lebih dekat ke `post`.
+
+5. Terakhir, lihat sebaran ukurannya:
+
+```{python}
+kecil = petak.ha < 0.1
+for ket, p in [("di bawah 0,1 ha", petak[kecil]),
+               ("sepuluh terluas", petak.head(10)), ("semua", petak)]:
+    print(f"{ket:<16}: {len(p):>3} petak, {p.ha.sum():>5.1f} ha")
+```
+
+Sepertiga petaknya berukuran di bawah 0,1 ha, tetapi luasnya hampir tidak berarti.
+Petak sekecil itu hanya sepuluh piksel atau kurang: perlakukan sebagai petunjuk, jangan
+sebagai temuan. Jangan pula mengutip *jumlah* petak sebagai ukuran parahnya perubahan.
+
+## Langkah 5 — Uji label dan pemeriksaan radarnya {#sec-bukaan-uji}
+
+### Seberapa kokoh "mirip tambang"?
+
+Label itu datang dari satu angka, `swir_red_ratio`: pantulan inframerah gelombang pendek
+dibagi pantulan merah. Pasir tercuci dan air memberi rasio rendah. Aturannya:
+
+- rasio di bawah 1,15 → mirip tambang;
+- rasio di bawah 1,8 **dan** berjarak paling jauh 50 m dari tanah yang sudah terbuka
+  sejak `pre` → mirip tambang;
+- selain itu → bukaan lain.
+
+Ambang 1,8 itu ditetapkan dari **satu lokasi di Kalimantan Barat**, dengan pasir yang
+terang. Di Konawe Utara tanahnya tampak jauh lebih merah. Jadi mari kita goyang
+ambangnya:
+
+```{python}
+dekat = petak.distance_to_older_pit_m <= 50
+baris = []
+for ambang in [1.6, 1.7, 1.8, 1.9, 2.0, 2.2]:
+    mirip = (petak.swir_red_ratio < 1.15) | (
+        dekat & (petak.swir_red_ratio < ambang))
+    baris.append({"ambang": ambang,
+                  "mirip tambang (ha)": petak.ha[mirip].sum(),
+                  "bukaan lain (ha)": petak.ha[~mirip].sum()})
+uji = pd.DataFrame(baris).round(1)
+uji
+```
+
+```{python}
+#| include: false
+_a = uji.set_index("ambang")["mirip tambang (ha)"]
+def koma(x, n=1): return f"{x:.{n}f}".replace(".", ",")
+```
+
+Menggeser ambang sedikit saja, dari 1,7 ke 1,9, mengubah luas "mirip tambang" dari
+`{python} koma(_a[1.7])` menjadi `{python} koma(_a[1.9])` ha. Lihat pula tiga petak
+terluas di tabel: labelnya "bukaan lain", padahal letaknya menempel pada tanah terbuka
+lama dan rasionya hanya sedikit di atas 1,8.
+
+::: {.callout-important}
+## Yang kokoh dan yang tidak
+Luas **total** bukaan baru tidak berubah sedikit pun ketika ambang ini digeser. Hanya
+pembagiannya yang berubah. Jadi di tempat ini, kutip totalnya, dan sebut pembagian
+"mirip tambang" dan "bukaan lain" sebagai dugaan awal yang harus dicek di panel
+perbesaran. "Tanah lama yang terbuka" di kolom jarak pun berarti permukaan terang seluas
+0,4 ha atau lebih pada `pre`: bisa galian, bisa juga jalan lebar atau halaman.
+:::
+
+### Apakah radar sepakat?
+
+Pemeriksaan kedua tidak bergantung pada awan maupun warna tanah. Vegetasi memantulkan
+gelombang radar ke segala arah. Tanah gundul yang halus memantulkan lebih sedikit
+kembali ke satelit, sehingga di polarisasi VH ia menjadi **lebih gelap**. Kolom
+`vh_drop_db` mencatat penurunannya, dan `radar_agrees` bernilai `True` bila turun
+sedikitnya 1,5 dB.
+
+1. Kelompokkan menurut kapan petak pertama terlihat terbuka:
+
+```{python}
+petak["triwulan"] = pd.PeriodIndex(petak.first_open, freq="Q").astype(str)
+radar = petak.pivot_table(index="triwulan", columns="radar_agrees",
+                          values="ha", aggfunc="sum", fill_value=0)
+radar.columns = ["radar tidak sepakat (ha)", "radar sepakat (ha)"]
+radar.round(1)
+```
+
+2. Baca dari atas ke bawah. Untuk bukaan yang terlihat sejak awal 2025, radar hampir
+   selalu sepakat. Untuk yang baru terlihat pada triwulan terakhir, tidak satu hektare pun.
+
+Itu tidak berarti petak triwulan terakhir palsu. Radar di sini memakai rata-rata per
+sepertiga periode `post`, sehingga petak yang baru terbuka awal Desember masih tercampur
+dengan bulan-bulan ketika ia hijau. Bisa juga vegetasinya ditebang atau mengering tetapi
+permukaannya masih kasar. Data ini tidak dapat memilih di antara keduanya. Kesimpulan
+yang jujur: petak itu **belum dikonfirmasi**, dan layak diperiksa ulang beberapa bulan
+lagi.
+
+::: {.periksa}
+Ambil petak nomor 1 di tabel Anda. Anda sekarang harus bisa menyebutkan luasnya, rentang
+tanggal terbukanya, labelnya beserta alasan untuk meragukannya, dan apakah radar
+sepakat. Kalau salah satunya belum bisa, ulangi langkah yang bersangkutan.
+:::
+
+## Langkah 6 — Tumpangkan petaknya di QGIS {#sec-bukaan-qgis}
+
+Garis tepi petak paling berguna bila diletakkan di atas data lain. Kita tumpangkan di
+atas GeoTIFF selisih NDVI dari Langkah 1.
+
+1. Buka QGIS, buat proyek baru, lalu seret GeoTIFF `…_dndvi_….tif` dari folder
+   `deforestasi-contoh` ke kanvas. Warnai seperti di @sec-membaca-hasil.
+2. Seret `new-openings_Konawe_Utara.geojson` dari folder `bukaan-konawe` ke kanvas. QGIS
+   menampilkannya sebagai poligon berisi warna acak.
+3. Klik dua kali lapisan poligon itu, pilih tab **Symbology**, lalu ubah pilihan
+   paling atas dari **Single Symbol** menjadi **Categorized** (nomor 1 di
+   @fig-layar-15-02).
+4. Di **Value** (nomor 2), pilih `kind`, lalu klik **Classify** (nomor 3). Muncul tiga
+   baris: `other_clearing`, `pit_like`, dan **all other values**. Baris ketiga menampung
+   petak tanpa jenis. Di data ini tidak ada, jadi klik baris itu, lalu klik tombol **−**
+   berwarna merah (nomor 4).
+
+![Tab **Symbology** setelah baris **all other values** dihapus. Simbolnya sudah berupa garis tepi, hasil nomor 5 di bawah.](../gambar/layar/15-02-qgis-kategori.png){#fig-layar-15-02 .layar fig-alt="Tab Symbology lapisan poligon. Pilihan paling atas Categorized, Value berisi kind. Tabelnya berisi dua baris, other_clearing dan pit_like. Tombol Classify dan tombol minus merah di bawah tabel diberi nomor 3 dan 4."}
+
+5. Klik dua kali kotak warna di awal baris `pit_like`. Jendela **Symbol Selector**
+   terbuka. Klik **Simple Fill**, atur **Fill style** menjadi **No Brush**, pilih
+   **Stroke color** sesuka Anda, lalu klik **OK** (@fig-layar-15-03). Lakukan hal yang
+   sama untuk `other_clearing` dengan warna lain, lalu klik **OK** di jendela
+   **Layer Properties**. Sekarang hanya garis tepinya yang tampak.
+
+![Garis tepi tanpa isian untuk `pit_like`. **Stroke width** di sini dinaikkan menjadi 0.5 supaya garisnya mudah dilihat.](../gambar/layar/15-03-qgis-simple-fill.png){#fig-layar-15-03 .layar width="60%" fig-alt="Jendela Symbol Selector: Simple Fill terpilih, Fill style No Brush, Stroke color jingga, Stroke width 0.5 milimeter, dan tombol OK. Contoh simbol di kiri atas berupa kotak kosong bergaris jingga."}
+
+6. Klik kanan lapisan poligon, pilih **Zoom to Layer(s)**. Kanvasnya sekarang
+   seperti @fig-layar-15-04.
+
+![Garis petak di atas selisih NDVI. Jingga = `pit_like`, biru = `other_clearing`.](../gambar/layar/15-04-qgis-tumpang.png){#fig-layar-15-04 .layar fig-alt="Jendela QGIS: garis petak jingga dan biru di atas raster merah-kuning-hijau. Banyak garis mengelilingi bercak merah, sebagian lain berada di area kuning. Di panel Layers, lapisan poligon berada di atas raster."}
+
+7. Klik lapisan poligon di panel **Layers** sampai tersorot, karena QGIS hanya membaca
+   lapisan yang terpilih. Pilih alat **Identify Features** (ikon **i**), lalu klik sebuah
+   petak. Panel **Identify Results** menampilkan seluruh kolom tabel untuk petak itu
+   (@fig-layar-15-05).
+
+![Satu petak dibaca dengan **Identify Features**: alatnya (1), petak yang diklik (2), dan isi kolomnya (3). Tanggal ditulis menurut format komputer. Di sini bulan disebut lebih dulu, jadi `2/9/25` berarti 9 Februari 2025.](../gambar/layar/15-05-qgis-identify.png){#fig-layar-15-05 .layar fig-alt="Kanvas QGIS dengan satu petak disorot merah. Panel Identify Results di kanan memuat id 1, ha 11.4, kind other_clearing, tanggal last_green, first_open, dan last_seen, lalu swir_red_ratio, vh_drop_db, radar_agrees, lat, dan lon."}
+
+Sebagai pembanding, gambar berikut digambar dengan Python dari dua berkas yang sama:
+
+```{python}
+#| label: fig-bukaan-tumpang
+#| fig-cap: "Garis petak bukaan baru di atas selisih NDVI (digambar dengan Python, bukan tangkapan layar QGIS). Jingga = mirip tambang, biru = bukaan lain."
+import geopandas as gpd
+import rasterio
+from rasterio.plot import plotting_extent
+
+garis = gpd.read_file(bukaan.path("new-openings_Konawe_Utara.geojson"))
+with rasterio.open(acuan.tif()) as f:
+    dndvi, batas = f.read(1), plotting_extent(f)
+
+fig, ax = plt.subplots(figsize=(6.4, 6), dpi=170)
+g = ax.imshow(dndvi, extent=batas, cmap="RdYlGn", vmin=-0.6, vmax=0.6)
+for jenis, warna in [("pit_like", "#d95f00"),
+                     ("other_clearing", "#0050c8")]:
+    garis[garis.kind == jenis].boundary.plot(ax=ax, color=warna, lw=1)
+kiri, bawah, kanan, atas = garis.total_bounds
+ax.set_xlim(kiri, kanan); ax.set_ylim(bawah, atas)
+ax.set_aspect("equal"); ax.tick_params(labelsize=8)
+ax.ticklabel_format(useOffset=False)
+fig.colorbar(g, ax=ax, shrink=.7, label="Selisih NDVI")
+plt.tight_layout()
+```
+
+::: {.macet}
+- **Poligon menutupi rasternya**: urutan lapisan terbalik. Seret lapisan poligon ke atas
+  di panel **Layers**, dan pastikan **Fill style** sudah **No Brush**.
+- **Tab Symbology kosong sama sekali**: yang terbuka berkas `.csv`, bukan `.geojson`.
+  Berkas `.csv` hanya tabel, tanpa bentuk petak yang bisa diwarnai.
+:::
+
+## Langkah 7 — Bandingkan dengan peta persentase {#sec-bukaan-banding}
+
+Perhatikan @fig-bukaan-tumpang di sisi utara. Ada petak bergaris biru yang di dalamnya
+**tidak merah**. Bagaimana mungkin tanah yang terbuka tidak tampak di peta NDVI?
+
+1. Hitung, untuk tiap triwulan, berapa persen piksel bukaan baru yang juga melewati
+   ambang peta NDVI (−0,15):
+
+```{python}
+import numpy as np
+from rasterio.features import rasterize
+
+with rasterio.open(acuan.tif()) as f:
+    nomor = rasterize(zip(garis.to_crs(f.crs).geometry, garis.id),
+                      out_shape=f.shape, transform=f.transform,
+                      dtype="int32")
+
+baris = []
+for tw, isi in petak.groupby("triwulan"):
+    di = np.isin(nomor, isi.id) & (dndvi != 0)       # 0 = air, tanpa data
+    baris.append({"pertama terlihat terbuka": tw,
+                  "ha": round(isi.ha.sum(), 1),
+                  "% juga merah di peta NDVI":
+                      round(100 * (dndvi[di] < -0.15).mean())})
+sepakat = pd.DataFrame(baris)
+sepakat
+```
+
+2. Bandingkan baris pertama dengan baris terakhir.
+
+```{python}
+#| include: false
+_k = sepakat["% juga merah di peta NDVI"].tolist()
+```
+
+Bukaan dari awal 2025 hampir semuanya merah (`{python} _k[0]`%). Dari bukaan triwulan
+terakhir, hanya `{python} _k[-1]`%. Sebabnya sederhana: peta NDVI memakai **median
+setahun penuh**. Petak yang hijau sebelas bulan dan terbuka satu bulan tetap bermedian
+hijau.
+
+Kebalikannya juga terjadi. Banyak piksel merah di peta NDVI tidak masuk daftar bukaan
+baru, misalnya karena NDVI-nya turun tetapi tidak sampai terbuka, atau sempat terbuka
+lalu hijau lagi sebelum akhir tahun.
+
+## Langkah 8 — Lihat dari sisi radar {#sec-bukaan-mining}
+
+Skenario kedua di bab ini melihat wilayah yang lebih luas. `mining` menghasilkan dua
+produk sekaligus: peta kehilangan NDVI, dan komposit radar bernama **SIRAD**. SIRAD
+menumpuk rata-rata pantulan VH dari **tiga periode** ke dalam tiga warna: periode
+pertama merah, kedua hijau, ketiga biru.
+
+1. Jalankan dengan tiga periode. `epochs` harus berisi tepat tiga:
+
+```{python}
+#| output: false
+tambang = ec.run("mining", out_dir="tambang-konawe",
+                 site="konawe", map=True,
+                 epochs=["2024-01-01:2024-12-31",
+                         "2025-01-01:2025-12-31",
+                         "2026-01-01:2026-06-30"])
+```
+
+2. Tampilkan peta radarnya:
+
+```{python}
+#| label: fig-sirad
+#| fig-cap: "Komposit SIRAD di Konawe Utara: rata-rata VH 2024 (merah), 2025 (hijau), Januari–Juni 2026 (biru). Biru hanya berarti pantulan VH naik pada periode terakhir."
+Image(tambang.path("mining_sirad_konawe_map.png"))
+```
+
+::: {.callout-note}
+## Soal nama lokasinya
+`site="konawe"` adalah nama pendek bawaan paket untuk titik 3,333° LS, 122,25° BT. Di
+sebagian keluaran, paket memberi titik itu label "Mandiodo". Label itu tidak tepat:
+Mandiodo terletak kira-kira 29 km dari sini. Buku ini menyebutnya apa adanya, sebuah
+titik di Konawe Utara.
+:::
+
+3. Legenda di peta hanya menjelaskan arti biru. Untuk warna lainnya, pakai tabel ini:
+
+| Warna | Artinya | Contoh penyebab |
+|-------|---------|-----------------|
+| Abu-abu, putih | Pantulan serupa di ketiga periode | Hutan utuh, permukiman lama |
+| Merah | Lebih tinggi pada 2024 saja | Terbuka sejak 2025 |
+| Kuning | Tinggi pada 2024 dan 2025, turun pada 2026 | Terbuka pada 2026 |
+| Biru | Lebih tinggi pada 2026 saja | Bangunan baru, vegetasi tumbuh lagi |
+| Hitam | Rendah di ketiganya | Air, tanah gundul yang halus |
+
+::: {.callout-warning}
+## Biru bukan tanda tambang baru
+Mudah sekali mengira warna periode terakhir sebagai "yang baru". Untuk pembukaan lahan,
+itu keliru: tanah yang baru dibuka **menggelap** di VH, sedangkan biru berarti *lebih
+terang* pada periode terakhir. Sampai versi 0.4.0, legenda paket sendiri menulis "biru =
+aktivitas baru". Kalau tulisan itu ada di peta Anda, abaikan dan perbarui paketnya. Warna SIRAD hanya memberi tahu periode mana yang pantulannya lebih
+tinggi, bukan kegiatan apa yang terjadi. Pengukuran di bawah ini sejalan: tempat yang
+baru terbuka turun beberapa desibel, sedangkan tempat yang biru sudah gundul sejak 2024.
+:::
+
+Jangan percaya begitu saja pada tabel atau peringatan itu. Dua tempat di timur laut
+kotak ini memperlihatkannya dengan jelas.
+
+4. Potong tempat yang sama dari tiga gambar: citra 2024, citra 2026, dan SIRAD.
+
+```{python}
+#| label: fig-dua-tempat
+#| fig-cap: "Tempat yang sama pada citra Sentinel-2 2024 dan Januari–Juni 2026 (SWIR2, NIR, merah; hijau = vegetasi), dan pada SIRAD. Tempat 1 tampak kuning di radar, tempat 2 biru."
+tempat = {1: (-3.3217, 122.2688), 2: (-3.3189, 122.2802)}
+kiri, kanan, bawah, atas = 122.262, 122.290, -3.330, -3.310
+with rasterio.open(tambang.path("mining_sirad_konawe.tif")) as f:
+    batas = plotting_extent(f)
+
+fig, axes = plt.subplots(1, 3, figsize=(7, 2.3), dpi=200)
+for ax, nama, judul in zip(axes, ["preview_pre", "preview_post", "sirad"],
+                           ["Citra 2024", "Citra 2026", "SIRAD"]):
+    gambar = tambang.path(f"mining_{nama}_konawe.png")
+    ax.imshow(plt.imread(gambar), extent=batas)
+    for n, (y, x) in tempat.items():
+        ax.plot(x, y, "o", ms=22, mfc="none", mec="white", mew=1.6)
+        ax.text(x, y + .0024, str(n), color="white", ha="center",
+                fontsize=11, weight="bold")
+    ax.set_xlim(kiri, kanan); ax.set_ylim(bawah, atas)
+    ax.set_title(judul, fontsize=10); ax.set_xticks([]); ax.set_yticks([])
+plt.tight_layout()
+```
+
+5. Lalu ukur keduanya. GeoTIFF SIRAD menyimpan VH sebagai 0–255 untuk rentang −25
+   sampai −5 dB, jadi mudah dikembalikan ke dB. Ubah dulu tipenya ke desimal
+   (`astype`): bilangan 8-bit yang dikalikan 20 meluap dan hasilnya salah tanpa
+   peringatan.
+
+```{python}
+with rasterio.open(tambang.path("mining_sirad_konawe.tif")) as f:
+    vh = -25 + f.read().astype("float32") * 20 / 255
+    posisi = {n: f.index(x, y) for n, (y, x) in tempat.items()}
+with rasterio.open(tambang.path("mining_dndvi_konawe.tif")) as f:
+    selisih = f.read(1)
+
+baris = []
+for n, (b, k) in posisi.items():
+    s = np.s_[b-7:b+8, k-7:k+8]            # 15 x 15 piksel
+    v = [np.median(p[s]) for p in vh]
+    baris.append({"tempat": n, "VH 2024": v[0], "VH 2025": v[1],
+                  "VH 2026": v[2], "selisih NDVI": np.median(selisih[s])})
+ukur = pd.DataFrame(baris).set_index("tempat").round(2)
+ukur
+```
+
+**Tempat 1** masih hijau pada 2024 dan cokelat pada 2026. Inilah bukaan barunya. Di
+radar ia turun beberapa desibel, dan warnanya **kuning**.
+
+**Tempat 2** sudah gundul sejak 2024, dan NDVI-nya hampir tidak berubah. Di radar justru
+ia yang **biru** terang, karena pantulannya naik tajam. Pada citra 2026 tampak garis-garis
+lurus dan terang yang tidak ada pada 2024, bentuk yang lazim pada bangunan atau jalan.
+Citra 10 m tidak cukup untuk memastikannya.
+
+Orang yang mengejar warna biru akan mendatangi tempat 2 dan melewatkan tempat 1.
+
+6. Pastikan ini bukan dua contoh yang kebetulan. Hitung untuk seluruh kotak:
+
+```{python}
+ada = (selisih != 0) & (vh > -25).all(axis=0)
+hilang = ada & (selisih < -0.30)
+biru = ada & (vh[2] - np.maximum(vh[0], vh[1]) >= 1.5)
+turun = ada & (vh[0] - vh[2] >= 1.5)
+
+def porsi(a, b):
+    return f"{100 * (a & b).sum() / b.sum():.0f}%"
+
+print("Dari piksel yang NDVI-nya turun lebih dari 0,30:")
+print("  biru jelas di SIRAD  :", porsi(biru, hilang))
+print("  lebih gelap di radar :", porsi(turun, hilang))
+print("Dari piksel yang biru jelas:")
+print("  NDVI turun > 0,30    :", porsi(hilang, biru))
+```
+
+Biru hampir tidak pernah bertemu kehilangan vegetasi. Perhatikan pula angka tengahnya:
+bahkan arah yang benar, menggelap, hanya jelas pada sebagian piksel. Radar adalah
+pemeriksa tambahan, bukan pengganti citra optik.
+
+## Kapan memakai yang mana? {#sec-bukaan-pilih}
+
+| Pertanyaan Anda | Pakai | Mengapa |
+|-----------------|-------|---------|
+| Berapa persen kotak ini kehilangan vegetasi? | `deforestation` | Satu angka, sebanding antartempat |
+| Petak mana yang baru terbuka, dan sejak kapan? | `new-openings` | Membaca tiap tanggal, bukan median |
+| Permukaan mana yang berubah di wilayah yang selalu berawan? | `mining` (SIRAD) | Radar menembus awan |
+| Wilayahnya selebar kabupaten? | `mining` atau `deforestation` dulu | `new-openings` maksimum 8 km |
+| Siapa yang membuka, dan apakah berizin? | Tidak satu pun | Butuh dokumen dan verifikasi lapangan |
+
+Urutan kerja yang masuk akal: pindai lebar dengan `deforestation`, perkecil dengan
+`new-openings`, lalu pakai SIRAD untuk melihat apakah permukaannya memang berubah.
+
+::: {.callout-warning}
+## Sebelum hasil ini keluar dari komputer Anda
+Citra menunjukkan bahwa tanah berubah. Citra **tidak** menunjukkan siapa yang
+mengubahnya, untuk apa, atau dengan izin apa. "Mirip tambang" adalah nama kelas di dalam
+perangkat lunak, bukan tuduhan. Ambangnya ditetapkan dari satu lokasi di Kalimantan
+Barat dan belum diuji di tempat lain, termasuk di sini. Lahan yang terbakar pun terbaca
+sebagai bukaan, karena sama-sama berubah dari hijau menjadi terbuka. Jangan pernah
+menyebut nama desa, perusahaan, atau orang hanya berdasarkan lembar ini.
+:::
+
+## Latihan {#sec-bukaan-latihan}
+
+::: {.coba}
+1. ★ Dari `petak`, ambil petak seluas 1 ha atau lebih yang pertama terlihat terbuka
+   sejak Oktober 2025. Ada berapa? Berapa yang disepakati radar?
+2. ★★ Tuliskan `lat` dan `lon` petak nomor 9 ke kotak **Coordinate** di QGIS, lalu
+   bandingkan dengan petak nomor 4. Yang satu dekat tanah lama yang terbuka, yang lain
+   jauh. Kolom mana di tabel yang sudah memberi tahu Anda sebelum membuka QGIS, dan apa
+   lagi yang membedakan keduanya?
+3. ★★★ Apakah pembukaan berlanjut? Jalankan ulang dengan `pre` tahun 2025 dan `post`
+   tahun 2026 (`out_dir="bukaan-konawe-2026"`), lalu bandingkan luasnya. Sebelum
+   percaya pada selisihnya, periksa kapan petak terbesarnya terbuka dan perubahan macam
+   apa itu. Lalu tulis satu kalimat yang bisa Anda pertanggungjawabkan, termasuk apa
+   yang **tidak** boleh disimpulkan.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- Persentase menjawab "berapa"; `new-openings` menjawab "yang mana, sejak kapan, dan
+  masihkah".
+- `first_open` adalah tanggal pertama *terlihat* terbuka. Bacalah selalu bersama
+  `last_green`.
+- Median tahunan menyembunyikan bukaan yang terjadi di akhir tahun.
+- Di SIRAD, warna menunjukkan periode mana yang pantulannya lebih tinggi. Biru bukan
+  tanda bukaan baru; tanah yang baru dibuka justru menggelap.
+- **Batasnya:** label "mirip tambang" memakai ambang dari satu lokasi, petak di bawah
+  0,1 ha hanya petunjuk, dan tidak ada citra yang menunjukkan pelaku atau izin.
+:::
+
+Bukaan lahan meninggalkan bekas bertahun-tahun. Api meninggalkan bekas yang bisa hilang
+dalam hitungan minggu, dan karena itu perlu cara baca lain: @sec-api.

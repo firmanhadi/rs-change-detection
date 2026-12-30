@@ -1,0 +1,221 @@
+## Vegetasi dan hutan (@sec-vegetasi)
+
+**1. ★ `drop_thr=0.3`.** Totalnya **turun**, atau paling banter tetap. `drop_thr` adalah
+penurunan minimal yang dihitung hilang. Menaikkannya dari 0,2 ke 0,3 hanya bisa
+mengeluarkan piksel dari daftar, tidak pernah menambahkannya. Yang gugur adalah
+penurunan yang lemah: sebagian awan tipis, sebagian penebangan ringan. Kalau total Anda
+justru naik, ada argumen lain yang ikut berubah.
+
+**2. ★★ Tanpa periode 2010.** Piksel yang masih rendah pada periode 2017 akan tercatat
+hilang di sana. Piksel yang sudah hijau lagi pada 2017 **lenyap dari catatan**, seolah
+tidak pernah terjadi apa-apa. Jadi totalnya turun. Pelajarannya: `forest-history` hanya
+tahu apa yang terjadi pada periode yang Anda berikan. Makin rapat periodenya, makin
+sedikit yang terlewat, asalkan tiap periode punya cukup citra.
+
+**3. ★★★ "Lebih dari 85% hutan masih utuh sejak 1990."** Contoh tanggapan:
+
+> Data ini mendukung pernyataan yang lebih sempit: dari lahan yang NDVI-nya tinggi pada
+> 1990–1992, lebih dari 85% tidak pernah tercatat turun jauh pada empat periode yang
+> diperiksa. Itu belum berarti hutannya utuh. NDVI tidak membedakan hutan alam dari
+> kebun yang rimbun, dan citra 2023–2025 menunjukkan jaringan jalan tegak lurus di
+> bagian yang diberi label "masih hutan". Pembukaan yang terjadi lalu ditanami di antara
+> dua periode juga tidak akan terlihat, dan periode 2010 hanya punya sedikit citra. Saya
+> minta satu dari ini sebelum kalimat itu dipakai: peta tutupan lahan, citra resolusi
+> tinggi untuk bagian berjaringan jalan, atau hasil kunjungan lapangan.
+
+Tanggapan yang adil mengakui dulu apa yang benar, baru menyebut batasnya.
+
+## Tambang dan bukaan baru (@sec-bukaan)
+
+**1. ★ Petak besar sejak Oktober 2025.**
+
+```{python}
+import earthchange as ec
+import pandas as pd
+
+bukaan = ec.Run("bukaan-konawe", [])
+petak = pd.read_csv(bukaan.path("new-openings_Konawe_Utara.csv"))
+baru = petak[(petak.ha >= 1) & (petak.first_open >= "2025-10-01")]
+print(len(baru), "petak; disepakati radar:", int(baru.radar_agrees.sum()))
+baru[["id", "ha", "first_open", "vh_drop_db", "radar_agrees"]]
+```
+
+Tidak satu pun disepakati radar. Semuanya pertama terlihat pada awal Desember, jadi
+petak itu berstatus "belum dikonfirmasi", bukan "salah".
+
+**2. ★★ Petak 9 dan petak 4.** Kolom `distance_to_older_pit_m` sudah memberi tahu:
+
+```{python}
+petak[petak.id.isin([4, 9])].set_index("id")[
+    ["ha", "last_green", "first_open", "swir_red_ratio",
+     "distance_to_older_pit_m", "vh_drop_db"]].T
+```
+
+Petak 4 menempel pada tanah lama yang terbuka, dan pantulan radarnya turun jelas. Petak 9
+terpisah ratusan meter, rasio SWIR/merahnya jauh lebih tinggi, dan radarnya hampir tidak
+berubah. Rasio setinggi itu lazim pada tanah kering atau sisa vegetasi, bukan pasir
+basah. Perbedaannya nyata, tetapi tidak satu pun kolom menyebut apa yang sedang dibangun
+atau ditanam di sana.
+
+**3. ★★★ Apakah pembukaan berlanjut?** Ini run baru, jadi ada yang diunduh. Pemanggilannya
+sama dengan di bab itu; hanya periode dan foldernya yang berubah. Untuk buku ini `post` berakhir pada 29 Desember 2026, sehari sebelum run
+dijalankan:
+
+```{python}
+lanjut = ec.run("new-openings", out_dir="bukaan-konawe-2026",
+                lat=-3.35, lon=122.255, radius=3, name="Konawe_Utara",
+                pre="2025-01-01:2025-12-31",
+                post="2026-01-01:2026-12-29")
+kolom = {"pit_like_ha": "mirip tambang (ha)",
+         "other_clearing_ha": "bukaan lain (ha)",
+         "pct_tested_late": "teramati di akhir (%)"}
+dua = pd.DataFrame({"2023 ke 2025": bukaan.stats["results"],
+                    "2025 ke 2026": lanjut.stats["results"]})
+dua.loc[list(kolom)].rename(kolom)
+```
+
+Luas totalnya melonjak, padahal rentangnya hanya setahun. Jangan berhenti di sini dan
+menulis "pembukaan meningkat berkali lipat". Kelas mirip tambang justru mengecil, dan
+seluruh lonjakan ada di "bukaan lain". Lihat kapan petak-petak itu terbuka:
+
+```{python}
+petak26 = pd.read_csv(lanjut.path("new-openings_Konawe_Utara.csv"))
+petak26.groupby(petak26.first_open.str[:7]).ha.agg(["sum", "count"]).round(1)
+```
+
+Sebagian besar luasnya muncul pada September dan November, dalam petak yang sangat besar.
+Bukaan sebesar itu, secepat itu, patut dicurigai sebagai hal lain. Pada akhir musim
+kemarau, dugaan pertama adalah api. Ujilah dengan `burn`, juga sebuah run baru:
+
+```{python}
+#| label: fig-jawab-bukaan-2026
+#| fig-cap: "Citra Juni–awal Agustus dan pertengahan November–Desember 2026 (SWIR2, NIR, merah; hijau = vegetasi). Garis kuning = bukaan baru menurut run 2026."
+import geopandas as gpd
+import matplotlib.pyplot as plt
+import numpy as np
+import rasterio
+from rasterio.features import rasterize
+from rasterio.plot import plotting_extent
+
+bekas = ec.run("burn", out_dir="bakar-konawe-2026", map=True,
+               lat=-3.35, lon=122.255, radius=3,
+               pre="2026-06-01:2026-08-10",
+               post="2026-11-10:2026-12-29")
+with rasterio.open(bekas.tif()) as f:
+    dnbr, batas = f.read(1), plotting_extent(f)
+    garis = gpd.read_file(lanjut.find("*.geojson")).to_crs(f.crs)
+    baru26 = rasterize(garis.geometry, out_shape=f.shape,
+                       transform=f.transform) == 1
+
+fig, axes = plt.subplots(1, 2, figsize=(7, 3.6), dpi=170)
+for ax, k, judul in zip(axes, ["pre", "post"], ["Sebelum", "Sesudah"]):
+    gambar = plt.imread(bekas.find(f"burn_preview_{k}_*.png"))
+    ax.imshow(gambar, extent=batas)
+    ax.set_title(judul, fontsize=10); ax.axis("off")
+garis.boundary.plot(ax=axes[0], color="yellow", lw=.4)
+axes[0].set_xlim(batas[:2]); axes[0].set_ylim(batas[2:])
+plt.tight_layout()
+```
+
+```{python}
+ada = dnbr != 0                                   # 0 = air, tanpa data
+for nama, m in [("di dalam bukaan 2026", baru26), ("di luarnya", ~baru26)]:
+    persen = 100 * (dnbr[m & ada] < -0.27).mean()
+    print(f"dNBR < -0,27 {nama:20}: {persen:.0f}%")
+```
+
+Hamparan di barat laut berubah dari hijau menjadi cokelat tua, padu, dengan tepi
+bergerigi. Itu rupa bekas api, bukan tanah kupasan yang terang seperti di sekitarnya.
+Angka dNBR sejalan. `new-openings` hanya bertanya "dulu hijau, sekarang terbuka?", dan
+lahan yang terbakar menjawab "ya". Radar pun tidak menolong: kolom `radar_agrees`
+menyepakati sebagian besar luas itu, sebab radar melihat tajuk yang hilang, bukan
+penyebabnya.
+
+Tiga hal lain yang perlu diperiksa sebelum membandingkan kedua luas:
+
+- **Jaraknya berbeda.** Run di bab membandingkan 2023 dengan 2025, sehingga memuat
+  bukaan sepanjang 2024 juga. Run ini hanya satu tahun.
+- **Daftarnya bertumpang tindih.** Petak yang baru terbuka di akhir 2025 masih bermedian
+  hijau untuk tahun itu, sehingga muncul di **kedua** daftar. Kisi kedua run sama, jadi
+  luasnya bisa dihitung:
+
+```{python}
+def peta(r):
+    with rasterio.open(r.path("new-openings_Konawe_Utara.tif")) as f:
+        return np.isin(f.read(1), [1, 2])
+
+ganda = (peta(bukaan) & peta(lanjut)).sum() / 100         # 100 piksel = 1 ha
+print(f"Ada di kedua daftar: {ganda:.1f} ha")
+```
+
+- **Keteramatannya bisa berbeda.** Di sini `pct_tested_late` sama-sama penuh, jadi
+  awan bukan penjelasannya. Di tempat lain belum tentu.
+
+Contoh kalimat yang bisa dipertanggungjawabkan: "Di kotak 6 × 6 km ini, sebagian besar
+lahan yang hijau pada 2025 dan terbuka pada akhir 2026 menunjukkan ciri bekas api; bukaan
+yang mirip tambang jauh lebih kecil." Yang tidak boleh disimpulkan: bahwa laju tambang
+naik atau turun, apa penyebab apinya, siapa yang membukanya, atau apakah kegiatannya
+berizin.
+
+## Kebakaran dan asap (@sec-api)
+
+**1. ★ Porsi gambut 2005 dan 2013.**
+
+```{python}
+riau = ec.Run("riwayat-api-riau", [])
+for tahun in ["2005", "2013"]:
+    total = riau.stats["burned_ha_by_year"][tahun]
+    gambut = riau.stats["peat_burned_ha_by_year"][tahun]
+    print(f"{tahun}: {total:,.0f} ha, {100 * gambut / total:.0f}% di gambut")
+```
+
+Tidak sama. Luas totalnya mirip, tetapi pada 2013 porsi gambutnya jauh lebih besar.
+Kebakaran gambut membara lebih lama dan menghasilkan lebih banyak asap, sehingga dua
+tahun yang "sama besarnya" bisa terasa sangat berbeda. Ingat, porsinya bergantung pada
+lapisan gambut yang dipakai (@sec-gambut).
+
+**2. ★★ Kepekaan `minimal_ha`.**
+
+```{python}
+import numpy as np
+import rasterio
+from scipy import ndimage
+
+bromo = ec.Run("bakar-bromo", [])
+with rasterio.open(bromo.tif()) as f:
+    dnbr = f.read(1)
+
+tabel = {}
+for ambang in [-0.10, -0.27, -0.44]:
+    label, n = ndimage.label((dnbr != 0) & (dnbr < ambang))
+    luas = np.bincount(label.ravel()) * 0.01 * np.cos(np.radians(7.955))
+    luas[0] = 0
+    tabel[ambang] = {f">= {m} ha": round(luas[luas >= m].sum())
+                     for m in [1, 5, 50]}
+pd.DataFrame(tabel).T.rename_axis("ambang dNBR")
+```
+
+Bacalah mendatar, lalu menurun. Mengubah ukuran minimal hanya menggeser luas belasan
+persen atau kurang. Mengubah ambang dNBR mengubahnya berkali lipat. Jadi yang wajib disebut dalam
+laporan, kalau tempatnya hanya cukup untuk satu, adalah ambangnya.
+
+**3. ★★★ "Tiga kali lebih luas daripada biasanya."** Ada tiga masalah. Pertama, "luas":
+yang dihitung titik panas, bukan hektare. Kedua, "2026": jendelanya berhenti pada tanggal
+run dijalankan, bukan akhir tahun. Ketiga, "biasanya": ada dua garis acuan, dan
+rasionya berbeda. Contoh pengganti yang bilangannya diambil dari hasil:
+
+```{python}
+#| output: asis
+kalbar = ec.Run("riwayat-api-kalbar", [])
+b = kalbar.stats["season_vs_baseline"]
+koma = lambda x: str(x).replace(".", ",")
+bulan, tanggal = b["window"].split("–")[1].split()       # "Jan 1 – Nov 17"
+bulan = {"Nov": "November", "Dec": "Desember"}.get(bulan, bulan)
+print(f"> Antara 1 Januari dan {tanggal} {bulan} {b['current_year']}, "
+      f"jumlah titik panas FIRMS di Kalimantan Barat "
+      f"{koma(b['ratio_vs_baseline'])} kali rata-rata "
+      f"{b['baseline_years'][0]}–{b['baseline_years'][1]} dan "
+      f"{koma(b['ratio_vs_recent'])} kali rata-rata "
+      f"{b['recent_years'][0]}–{b['recent_years'][1]} untuk rentang tanggal "
+      "yang sama. Luas terbakarnya belum diketahui.")
+```

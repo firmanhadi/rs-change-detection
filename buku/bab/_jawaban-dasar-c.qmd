@@ -1,0 +1,131 @@
+## Sebelum mulai
+
+**1. Satu pertanyaan tentang kabupaten Anda.** Tidak ada jawaban yang salah di sini.
+Simpan kertasnya. Di latihan terakhir @sec-pengantar Anda akan menajamkannya, dan di
+@sec-proyek Anda akan menjawabnya.
+
+## Pengantar (@sec-pengantar)
+
+**1. Median dengan pensil.** Urutkan dulu keempat nilainya, lalu ambil yang di tengah.
+Karena jumlahnya genap, ambil rata-rata dua nilai tengah.
+
+```{python}
+#| code-fold: true
+#| code-summary: "Hitungannya"
+import statistics
+pandangan = [0.78, 0.74, 0.21, 0.80]
+print("terurut  :", sorted(pandangan))
+print(f"rata-rata: {statistics.mean(pandangan):.2f}")
+print(f"median   : {statistics.median(pandangan):.2f}")
+```
+
+Mediannya hampir sama dengan tiga pandangan yang bersih. Rata-ratanya terseret turun
+oleh satu bayangan awan, dan bisa terbaca sebagai vegetasi yang rusak. Itulah alasan
+memakai nilai tengah. Perhatikan juga batasnya: kalau pandangannya cuma satu, median dan
+rata-rata sama saja, dan bayangan itu lolos sepenuhnya.
+
+**2. Jendela yang mana?** (a) Jendela panjang: perumahan tidak hilang lagi, dan median
+setahun meratakan musim tanam. (b) Citra tunggal, sedekat mungkin dengan hari kejadian:
+genangan cepat surut. (c) Jendela panjang, dengan alasan yang sama seperti (a).
+(d) Pasangan citra tunggal sebelum dan sesudah, dan sebaiknya radar, karena langit
+sesudah longsor sering masih tertutup.
+
+**3. Indeks yang mana?** (a) NBR. (b) NDWI atau MNDWI. (c) SAR. NDWI dihitung dari
+cahaya yang dipantulkan permukaan; kalau awan menutup, yang terukur adalah awannya.
+
+**4. Tiga pertanyaan untuk tempat Anda.** Tidak ada satu jawaban. Contoh yang bisa
+dikerjakan: "vegetasi yang hilang, 2019 dibanding 2025, di satu kecamatan". Contoh yang
+belum bisa: "kerusakan lingkungan di kabupaten saya akhir-akhir ini". Untuk kalimat
+keempat, contohnya: "kalau yang berkurang ternyata menyebar merata di sawah, bukan
+mengelompok di tepi hutan, dugaan saya keliru."
+
+## Pola pemanggilan: tempat, periode, sensor, ambang (@sec-konsep)
+
+**1. Radius 8.** Kolom **sisi (km)** harus mendekati 16, dua kali radiusnya. Arah
+persentasenya **tidak bisa ditebak** dari radius saja. Ia naik kalau cincin tambahan di
+luar kotak lama lebih banyak berubah daripada bagian dalamnya, dan turun kalau
+sebaliknya. Kalau tebakan Anda meleset, itu bukan kesalahan berhitung. Itu tanda bahwa
+persentase memang bergantung pada kotaknya.
+
+**2. Yang bertambah hijau.** Cukup baca GeoTIFF-nya, lalu balik tanda ambangnya:
+
+```{python}
+import earthchange as ec
+import numpy as np
+import rasterio
+
+r6 = ec.Run("deforestasi-contoh", [])
+with rasterio.open(r6.tif()) as src:
+    d6 = src.read(1, masked=True).compressed()
+d6 = d6[np.isfinite(d6)]
+print(f"berkurang (di bawah -0.15): {100 * (d6 < -0.15).mean():.1f}%")
+print(f"bertambah (di atas  +0.15): {100 * (d6 > 0.15).mean():.1f}%")
+```
+
+Kalau hanya angka pertama yang dilaporkan, pembaca akan mengira seluruh kotaknya memburuk.
+Tapi jangan juga saling mengurangkan keduanya lalu menyebutnya "impas". Tanah terbuka yang
+ditumbuhi semak dan hutan yang hilang sama-sama satu piksel, padahal nilainya bagi yang
+tinggal di sana jauh berbeda.
+
+**3. Lewat nama.** Yang dinilai bukan angkanya, tapi pemeriksaannya. Ambil koordinat dari
+baris `Geocoded` atau dari `run.stats["location"]`, lalu tempelkan di kotak pencarian
+openstreetmap.org. Untuk nama kabupaten, titiknya sering jatuh di ibu kotanya atau di
+tengah batas wilayahnya, belum tentu di tempat yang Anda bayangkan. Kalau meleset, pakai
+`lat` dan `lon` dari titik yang Anda pilih sendiri.
+
+**4. Tanpa masking air.** Yang muncul adalah bercak di atas air: laut, muara, dan tambak.
+NDVI di sana naik turun karena kekeruhan, riak, dan pantulan matahari, bukan karena daun.
+Perhatikan juga bahwa persentasenya ikut berubah, walaupun daratannya sama, karena jumlah
+piksel yang dihitung bertambah.
+
+**5. "4% hutan hilang di Konawe Utara".** Paling tidak lima pertanyaan ini:
+
+- Empat persen **dari apa**? Dari satu kabupaten, atau dari kotak 10 × 10 km?
+- **Di mana** tepatnya titiknya? Ada koordinatnya?
+- **Kapan** lawan kapan, dan berapa citra yang dipakai di tiap sisi?
+- **Sensor dan ambang** apa? Apa yang terjadi pada angkanya kalau ambangnya digeser?
+- Benarkah **hutan**? ΔNDVI mengukur kehijauan. Kebun yang dipanen dan sawah yang sedang
+  bera ikut terhitung.
+
+Pertanyaan keenam yang bagus: sudahkah pengirimnya melihat citranya?
+
+## Perintah singkat untuk tugas rutin (@sec-singkat)
+
+**1. Tembalang 2021 ke 2025.** Perintahnya:
+
+```bash
+earthchange kota "Tembalang, Semarang" 2021 2025 --keluar kota-tembalang-2021
+```
+
+Tebakan yang masuk akal: lebih kecil, karena rentangnya lebih pendek. Kalau hasil Anda
+ternyata tidak begitu, jangan buru-buru menyalahkan alat. Tanah yang terbuka pada 2021
+lalu ditumbuhi rumput pada 2025 membuat angkanya bergerak ke arah yang berlawanan, dan
+dua belas hari terjernih di tiap tahun juga bukan hari yang sama.
+
+**2. Kecamatan Anda.** Baca baris pertama ringkasannya. Kalau tertulis
+`batas wilayah OpenStreetMap: ...`, batas administrasinya dipakai; periksa bahwa nama
+kabupatennya benar. Kalau tertulis `batas resmi ... tidak tersedia; dipakai lingkaran`,
+luasnya **bukan** luas kecamatan Anda dan tidak boleh dilaporkan seolah-olah begitu.
+Pakai file batas dari instansi Anda.
+
+**3. Slide tentang Pining.** Angka yang diperlukan ada di ringkasan dan `stats.json`:
+
+```{python}
+#| code-fold: true
+#| code-summary: "Angka untuk kalimatnya"
+import json
+import earthchange as ec
+
+p = ec.Run("banjir-pining", [])
+with open(p.path("ringkasan.json"), encoding="utf-8") as f:
+    ringkasan = json.load(f)
+curam = p.stats["results"]["pct_steep_masked"]
+print(f"tercatat tergenang : {ringkasan['terdampak_ha']:.0f} ha")
+print(f"tidak dinilai      : {curam:.0f}% kotak analisis")
+```
+
+Contoh perbaikannya: "Radar satelit mencatat `{python} f"{ringkasan['terdampak_ha']:.0f}"`
+hektare genangan terbuka, tetapi `{python} f"{curam:.0f}"`% kotak analisis tidak dapat
+dinilai karena lerengnya curam. Luas banjir bandang yang sebenarnya harus diambil dari
+laporan lapangan." Kalimat pertama memuat angkanya beserta batasnya; kalimat kedua
+menunjuk sumber yang lebih tepat.

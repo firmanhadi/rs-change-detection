@@ -2,191 +2,597 @@
 jupyter: python3
 ---
 
-# Instalasi dan akun {#sec-instalasi}
+# Menyiapkan komputer {#sec-instalasi}
 
 ```{python}
 #| include: false
 import _siapkan
 ```
 
-## Memasang paket
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
 
-Butuh **Python 3.11 atau lebih baru**. Saya sarankan satu *environment* khusus
-untuk `earthchange`, supaya tidak bertabrakan dengan paket lain dan supaya jelas
-versi mana yang sedang Anda jalankan. Dengan conda/mamba:
+- membuka terminal dan menjalankan satu perintah di dalamnya;
+- memasang Python lewat Miniforge, di macOS maupun Windows;
+- membuat dan mengaktifkan *environment* bernama `earthchange`;
+- membuka JupyterLab di folder kerja Anda, menutupnya, lalu membukanya lagi besok.
+
+**Yang Anda perlukan:** komputer dengan macOS atau Windows 10/11, koneksi
+internet, dan ruang kosong kira-kira 3 GB. Tidak perlu akun apa pun.
+
+**Waktu:** kira-kira 45 menit (15 menit di antaranya menunggu).
+:::
+
+Bab ini tidak memuat satu pun citra satelit. Isinya pekerjaan tukang: menyiapkan
+meja, memasang lampu, memastikan stopkontaknya hidup. Pekerjaan ini cukup
+dilakukan **satu kali**, dan setelah itu Anda tinggal menyalakan lampunya.
+
+Saya menganggap Anda belum pernah membuka terminal. Kalau sudah terbiasa dengan
+conda, baca @sec-instalasi-ringkas saja, lalu langsung ke @sec-run-pertama.
+
+::: {.callout-note}
+## Belum perlu akun
+Bab ini, @sec-run-pertama, dan @sec-membaca-hasil berjalan **tanpa akun apa pun**.
+Pendaftaran Google Earth Engine baru dibahas di @sec-earth-engine, setelah Anda
+melihat sendiri hasil pertama.
+:::
+
+## Peta perjalanannya
+
+Ada empat benda yang akan dipasang, dan masing-masing berdiri di atas yang
+sebelumnya:
+
+| Benda | Tugasnya |
+|-------|----------|
+| Miniforge | membawa Python dan `conda`, si pengelola ruang kerja |
+| *Environment* `earthchange` | ruang kerja terpisah khusus buku ini |
+| Paket `earthchange` | alat analisisnya |
+| JupyterLab | tempat Anda mengetik kode dan melihat hasilnya |
+
+Kerjakan langkahnya berurutan. Setiap langkah diakhiri dengan tanda yang harus
+muncul di layar. **Jangan lanjut sebelum tandanya muncul**; masalah yang dibawa ke
+langkah berikutnya selalu lebih sulit dicari.
+
+::: {.callout-note}
+## Tentang gambar terminal di buku ini
+Gambar terminal dirender dari teks sesi nyata: perintahnya sungguh dijalankan di
+macOS, lalu keluarannya dicetak ulang dengan rupa yang seragam. Keluaran yang
+panjang dipotong; tempatnya bertulisan *baris dipotong*. Nama pengguna diganti
+`nama@komputer`, dan folder rumahnya diawali `/private/tmp/ecbook/`. Di
+komputer Anda, yang muncul adalah nama dan folder Anda sendiri, misalnya
+`/Users/sari` atau `C:\Users\sari`. Nomor versi juga boleh lebih baru.
+
+Langkah-langkah untuk Windows disusun dari dokumentasi resmi dan tidak dicoba di komputer
+Windows untuk edisi ini.
+:::
+
+## Langkah 1 — Buka terminal {#sec-instalasi-terminal}
+
+**Terminal** adalah jendela tempat Anda memberi perintah kepada komputer dengan
+mengetik, bukan dengan mengeklik. Anda mengetik satu baris, menekan
+{{< kbd Enter >}}, komputer menjawab, lalu menunggu baris berikutnya.
+
+::: {.panel-tabset group="os"}
+
+## macOS / Linux
+
+1. Tekan {{< kbd Command-Space >}}. Kotak pencarian Spotlight muncul di tengah
+   layar.
+2. Ketik `Terminal`.
+3. Tekan {{< kbd Enter >}}. Sebuah jendela berisi teks terbuka.
+
+Di Linux, cari aplikasi **Terminal** di menu aplikasi.
+
+## Windows
+
+1. Tekan tombol {{< kbd Windows >}} di papan ketik. Menu Start terbuka.
+2. Ketik `cmd`.
+3. Klik **Command Prompt**. Sebuah jendela hitam berisi teks terbuka.
+
+Jendela ini hanya untuk latihan di langkah ini. Mulai Langkah 3 Anda akan memakai
+jendela lain yang bernama **Miniforge Prompt**.
+
+:::
+
+Baris yang sudah ada di jendela itu disebut ***prompt***. Artinya "saya siap, silakan
+mengetik". Di macOS, *prompt* berakhir dengan `%`. Di Windows, dengan `>`.
+
+Coba satu perintah yang tidak mengubah apa pun:
+
+1. Klik sekali di dalam jendela terminal, supaya ketikan Anda masuk ke sana.
+2. Ketik persis seperti ini:
+
+   ```bash
+   echo halo
+   ```
+
+3. Tekan {{< kbd Enter >}}.
+
+Komputer menjawab `halo`, lalu *prompt* muncul lagi seperti di @fig-layar-02-01.
+
+![Terminal menjawab perintah pertama. Baris ketiga adalah *prompt* yang siap menerima perintah berikutnya. (Dirender dari teks sesi nyata.)](../gambar/layar/02-01-terminal-halo.png){#fig-layar-02-01 .layar fig-alt="Jendela terminal macOS: perintah echo halo, jawaban halo, dan prompt baru."}
+
+Tiga kebiasaan yang berlaku untuk semua perintah di buku ini:
+
+- **Satu baris, satu perintah.** Ketik atau salin satu baris, tekan
+  {{< kbd Enter >}}, tunggu *prompt* kembali, baru ketik baris berikutnya.
+- ***Prompt* tidak ikut diketik.** Di gambar Anda melihat
+  `nama@komputer ~ % echo halo`; yang diketik hanya `echo halo`.
+- **Menempel teks.** Di macOS tekan {{< kbd Command-V >}}. Di Windows klik kanan di
+  dalam jendela, atau tekan {{< kbd Ctrl-V >}}.
+
+::: {.macet}
+- **Muncul `command not found` atau `is not recognized`.** Perintahnya salah ketik.
+  Tekan panah atas {{< kbd Up >}} untuk memanggil baris tadi, perbaiki, tekan
+  {{< kbd Enter >}} lagi.
+- **Tidak ada jawaban dan *prompt* tidak kembali.** Mungkin ada tanda kutip yang
+  belum ditutup. Tahan **Ctrl**, tekan **C** untuk membatalkan, lalu ulangi.
+:::
+
+## Langkah 2 — Unduh Miniforge {#sec-instalasi-unduh}
+
+**Miniforge** adalah pemasang gratis dari komunitas conda-forge. Ia membawa Python
+dan `conda` sekaligus. Python bawaan sistem (kalau ada) tidak disentuh, jadi tidak
+ada yang rusak.
+
+1. Buka <https://conda-forge.org/download/> di peramban.
+2. Gulir sampai judul **Miniforge Latest Release**.
+3. Klik kotak yang sesuai dengan komputer Anda (@fig-layar-02-02).
+
+![Halaman unduh Miniforge. **1** untuk Mac dengan cip Apple, **2** untuk Mac dengan prosesor Intel, **3** untuk Windows. Nomor versinya boleh lebih baru daripada di gambar.](../gambar/layar/02-02-unduh-miniforge.png){#fig-layar-02-02 .layar fig-alt="Halaman unduh conda-forge dengan kotak pilihan macOS arm64, macOS x86_64, Linux, dan Windows x86_64."}
+
+::: {.panel-tabset group="os"}
+
+## macOS / Linux
+
+Tidak tahu Mac Anda memakai cip apa? Klik lambang Apple di pojok kiri atas layar →
+**About This Mac**. Bila tertulis **Chip: Apple M…**, pilih
+**arm64 (Apple Silicon)**. Bila tertulis **Processor: … Intel …**, pilih
+**x86_64 (Intel)**.
+
+Berkas berukuran kira-kira 90 MB masuk ke folder **Downloads**. Namanya
+`Miniforge3-Darwin-arm64.sh` (cip Apple) atau `Miniforge3-Darwin-x86_64.sh`
+(Intel). Jangan diklik dua kali; berkas ini dijalankan dari terminal di Langkah 3.
+
+## Windows
+
+Pilih **Windows x86_64**. Hampir semua laptop Windows memakai jenis ini. Kotak
+**arm64 (experimental)** hanya untuk laptop bercip ARM.
+
+Berkas bernama `Miniforge3-Windows-x86_64.exe`, kira-kira 160 MB, masuk ke folder
+**Downloads**.
+
+:::
+
+::: {.callout-note}
+## Komputer kantor atau kampus
+Miniforge dipasang di folder pengguna Anda sendiri, sehingga biasanya tidak perlu
+kata sandi administrator. Bila komputer Anda dikelola kantor dan unduhannya
+diblokir, minta bagian TI mengizinkan `conda-forge.org`, `github.com`,
+`conda.anaconda.org`, dan `pypi.org`.
+:::
+
+## Langkah 3 — Pasang Miniforge {#sec-instalasi-miniforge}
+
+::: {.panel-tabset group="os"}
+
+## macOS / Linux
+
+1. Kembali ke jendela Terminal.
+2. Ketik baris yang sesuai dengan berkas Anda, lalu tekan {{< kbd Enter >}}.
+
+   Cip Apple:
+
+   ```bash
+   bash ~/Downloads/Miniforge3-Darwin-arm64.sh
+   ```
+
+   Intel:
+
+   ```bash
+   bash ~/Downloads/Miniforge3-Darwin-x86_64.sh
+   ```
+
+3. Muncul `Please, press ENTER to continue`. Tekan {{< kbd Enter >}}. Teks lisensi
+   terbuka.
+4. Tekan {{< kbd Space >}} beberapa kali sampai muncul pertanyaan
+   `Do you accept the license terms? [yes|no]`.
+5. Ketik `yes`, tekan {{< kbd Enter >}} (@fig-layar-02-03).
+
+![Awal pemasangan: tekan Enter, lewati lisensi dengan tombol spasi, lalu jawab `yes`. (Dirender dari teks sesi nyata; keluaran panjang dipotong di tempat yang ditandai.)](../gambar/layar/02-03-pasang-lisensi.png){#fig-layar-02-03 .layar fig-alt="Terminal menampilkan sambutan pemasang Miniforge dan pertanyaan persetujuan lisensi yang dijawab yes."}
+
+6. Pemasang menunjukkan lokasi pemasangan. Terima saja: tekan {{< kbd Enter >}}.
+   Ratusan baris bergulir selama kira-kira satu menit. Biarkan.
+7. Muncul `Proceed with initialization? [yes|no]`. **Ketik `yes`**, tekan
+   {{< kbd Enter >}} (@fig-layar-02-04).
+
+![Dua jawaban terpenting: Enter untuk lokasi, lalu `yes` untuk *initialization*. Tulisan `[no]` di depan `>>>` adalah jawaban bawaan bila Anda hanya menekan Enter. (Dirender dari teks sesi nyata; keluaran panjang dipotong di tempat yang ditandai.)](../gambar/layar/02-04-pasang-inisialisasi.png){#fig-layar-02-04 .layar fig-alt="Terminal menampilkan lokasi pemasangan, pertanyaan inisialisasi conda yang dijawab yes, dan pesan untuk menutup dan membuka ulang terminal."}
+
+8. Tutup jendela Terminal ({{< kbd Command-Q >}}), lalu buka lagi seperti di
+   Langkah 1. Langkah ini wajib: jendela lama belum mengenal `conda`.
+
+## Windows
+
+1. Buka folder **Downloads**, klik dua kali `Miniforge3-Windows-x86_64.exe`. Bila
+   muncul layar biru *Windows protected your PC*, klik **More info** →
+   **Run anyway**.
+2. Di layar sambutan, klik **Next**.
+3. Di layar lisensi, klik **I Agree**.
+4. Pilih **Just Me (recommended)**, klik **Next**.
+5. Lokasi pemasangan: biarkan apa adanya, klik **Next**. Bila nama pengguna Windows
+   Anda mengandung spasi atau huruf beraksen, ganti lokasinya menjadi
+   `C:\miniforge3`.
+6. Di **Advanced Installation Options**, pastikan **Create shortcuts** tercentang.
+   Biarkan **Add installation to my PATH** tidak tercentang. Klik **Install**.
+7. Tunggu beberapa menit, klik **Next**, lalu **Finish**.
+8. Tekan tombol {{< kbd Windows >}}, ketik `Miniforge Prompt`, tekan
+   {{< kbd Enter >}}. **Inilah terminal Anda** untuk seluruh buku ini.
+
+:::
+
+Sekarang periksa. Di Terminal yang baru dibuka (Windows: di Miniforge Prompt), ketik:
+
+```bash
+conda --version
+```
+
+![Tanda berhasil: ada `(base)` di depan *prompt*, dan `conda` menjawab dengan nomor versinya. (Dirender dari teks sesi nyata.)](../gambar/layar/02-05-conda-versi.png){#fig-layar-02-05 .layar fig-alt="Terminal dengan awalan (base) menjawab conda --version dengan conda 26.11.0."}
+
+::: {.periksa}
+Ada dua tanda, dan keduanya harus ada: tulisan **`(base)`** di depan *prompt*, dan
+jawaban `conda` yang diikuti angka. Angkanya tidak harus sama dengan gambar.
+Di Windows, *prompt*-nya berbentuk `(base) C:\Users\NAMA>`.
+:::
+
+::: {.macet}
+- **macOS: `No such file or directory`.** Nama berkasnya berbeda. Ketik
+  `ls ~/Downloads` untuk melihat nama sebenarnya, lalu pakai nama itu.
+- **macOS: `command not found: conda`.** Anda belum membuka jendela Terminal baru,
+  atau pertanyaan *initialization* tadi terjawab `no`. Buka jendela baru dulu. Bila
+  masih sama, ketik `~/miniforge3/bin/conda init zsh`, lalu buka jendela baru lagi.
+- **Windows: `'conda' is not recognized`.** Anda berada di Command Prompt atau
+  PowerShell biasa. Tutup, lalu buka **Miniforge Prompt**.
+- **Windows: Miniforge Prompt tidak ada di menu Start.** Jalankan pemasangnya sekali
+  lagi dan pastikan **Create shortcuts** tercentang.
+:::
+
+## Langkah 4 — Buat environment {#sec-instalasi-env}
+
+***Environment*** adalah ruang kerja terpisah: punya Python sendiri dan paket sendiri.
+Kalau suatu hari proyek lain butuh versi paket yang berbeda, keduanya tidak saling
+mengganggu. Kalau ruangan ini berantakan, Anda bisa menghapusnya dan membuat yang
+baru tanpa memasang ulang apa pun yang lain.
+
+1. Ketik, lalu tekan {{< kbd Enter >}}:
+
+   ```bash
+   conda create -n earthchange python=3.12
+   ```
+
+   `-n earthchange` adalah nama ruangannya, `python=3.12` versi Python yang diminta.
+2. Setelah beberapa detik muncul daftar paket dan pertanyaan `Proceed ([y]/n)?`.
+   Ketik `y`, tekan {{< kbd Enter >}}.
+3. Tunggu sampai *prompt* kembali (@fig-layar-02-06).
+
+![Environment selesai dibuat. Conda sendiri memberi tahu perintah berikutnya: `conda activate earthchange`. (Dirender dari teks sesi nyata; keluaran panjang dipotong di tempat yang ditandai.)](../gambar/layar/02-06-buat-environment.png){#fig-layar-02-06 .layar fig-alt="Terminal menampilkan conda create, jawaban y, dan petunjuk mengaktifkan environment earthchange."}
+
+## Langkah 5 — Aktifkan environment {#sec-instalasi-aktif}
+
+Ruangannya sudah ada, tetapi Anda masih berdiri di luar. Masuklah:
+
+1. Ketik:
+
+   ```bash
+   conda activate earthchange
+   ```
+
+2. Lihat awal *prompt*: `(base)` berubah menjadi **`(earthchange)`**.
+3. Pastikan Python-nya benar:
+
+   ```bash
+   python --version
+   ```
+
+   Jawabannya harus diawali `Python 3.12`.
+
+![`(base)` berubah menjadi `(earthchange)`: Anda sudah di dalam. (Dirender dari teks sesi nyata.)](../gambar/layar/02-07-aktifkan.png){#fig-layar-02-07 .layar fig-alt="Terminal: setelah conda activate earthchange, awalan prompt menjadi (earthchange) dan python --version menjawab Python 3.12."}
+
+::: {.callout-important}
+## Setiap terminal baru dimulai dari luar
+Setiap kali Anda membuka jendela terminal baru, *prompt* kembali ke `(base)`. Anda
+harus mengetik `conda activate earthchange` lagi. Lupa langkah ini adalah penyebab
+paling sering dari pesan "tidak ditemukan" di bab-bab berikutnya. Jadikan
+kebiasaan: **lihat awal *prompt* sebelum mengetik.**
+:::
+
+## Langkah 6 — Pasang earthchange dan JupyterLab {#sec-instalasi-paket}
+
+1. Pastikan *prompt* diawali `(earthchange)`.
+2. Ketik persis seperti ini, **termasuk tanda kutip ganda**:
+
+   ```bash
+   pip install "earthchange[all]" jupyterlab
+   ```
+
+3. Tekan {{< kbd Enter >}} dan tunggu. Ratusan baris bergulir. Dalam sesi yang direkam
+   untuk buku ini, langkah ini makan waktu sekitar empat menit; di koneksi yang
+   lebih lambat, sepuluh menit pun wajar.
+4. Selesai bila muncul paragraf yang diawali `Successfully installed`, dan *prompt*
+   kembali (@fig-layar-02-08).
+
+![Akhir pemasangan. Di antara deretan nama itu ada `earthchange` beserta nomor versinya. (Dirender dari teks sesi nyata; keluaran panjang dipotong di tempat yang ditandai.)](../gambar/layar/02-08-pasang-paket.png){#fig-layar-02-08 .layar fig-alt="Terminal menampilkan perintah pip install dan baris Successfully installed yang memuat earthchange-0.4.1."}
+
+**Mengapa kutip ganda?** Kurung siku punya arti khusus di terminal macOS. Tanpa
+kutip, terminal menjawab `no matches found`. Kutip ganda aman di macOS maupun
+Windows. Kutip tunggal hanya aman di macOS; di Miniforge Prompt perintahnya gagal.
+
+**Mengapa `[all]`?** Kata di dalam kurung siku adalah pilihan kelengkapan. Untuk
+@sec-run-pertama dan @sec-membaca-hasil saja, `[mpc,maps]` sudah cukup, dan `[gee]`
+bisa menyusul di @sec-earth-engine. Saya tetap menyarankan `[all]` sekarang: sekali pasang, hampir semua bab bisa dijalankan,
+dan Anda tidak perlu kembali ke halaman ini.
+
+| Pilihan | Untuk | Ada di `[all]`? |
+|---------|-------|:---:|
+| `mpc` | Planetary Computer, tanpa akun | ya |
+| `maps` | peta dan grafik | ya |
+| `gee` | Google Earth Engine | ya |
+| `zones` | rekap per wilayah atau poligon | ya |
+| `track`, `transit` | jejak asap, akses transportasi | ya |
+| `tessera` | *embedding* TESSERA | tidak |
+| `forge3d` | peta populasi 3D | tidak |
+| `video` | video asap | tidak |
+| `insar` | pergeseran tanah (InSAR) | tidak |
+
+Yang bertanda "tidak" berukuran besar dan masing-masing hanya dipakai satu dua
+skenario. Pasang belakangan bila perlu, dengan cara yang sama, misalnya
+`pip install "earthchange[tessera]"`.
+
+::: {.macet}
+- **`no matches found: earthchange[all]`.** Tanda kutipnya tertinggal. Ulangi
+  dengan `"earthchange[all]"`.
+- **`Invalid requirement`.** Di Windows, Anda memakai kutip tunggal, atau kutip
+  melengkung hasil salinan dari dokumen. Ketik ulang kutipnya dengan tangan.
+- **`Could not find a version` atau `Requires-Python`.** Python yang aktif terlalu
+  tua; paket ini butuh 3.11 atau lebih baru. Periksa awal *prompt*: Anda mungkin
+  masih di luar `(earthchange)`.
+- **`Read timed out` atau `Connection`.** Internet terputus. Jalankan perintah yang
+  sama sekali lagi; berkas yang sudah selesai terunduh tidak diunduh ulang.
+- **Mac Intel: gagal saat membangun `cryptography` atau `argon2-cffi-bindings`.**
+  Versi terbaru paket itu tidak menyediakan berkas jadi untuk Mac Intel. Ambil dari
+  conda dulu dengan `conda install jupyterlab cryptography`, lalu ulangi
+  `pip install "earthchange[all]"`. Cara ini saya susun dari daftar paket yang
+  tersedia, dan belum dicoba langsung di Mac Intel.
+:::
+
+## Langkah 7 — Periksa pemasangannya {#sec-instalasi-periksa}
+
+1. Lihat versi yang terpasang:
+
+   ```bash
+   pip show earthchange
+   ```
+
+   Cari baris `Version:`. Buku ini memakai versi 0.4.1, versi yang diberikan
+   `pip` saat bab ini disusun (Desember 2026). Versi Anda boleh sama atau lebih baru,
+   tetapi jangan lebih lama: versi 0.4.0 menyaring awan dengan kurang teliti
+   (@sec-earth-engine-sebab).
+2. Minta daftar skenarionya:
+
+   ```bash
+   earthchange --list
+   ```
+
+   Muncul daftar panjang yang diawali `deforestation`, `mining`, dan seterusnya
+   (@fig-layar-02-09). **Skenario** adalah satu jenis analisis siap pakai.
+3. Pastikan Python juga mengenalnya:
+
+   ```bash
+   python -c "import earthchange; print('siap')"
+   ```
+
+   Jawabannya: `siap`.
+
+![Dua pemeriksaan: versi paket, lalu awal daftar skenario. (Dirender dari teks sesi nyata; keluaran panjang dipotong di tempat yang ditandai.)](../gambar/layar/02-09-periksa.png){#fig-layar-02-09 .layar fig-alt="Terminal menampilkan pip show earthchange dengan Version 0.4.1, lalu awal keluaran earthchange --list."}
+
+::: {.periksa}
+Ketiganya menjawab tanpa kata `Error`, dan versinya 0.4.1 atau lebih baru.
+Daftar lengkap skenario beserta babnya ada di @sec-daftar-skenario.
+:::
+
+::: {.macet}
+- **`command not found: earthchange` atau `is not recognized`.** Environment belum
+  aktif. Ketik `conda activate earthchange`, lalu ulangi.
+- **Versinya lebih lama dari 0.4.1.** Perbarui dengan
+  `pip install -U "earthchange[all]"`.
+:::
+
+## Langkah 8 — Buat folder kerja {#sec-instalasi-folder}
+
+Semua hasil analisis ditulis ke dalam folder. Supaya tidak tercecer, kita buat satu
+folder khusus dan selalu bekerja dari sana.
+
+1. Buat foldernya:
+
+   ```bash
+   mkdir belajar-earthchange
+   ```
+
+2. Masuk ke dalamnya (`cd` singkatan dari *change directory*, pindah folder):
+
+   ```bash
+   cd belajar-earthchange
+   ```
+
+3. Pastikan Anda sudah di dalam:
+
+::: {.panel-tabset group="os"}
+
+## macOS / Linux
+
+```bash
+pwd
+```
+
+Jawabannya berakhir dengan `/belajar-earthchange` (@fig-layar-02-10).
+
+## Windows
+
+```bash
+cd
+```
+
+Di Windows, `cd` tanpa apa-apa di belakangnya menampilkan folder saat ini.
+Jawabannya berakhir dengan `\belajar-earthchange`.
+
+:::
+
+![Folder dibuat, dimasuki, lalu diperiksa. Nama folder juga muncul di *prompt*. (Dirender dari teks sesi nyata.)](../gambar/layar/02-10-folder.png){#fig-layar-02-10 .layar fig-alt="Terminal: mkdir belajar-earthchange, cd belajar-earthchange, lalu pwd yang menampilkan lokasi folder."}
+
+Folder ini berada di folder rumah Anda, jadi bisa juga dibuka lewat Finder atau File
+Explorer seperti folder biasa.
+
+::: {.macet}
+- **`File exists` atau `already exists`.** Folder itu sudah pernah dibuat. Tidak
+  masalah, lewati `mkdir` dan langsung `cd belajar-earthchange`.
+- **`no such file or directory` atau `cannot find the path`.** Anda sedang berada di
+  folder lain. Tutup terminal, buka yang baru (terminal selalu mulai dari folder
+  rumah), aktifkan environment, lalu ulangi dari nomor 1.
+:::
+
+## Langkah 9 — Nyalakan JupyterLab {#sec-instalasi-jupyterlab}
+
+**JupyterLab** adalah tempat kita bekerja sepanjang buku ini. Ia tampil di peramban
+seperti situs web, padahal berjalan sepenuhnya di komputer Anda.
+
+1. Pastikan *prompt* diawali `(earthchange)` dan memuat `belajar-earthchange`.
+2. Ketik:
+
+   ```bash
+   jupyter lab
+   ```
+
+3. Baris-baris laporan muncul di terminal (@fig-layar-02-11). Beberapa detik
+   kemudian peramban terbuka sendiri dan menampilkan JupyterLab.
+4. Bila muncul kotak kecil di pojok kanan bawah yang menawarkan berita Jupyter,
+   klik **No**.
+
+![Terminal saat JupyterLab menyala. *Prompt* tidak kembali, dan memang begitu seharusnya: selama jendela ini terbuka, JupyterLab hidup. (Dirender dari teks sesi nyata; keluaran panjang dipotong di tempat yang ditandai.)](../gambar/layar/02-11-jupyter-lab.png){#fig-layar-02-11 .layar fig-alt="Terminal menampilkan laporan Jupyter Server dan alamat http://localhost:8888/lab."}
+
+::: {.callout-warning}
+## Jangan tutup terminalnya
+Terminal itu adalah mesinnya, peramban hanya layarnya. Kalau terminal ditutup,
+JupyterLab ikut mati. Kecilkan saja jendelanya.
+:::
+
+::: {.macet}
+- **Peramban tidak terbuka.** Cari baris yang diawali `http://localhost:8888/lab` di
+  terminal, salin seluruh barisnya termasuk bagian `token=`, lalu tempel di kolom
+  alamat peramban. Token adalah kunci masuk ke JupyterLab Anda; jangan dibagikan.
+- **`command not found: jupyter`.** Environment belum aktif. Kembali ke Langkah 5.
+- **Alamatnya 8889, bukan 8888.** Ada JupyterLab lain yang masih menyala. Tidak
+  apa-apa, keduanya bisa dipakai.
+:::
+
+## Langkah 10 — Kenali jendelanya {#sec-instalasi-tur}
+
+Luangkan satu menit untuk mengenal letaknya. Anda akan melihat layar ini setiap hari.
+
+![Layar pembuka JupyterLab. **1** menu, **2** daftar berkas di folder kerja (masih kosong), **3** Launcher, tempat membuat berkas baru, **4** tombol untuk membuat notebook Python.](../gambar/layar/02-12-launcher.png){#fig-layar-02-12 .layar fig-alt="Jendela JupyterLab dengan menu di atas, daftar berkas di kiri, dan Launcher di kanan."}
+
+1. **Menu** (**File**, **Edit**, **View**, **Run**, **Kernel**, …). Yang paling
+   sering dipakai: **File** untuk menyimpan, **Kernel** untuk mengulang dari awal.
+2. **Daftar berkas**. Isinya sama dengan isi folder `belajar-earthchange`. Hasil
+   analisis akan muncul di sini.
+3. **Launcher**. Halaman pembuka. Bila tertutup, buka lagi lewat
+   **File → New Launcher**.
+4. **Python 3 (ipykernel)** di bawah tulisan **Notebook**. Tombol inilah yang akan
+   Anda klik di bab berikutnya.
+
+***Notebook*** adalah dokumen yang isinya potongan kode dan hasilnya, berselang-seling.
+Bentuknya seperti @fig-layar-02-13. Tidak perlu membuatnya sekarang; cukup kenali
+bagiannya.
+
+![Sebuah notebook. **1** sel, kotak tempat mengetik kode; **2** keluaran, jawaban yang muncul tepat di bawah selnya; **3** sel kosong berikutnya; **4** nama kernel dan lingkaran yang menandai Python sedang sibuk atau tidak.](../gambar/layar/02-13-notebook.png){#fig-layar-02-13 .layar fig-alt="Notebook JupyterLab berisi sel print halo, keluaran halo, dan sel kosong di bawahnya."}
+
+## Langkah 11 — Matikan, lalu nyalakan lagi besok {#sec-instalasi-besok}
+
+Berlatihlah mematikannya sekarang, selagi belum ada yang bisa hilang.
+
+1. Di JupyterLab, simpan pekerjaan: **File → Save All**.
+2. Tutup tab perambannya.
+3. Kembali ke terminal. Tahan tombol **Ctrl**, lalu tekan **C**. Di macOS pun
+   tombolnya **Ctrl** (**control**), bukan **Command**.
+4. macOS bertanya `Shut down this Jupyter server (y/[n])?`. Ketik `y`, tekan
+   {{< kbd Enter >}}. Anda punya waktu lima detik; bila terlewat, ulangi
+   {{< kbd Ctrl-C >}}. Di Windows biasanya tidak ada pertanyaan; JupyterLab langsung
+   berhenti.
+5. *Prompt* kembali (@fig-layar-02-14). Sekarang terminal boleh ditutup.
+
+![JupyterLab dimatikan dengan Ctrl-C dan jawaban `y`. (Dirender dari teks sesi nyata.)](../gambar/layar/02-14-berhenti.png){#fig-layar-02-14 .layar fig-alt="Terminal menampilkan Shut down this Jupyter server dijawab y, lalu prompt kembali."}
+
+Besok, dan setiap hari sesudahnya, cukup tiga baris. Buka Terminal (Windows:
+Miniforge Prompt), lalu ketik satu per satu:
+
+```bash
+conda activate earthchange
+cd belajar-earthchange
+jupyter lab
+```
+
+![Rutinitas harian: aktifkan, masuk folder, nyalakan. (Dirender dari teks sesi nyata; keluaran panjang dipotong di tempat yang ditandai.)](../gambar/layar/02-15-besok.png){#fig-layar-02-15 .layar fig-alt="Terminal: conda activate earthchange, cd belajar-earthchange, jupyter lab."}
+
+Tidak ada yang perlu dipasang ulang. Tempel tiga baris itu di dekat layar kalau
+perlu; ringkasannya juga ada di @sec-contekan.
+
+::: {.periksa}
+Matikan JupyterLab, **tutup terminalnya**, lalu nyalakan lagi dengan tiga baris di
+atas. Bila @fig-layar-02-12 muncul kembali di peramban, komputer Anda siap.
+:::
+
+## Versi ringkas {#sec-instalasi-ringkas}
+
+Bagi yang sudah terbiasa dengan conda, seluruh bab ini adalah enam baris:
 
 ```bash
 conda create -n earthchange python=3.12
 conda activate earthchange
-pip install 'earthchange[all]' jupyter
+pip install "earthchange[all]" jupyterlab
+mkdir belajar-earthchange
+cd belajar-earthchange
+jupyter lab
 ```
 
-Tanpa conda, `python -m venv earthchange-env` lalu `source earthchange-env/bin/activate`
-(Windows: `earthchange-env\Scripts\activate`) sama baiknya. Yang penting: **aktifkan
-environment-nya setiap kali membuka terminal baru**, sebelum mengetik `earthchange`.
+`ec.run`, fungsi yang dipakai di seluruh buku, butuh `earthchange` 0.3.2 atau lebih
+baru; skenario `new-openings` (@sec-bukaan) butuh 0.4.0. Untuk mendapat angka yang
+sama dengan buku ini, pakai 0.4.1 atau lebih baru. Tanpa conda, `python -m venv`
+dengan Python 3.11 atau lebih baru sama baiknya. VS Code dan Positron juga bisa menjalankan notebook, asalkan kernel yang
+dipilih adalah environment `earthchange`. Buku ini memakai JupyterLab supaya layar
+kita sama.
 
-Tanda kutip di sekitar `'earthchange[all]'` wajib di zsh (terminal bawaan macOS).
-Tanpanya zsh membaca kurung siku sebagai pola nama berkas dan menjawab
-`no matches found`.
+::: {.coba}
+1. ★ Buka terminal baru dan **jangan** aktifkan environment. Ketik
+   `earthchange --list`. Apa yang terjadi, dan satu perintah apa yang
+   memperbaikinya?
+2. ★★ Tampilkan bantuan khusus skenario `deforestation` dengan
+   `earthchange -s deforestation --help`. Cari baris `--radius`. Satuannya apa?
+3. ★★★ Teman Anda memakai Windows dan menyalin perintah
+   `pip install 'earthchange[all]'` dari sebuah situs. Hasilnya galat. Jelaskan
+   kepadanya, dalam dua kalimat dan tanpa istilah teknis, apa yang salah dan bagaimana
+   memperbaikinya.
 
-`[all]` memasang Earth Engine, Planetary Computer, peta, dan pustaka spasial yang
-dipakai hampir semua bab. Kalau ingin lebih ramping, pasang hanya yang perlu:
-
-```bash
-pip install 'earthchange[gee]'        # backend Earth Engine (butuh akun gratis)
-pip install 'earthchange[mpc,maps]'   # Planetary Computer + peta (tanpa akun)
-```
-
-::: {.callout-important}
-## `ec.run` butuh versi 0.3.2 atau lebih baru
-Fungsi `ec.run` yang dipakai di seluruh buku ini hadir mulai versi 0.3.2. Cek
-versi Anda dengan `pip show earthchange`. Bila masih 0.3.1 atau lebih lama,
-perbarui:
-
-```bash
-pip install -U 'earthchange[all]'
-```
+Petunjuk dan jawaban ada di @sec-jawaban.
 :::
 
-Periksa hasilnya dari terminal:
-
-```bash
-which earthchange          # harus menunjuk ke environment yang aktif
-pip show earthchange       # versi yang terpasang
-earthchange --list         # daftar skenario
-```
-
-Beberapa skenario butuh ekstra khusus:
-
-| Ekstra | Untuk |
-|--------|-------|
-| `gee` | Sebagian besar skenario (Earth Engine) |
-| `maps` | Semua grafik dan peta |
-| `mpc` | Backend Planetary Computer (tanpa akun) |
-| `transit` | Skenario `transit-access` (jaringan OSM) |
-| `tessera` | Embedding TESSERA pada `embeddings` (lokal, tanpa akun) |
-| `forge3d` | Render 3D GPU pada `population-change` |
-
-Perintah singkat (@sec-singkat) cukup dengan `earthchange[mpc,maps]`.
-
-## Python atau terminal
-
-Semua kode di buku ini adalah Python. Jalankan di Jupyter, VS Code, Positron,
-atau langsung di dalam dokumen Quarto seperti buku ini. Setiap analisis dipanggil
-dengan satu fungsi:
-
-```python
-import earthchange as ec
-run = ec.run("deforestation", out_dir="deforestasi-contoh", lat=-3.333, lon=122.25, radius=5)
-```
-
-Paket yang sama juga memasang perintah terminal **`earthchange`** dan **`earthmap`**
-(render ulang peta dari hasil yang sudah ada). Setiap hasil `ec.run` menyimpan
-perintah terminal padanannya di `run.command`, sehingga Anda bisa memindahkan
-analisis ke server atau penjadwal tanpa menulis ulang apa pun (@sec-konsep).
-
-Daftar semua skenario:
-
-```{python}
-from earthchange.scenarios import SCENARIOS
-print(len(SCENARIOS), "skenario")
-for nama, cfg in list(SCENARIOS.items())[:8]:
-    print(f"  {nama:<15} {cfg['label']}")
-print("  ...")
-```
-
-## Dua backend
-
-| `backend=` | Sumber data | Perlu akun? |
-|------------|-------------|-------------|
-| `"gee"` (bawaan) | Google Earth Engine | Ya, gratis |
-| `"mpc"` | Microsoft Planetary Computer | **Tidak** |
-| `"cdse"` | Copernicus Data Space (hanya `disturbance` dengan `history`) | Ya, klien OAuth gratis |
-
-Backend `mpc` mengunduh COG Sentinel-1/2 dan memprosesnya **di komputer Anda**.
-Keluarannya setara. Namun skenario yang memakai dataset khusus Earth Engine
-(GHSL, MODIS, ERA5, CAMS, FIRMS, Hansen, AlphaEarth) **hanya** jalan di `gee`,
-misalnya `population-change`, `fire-history`, `fire-national`, `forest-account`,
-`timelapse`, `haze`, `island-heat`, `urban-heat`, `urban-history`, dan
-`transit-access`. Dua pengecualian: `fire-zones` membaca ulang raster
-`fire-national` yang sudah ada tanpa Earth Engine, dan `embeddings` dengan
-`source="tessera"` berjalan lokal.
-
-`backend="cdse"` dipakai bila Earth Engine belum memuat lintasan Sentinel-1
-terbaru. Ia butuh klien OAuth Copernicus Data Space di `CDSE_CLIENT_ID` dan
-`CDSE_CLIENT_SECRET` (variabel lingkungan atau berkas `./.env`).
-
-## Menyiapkan Earth Engine
-
-Daftar gratis di <https://earthengine.google.com/> (akun perorangan untuk riset
-atau nonkomersial tidak dipungut biaya). Pendaftaran itu membuat, atau meminta Anda
-memilih, sebuah **proyek Google Cloud** yang terdaftar untuk Earth Engine. Catat
-ID proyeknya, lalu dari terminal, sekali saja:
-
-```bash
-earthengine authenticate
-earthengine set_project ID-PROYEK-ANDA
-```
-
-Langkah kedua sering terlewat. Tanpanya, Earth Engine menolak bekerja walaupun
-autentikasinya berhasil.
-
-Untuk pemakaian otomatis (server, penjadwalan), pakai **service account** dan
-tunjuk kuncinya, lewat variabel lingkungan atau per pemanggilan:
-
-```python
-import os
-os.environ["EARTHCHANGE_EE_KEY"] = "/path/ke/kunci.json"
-# atau:
-ec.run("deforestation", out_dir="uji", lat=-3.333, lon=122.25, ee_key="/path/ke/kunci.json")
-```
-
-Tanpa keduanya, `earthchange` mencari kunci di `~/.secrets/gee-sa.json`, lalu memakai
-akun hasil `earthengine authenticate`.
-
-## Uji cepat
-
-Jalankan satu analisis kecil untuk memastikan semuanya bekerja. Area 10 × 10 km
-ini selesai dalam satu sampai dua menit:
-
-```{python}
-#| output: false
-import earthchange as ec
-run = ec.run("deforestation", out_dir="deforestasi-contoh",
-             lat=-3.333, lon=122.25, radius=5, map=True)
-```
-
-```{python}
-import os
-print(os.path.relpath(run.run_dir))
-for f in run.files:
-    print("  ", f)
-```
-
-Bila daftar di atas berisi PNG, GeoTIFF, dan `stats.json`, instalasi Anda beres.
-Bila tidak, cari pesan galatnya di @sec-masalah.
-
-## Struktur keluaran
-
-Setiap run menulis ke foldernya sendiri. Tanpa `out_dir`, nama foldernya memuat
-waktu dan skenario, sehingga run tidak pernah saling menimpa:
-
-```
-output/<waktu>_<skenario>_<token>/
-├── <produk>.png          # pratinjau berwarna
-├── <produk>.tif          # GeoTIFF tergeoreferensi (buka di QGIS)
-├── <produk>_map.png/.pdf # peta siap cetak (map=True)
-├── <produk>.meta.json    # metadata untuk render ulang
-└── stats.json            # statistik + sumber data → run.stats
-```
-
-`stats.json` adalah berkas terpenting untuk pelaporan: di dalamnya tercatat
-angka-angka **dan** definisi/sumber yang dipakai. Kutip dari sana.
-
-::: {.callout-note}
-## Cara buku ini dirender
-Setiap angka, peta, dan grafik di bab-bab berikut keluar dari sel Python yang
-tercetak di sebelahnya, dijalankan saat buku dirender. Hasil tiap run disimpan di
-folder `out_dir`-nya, sehingga merender ulang bab yang hanya berubah teksnya tidak
-mengunduh citra yang sama dua kali. Tanggal render tercetak di sampul.
+::: {.ringkasan}
+- Terminal menerima satu perintah per baris; *prompt* yang kembali berarti selesai.
+- `(earthchange)` di awal *prompt* berarti Anda bekerja di ruang yang benar. Tanpa
+  itu, `earthchange` dan `jupyter` tidak ditemukan.
+- Rutinitas harian: `conda activate earthchange`, `cd belajar-earthchange`,
+  `jupyter lab`.
+- Terminal yang menjalankan JupyterLab harus tetap terbuka.
+- Belum ada akun yang dibuat. Pilihan sumber data dan akun Earth Engine
+  dibahas di @sec-earth-engine.
 :::
+
+Mejanya sudah siap. Di bab berikutnya kita taruh sesuatu di atasnya: analisis citra
+satelit pertama Anda.

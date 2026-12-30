@@ -1,52 +1,74 @@
 /*-- scss:defaults --*/
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,400;0,500;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400&display=swap');
 
-// Warna aksen (selaras dengan footer biru ala buku tesis)
-$primary:    #1a5e47 !default;
-$body-color: #1a1a1a !default;
-$link-color: #1a5e47 !default;
+// Identitas hijau hutan buku (mode terang)
+$primary:       #1a5e47 !default;
+$secondary:     #495b54 !default;
+$body-bg:       #ffffff !default;
+$body-color:    #1d2420 !default;
+$link-color:    #16543f !default;
+$code-color:    #9b3220 !default;
+$code-bg:       #f3f6f4 !default;
 
 $font-family-sans-serif: "IBM Plex Sans", -apple-system, "Segoe UI", Roboto, sans-serif !default;
 $font-family-serif:      "IBM Plex Serif", Georgia, serif !default;
 $font-family-monospace:  "IBM Plex Mono", "SFMono-Regular", Menlo, monospace !default;
 
+$headings-font-family: $font-family-sans-serif !default;
+$headings-font-weight: 600 !default;
+
 /*-- scss:rules --*/
+body {
+  font-family: $font-family-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
 p, li {
-  font-family: "IBM Plex Serif", serif;
+  font-family: $font-family-serif;
   white-space: inherit;
 }
 
-h1, h2, h3, h4, h5 {
-  font-family: 'IBM Plex Sans', sans-serif;
-  font-weight: 500;
+h1, h2, h3, h4, h5, h6,
+.title, .subtitle, .quarto-title-meta,
+nav, .sidebar, .navbar, .nav-footer,
+table, figcaption, .figure-caption,
+.ec-kotak-kepala, .callout-title-container {
+  font-family: $font-family-sans-serif;
 }
-h1 { font-size: 24pt; }
-h2 { font-size: 18pt; }
-h3 { font-size: 16pt; }
 
-p.caption,
-figcaption,
-.figure-caption {
-  font-family: 'IBM Plex Sans', sans-serif;
-  color: #777;
-  margin-top: 10px;
+h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.22;
+}
+h2 {
+  font-size: 1.42rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 2.2rem;
+  line-height: 1.3;
+}
+h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-top: 1.6rem;
 }
 
 p.sourceCode, code.sourceCode, code, pre {
-  font-family: "IBM Plex Mono", monospace;
-  word-break: normal;
-  word-wrap: normal;
-  white-space: inherit;
+  font-family: $font-family-monospace;
 }
 
-// Sampul buku diberi bayangan halus seperti buku tesis
+// Sampul buku di halaman muka
 .cover,
 img.quarto-cover-image {
-  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.16);
+  border-radius: 3px;
   margin: 10px 0;
 }
 
-// Item sidebar & daftar isi yang aktif dicetak tebal
+// Item sidebar & daftar isi yang aktif
 div.sidebar-item-container .active,
 .sidebar nav[role=doc-toc] ul > li > a.active,
 .sidebar nav[role=doc-toc] ul > li > ul > li > a.active {
@@ -55,9 +77,5 @@ div.sidebar-item-container .active,
 
 #header h4.author {
   margin: 0;
-  color: #666;
 }
 #header h4.author em { font-style: normal; }
-
-// Tabel sedikit lebih rapat
-table { font-size: 0.95rem; }

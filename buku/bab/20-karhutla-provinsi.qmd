@@ -1,4 +1,29 @@
+---
+jupyter: python3
+---
+
 # Studi kasus: karhutla lima provinsi {#sec-karhutla-provinsi}
+
+```{python}
+#| include: false
+import _siapkan
+```
+
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- menyusun rekaman kebakaran sejak 2001 untuk satu provinsi atau lebih, dengan batas
+  provinsi sungguhan;
+- membedakan bagian angka yang kokoh (total) dari bagian yang bergantung pada pilihan
+  lapisan (porsi gambut);
+- membandingkan musim berjalan dengan dua "normal" yang berbeda, dan menyebut normal
+  mana yang dipakai;
+- menjelaskan mengapa tahun terluas belum tentu tahun dengan asap terparah.
+
+**Yang Anda perlukan:** akun Earth Engine yang sudah siap (@sec-earth-engine) dan bekal
+dari @sec-api. **Waktu:** kira-kira 30 menit membaca, lalu 45 menit mengulang sendiri,
+sebagian besar menunggu.
+:::
 
 Setiap tahun, kira-kira mulai Agustus, linimasa saya penuh dua hal.
 
@@ -37,8 +62,9 @@ lima = ec.run("fire-history", out_dir="karhutla-5-provinsi",
 ## Gambar di bab ini
 Gambar dan angka di Bagian III dibuat pada Juli 2026 dari run sungguhan dengan
 pemanggilan yang tercetak, tetapi tidak dijalankan ulang setiap kali buku dirender:
-run lima provinsi sejak 2001 makan waktu lama, dan kode Bagian II sudah menunjukkan
-cara membaca setiap keluarannya. Peta gambut CIFOR perlu diunduh dulu (@sec-gambut).
+run lima provinsi sejak 2001 makan waktu lama. Peta gambut CIFOR juga perlu diunduh dulu
+(@sec-gambut). Versi yang lebih ringan, yang sungguh dijalankan untuk buku ini dan bisa
+Anda ulangi langkah demi langkah, ada di @sec-karhutla-ulang.
 :::
 
 Dua hal yang perlu saya jelaskan dari pemanggilan itu, karena keduanya menentukan
@@ -51,7 +77,7 @@ sembarang akan memotong sebagian Riau dan menyerobot sebagian Sumbar, dan
 selisihnya tidak akan pernah bisa dijelaskan.
 
 `peat_file` menunjuk ke peta gambut **Gumbricht dkk. 2017**. Kenapa peta itu dan
-bukan yang lain, saya bahas panjang di Bab @sec-gambut — dan saya sarankan Anda
+bukan yang lain, saya bahas panjang di @sec-gambut — dan saya sarankan Anda
 membacanya sebelum mengutip kolom "gambut" di tabel berikut, karena pilihan lapisan
 ini bisa menggeser angkanya sampai empat kali lipat.
 
@@ -67,8 +93,8 @@ ini bisa menggeser angkanya sampai empat kali lipat.
 
 ![Perbandingan lima provinsi: deret tahunan (gambut vs mineral), total, porsi gambut, dan kurva musim.](../gambar/karhutla_5provinsi.png){#fig-5provinsi}
 
-Angka pertama yang saya pandangi agak lama: **4,7 juta hektar di Kalimantan Tengah**.
-Itu kira-kira seluas Provinsi Jawa Barat. Memang bukan berarti 4,7 juta hektar lahan
+Angka pertama yang saya pandangi agak lama: **4,7 juta hektare di Kalimantan Tengah**.
+Itu kira-kira seluas Provinsi Jawa Timur. Memang bukan berarti 4,7 juta hektare lahan
 yang berbeda-beda — banyak petak terbakar berulang kali dalam dua puluh empat tahun,
 dan itu sendiri sudah cerita tersendiri. Tapi sebagai gambaran seberapa besar
 persoalannya, angka itu cukup membuat diam.
@@ -89,7 +115,7 @@ urutannya akan berbeda dari kalau disusun berdasarkan luas gambut terbakar. Dan
 untuk emisi karbon, yang kedualah yang lebih relevan.
 
 Satu pengingat sebelum Anda memakai kolom itu: angka 41% dan 21% ini melekat pada
-lapisan Gumbricht. Ditukar lapisannya, urutannya bisa berubah. Sekali lagi, Bab
+lapisan Gumbricht. Ditukar lapisannya, urutannya bisa berubah. Sekali lagi,
 @sec-gambut.
 
 ### Riau bermusim berbeda dari yang lain
@@ -116,7 +142,8 @@ Kita semua ingat 2015 sebagai krisis asap terburuk. Sekolah libur berminggu-ming
 penerbangan batal, ada korban jiwa, dan istilah "kabut asap" masuk ke percakapan
 nasional dengan cara yang tidak pernah terjadi sebelumnya. Ingatan itu benar.
 
-Tapi di data ini, tahun terluas untuk empat dari lima provinsi adalah **2006**.
+Tapi di data ini, tahun terluas untuk tiga dari lima provinsi adalah **2006**, dan di
+tidak satu provinsi pun tahun terluasnya 2015.
 
 Apakah berarti ingatan kita salah? Tidak. Yang terjadi, ingatan kolektif dan angka
 satelit ini sedang mengukur dua hal yang berbeda, dan keduanya sama-sama sah.
@@ -184,12 +211,47 @@ Ini bukan sekadar rewel soal metode. Selisih antara "satu setengah kali normal" 
 "tiga kali normal" adalah selisih antara berita yang lewat begitu saja dan berita
 yang membuat orang mengangkat telepon.
 
+Mengapa kedua normal itu begitu berbeda? Bandingkan rata-rata tahunan 2016–2024 dengan
+2001–2015, untuk luas terbakar dan untuk titik panas. Tabel berikut dihitung dari run ulang
+pada November dan Desember 2026, bukan dari run Juli:
+
+```{python}
+#| echo: false
+#| label: tbl-karhutla-patahan
+#| tbl-cap: "Perubahan rata-rata tahunan 2016–2024 terhadap 2001–2015. Luas terbakar dari MODIS MCD64A1, titik panas dari FIRMS."
+import json as _json
+from IPython.display import Markdown as _Md
+
+def _baca(folder):
+    with open(f"{_siapkan.HASIL}/{folder}/stats.json", encoding="utf-8") as f:
+        return _json.load(f)
+
+def _patah(deret):
+    def rata(a, b):
+        return sum(deret[str(t)] for t in range(a, b + 1)) / (b - a + 1)
+    return 100 * (rata(2016, 2024) / rata(2001, 2015) - 1)
+
+_banding = _baca("riwayat-api-banding")["areas"]
+_sumber = {"Kalimantan Barat": _baca("riwayat-api-kalbar"),
+           "Kalimantan Tengah": _baca("kasus-karhutla-kalteng"),
+           "Sumatera Selatan": _banding["Sumatera Selatan"],
+           "Jambi": _banding["Jambi"], "Riau": _banding["Riau"]}
+_ubah = {n: {k: f"{_patah(p[kunci]):.0f}%".replace("-", "−")
+             for k, kunci in (("luas", "burned_ha_by_year"),
+                              ("titik", "hotspots_by_year"))}
+         for n, p in _sumber.items()}
+_Md("| Provinsi | Luas terbakar | Titik panas |\n|:--|--:|--:|\n"
+    + "\n".join(f"| {n} | {u['luas']} | {u['titik']} |"
+                for n, u in _ubah.items()))
+```
+
 ::: {.callout-important}
 ## Rata-rata panjang meremehkan anomali
 Penyebabnya: ada **patahan rezim** setelah krisis 2015. Sesudah tahun itu — dengan
 moratorium, restorasi gambut, penegakan hukum, dan entah faktor apa lagi yang
-belum terurai — semua provinsi ini turun tajam. Riau **−75%**, Jambi −72%, Kalteng
-−63%, Sumsel −45%, dan Kalbar hanya **−28%**.
+belum terurai — semua provinsi ini turun tajam, baik luas terbakar maupun titik panasnya
+(@tbl-karhutla-patahan). Riau turun paling dalam pada kedua ukuran: luasnya
+**`{python} _ubah["Riau"]["luas"]`**, titik panasnya **`{python} _ubah["Riau"]["titik"]`**.
 
 Artinya rata-rata 2001–2024 mencampur dua dunia yang berbeda: dunia sebelum 2015
 dan dunia sesudahnya. Sebuah musim yang tiga kali lebih buruk dari normal
@@ -201,14 +263,17 @@ Diukur terhadap dekade *terakhir*, ketiga provinsi yang terbakar berjalan pada
 Kalbar terbesar secara absolut — awal musim terburuk ke-3 dalam 26 tahun.
 
 Dan ada catatan yang tidak nyaman di angka Kalbar: dari lima provinsi, Kalbarlah
-yang perbaikannya paling kecil sejak 2015 (−28%). Provinsi yang paling sedikit
-membaik itu pula yang sekarang terbakar paling parah. Saya tidak akan mengklaim
+yang **titik panasnya** berkurang paling sedikit sejak 2015
+(`{python} _ubah["Kalimantan Barat"]["titik"]`). Pada luas terbakar ceritanya lain: Kalbar
+turun `{python} _ubah["Kalimantan Barat"]["luas"]`, dan yang membaik paling kecil adalah
+Jambi (`{python} _ubah["Jambi"]["luas"]`). Provinsi yang titik panasnya paling sedikit
+berkurang itu pula yang sekarang titik panasnya paling banyak. Saya tidak akan mengklaim
 hubungan sebab-akibat dari satu tabel, tapi kebetulan ini rasanya layak
 diperhatikan orang yang lebih tahu daripada saya.
 :::
 
 Lalu ada satu temuan yang sama sekali tidak muncul di pemberitaan mana pun yang
-saya baca: **Riau justru sedang menjalani awal musim paling sepi dalam 26 tahun**.
+saya baca: **Riau justru sedang menjalani awal musim paling sepi kedua dalam 26 tahun**.
 Peringkat 25 dari 26. Seperlima dari rata-rata jangka panjangnya.
 
 Riau adalah provinsi yang paling identik dengan karhutla di kepala kebanyakan orang
@@ -249,3 +314,208 @@ sana, dan status kebijakan apa yang sudah berlaku. MODIS tidak tahu apa-apa soal
 surat keputusan siaga darurat.
 
 Keduanya saling menambal. Sendiri-sendiri, keduanya timpang.
+
+## Ulangi sendiri {#sec-karhutla-ulang}
+
+Sekarang giliran Anda. Kita kerjakan versi ringannya: empat provinsi, bukan lima, dan
+tanpa mengunduh peta gambut. Semua sel di bawah ini sungguh dijalankan untuk buku ini,
+pada November 2026. Angkanya **akan berbeda** dari tabel di atas, dan justru di
+situlah pelajarannya.
+
+### Langkah 1 — Buka notebook baru
+
+1. Nyalakan JupyterLab di folder `belajar-earthchange` seperti biasa.
+2. Pilih **File → New → Notebook**, lalu kernel **Python 3 (ipykernel)**.
+3. Simpan dengan nama `karhutla-provinsi.ipynb` (**File → Save Notebook As…**).
+4. Ketik di sel pertama, lalu tekan {{< kbd Shift-Enter >}}:
+
+```{python}
+import earthchange as ec
+```
+
+### Langkah 2 — Susun rekaman satu provinsi
+
+1. Ketik sel berikut dan jalankan. `admin=` meminta batas provinsi dari FAO GAUL; tahun
+   akhirnya kita biarkan bawaan, yaitu tahun terakhir yang sudah lengkap.
+2. Tunggu sampai `[*]` di kiri sel berubah menjadi angka. Kerjanya di server Earth
+   Engine, jadi laptop Anda tidak akan panas, tetapi tetap perlu beberapa menit.
+
+```{python}
+#| output: false
+riau = ec.run("fire-history", out_dir="riwayat-api-riau", admin="Riau")
+```
+
+3. Baca ringkasannya:
+
+```{python}
+s = riau.stats
+print("tahun        :", s["years"][0], "-", s["years"][-1])
+print("total        :", f"{s['total_burned_ha']:,.0f} ha")
+print("porsi gambut :", s["peat_share_pct"], "%")
+print("tahun terluas:", s["worst_year"])
+print("bulan puncak :", s["peak_month"])
+print("definisi gambut:")
+print(" ", s["peat_definition"])
+```
+
+4. Buka grafik tahunannya. Di panel berkas, grafik yang sama ada di folder
+   `riwayat-api-riau`.
+
+```{python}
+#| label: fig-karhutla-riau-tahunan
+#| fig-cap: "Luas terbakar per tahun di Riau, dipisah menurut lapisan gambut bawaan (proksi SOC)."
+#| fig-alt: "Diagram batang luas terbakar Riau per tahun 2001 sampai 2025, tiap batang dibagi gambut dan mineral."
+from IPython.display import Image
+Image(riau.path("fire_by_year.png"))
+```
+
+::: {.periksa}
+Folder `riwayat-api-riau` berisi `stats.json`, tiga PNG, dan satu GeoTIFF. Totalnya
+seharusnya berada di kisaran satu sampai dua juta hektare, dan baris *definisi* menyebut
+`OpenLandMap SOC`. Kalau tahun terakhir Anda lebih baru daripada di atas, totalnya akan
+sedikit lebih besar. Itu wajar.
+:::
+
+::: {.macet judul="Kalau nama provinsinya ditolak"}
+Pesan `--admin '...' not found in FAO GAUL level-1 or level-2` berarti ejaannya tidak
+cocok. Pakai nama resmi berbahasa Indonesia tanpa kata "Provinsi" atau "Kabupaten":
+`"Kalimantan Barat"`, `"Kubu Raya"`. Kota ditulis lengkap dengan kata "Kota", misalnya
+`"Kota Pontianak"`.
+:::
+
+### Langkah 3 — Bandingkan beberapa provinsi
+
+`areas=` menerima beberapa nama yang dipisah koma dan merakitnya dalam satu folder.
+Kalimantan Barat dijalankan terpisah, karena di Langkah 5 kita butuh satu pilihan
+tambahan untuknya.
+
+```{python}
+#| output: false
+banding = ec.run("fire-history", out_dir="riwayat-api-banding",
+                 areas="Riau,Jambi,Sumatera Selatan")
+kalbar = ec.run("fire-history", out_dir="riwayat-api-kalbar",
+                admin="Kalimantan Barat", vs_baseline=True)
+```
+
+Rakit keempatnya menjadi satu kamus, lalu gambar kurva musimnya:
+
+```{python}
+#| label: fig-karhutla-ulang-musim
+#| fig-cap: "Kurva musim empat provinsi, dihitung dari `burned_ha_by_month`. Riau naik dua kali; tiga lainnya sekali."
+#| fig-alt: "Empat garis persentase luas terbakar per bulan. Garis Riau punya puncak Februari-Maret dan puncak kedua Juni sampai Agustus; garis lain hanya berpuncak Agustus-September."
+import matplotlib.pyplot as plt
+
+prov = dict(banding.stats["areas"])
+prov["Kalimantan Barat"] = kalbar.stats
+fig, ax = plt.subplots(figsize=(6.6, 3.8), dpi=170)
+for (nama, p), gaya in zip(prov.items(), ["-o", "--s", "-.^", ":D"]):
+    bulan = p["burned_ha_by_month"]
+    total = sum(bulan.values())
+    ax.plot(list(bulan), [100 * v / total for v in bulan.values()],
+            gaya, markersize=4, linewidth=2, label=nama)
+ax.set_ylabel("% luas terbakar 2001–2025")
+ax.spines[["top", "right"]].set_visible(False)
+ax.legend(frameon=False, fontsize=9)
+plt.show()
+```
+
+Temuan "Riau bermusim berbeda" muncul lagi, dari run yang berbeda dan empat bulan
+kemudian. Dilihat dari dekat, puncak keduanya di Riau ternyata lebar: Juni sampai
+Agustus, bukan Agustus saja.
+
+### Langkah 4 — Cocokkan dengan tabel di bab ini
+
+Inilah langkah yang paling sering dilewati orang. Kita sandingkan hasil baru dengan
+tabel Juli 2026 di atas, pada **rentang tahun yang sama** (2001–2024):
+
+```{python}
+tabel_juli = {"Riau": (1715997, 21), "Jambi": (328065, 26),
+              "Sumatera Selatan": (3448956, 42),
+              "Kalimantan Barat": (2248546, 22)}
+
+def sampai_2024(p, kunci):
+    return sum(v for th, v in p[kunci].items() if int(th) <= 2024)
+
+print(f"{'':17}{'total (ribu ha)':>16}  {'gambut (%)':>11}")
+print(f"{'':17}{'Juli':>8}{'ulang':>8}  {'Juli':>5}{'ulang':>6}")
+for nama, (ha, gambut) in tabel_juli.items():
+    baru = sampai_2024(prov[nama], "burned_ha_by_year")
+    g = 100 * sampai_2024(prov[nama], "peat_burned_ha_by_year") / baru
+    print(f"{nama:17}{ha/1e3:8,.0f}{baru/1e3:8,.0f}  {gambut:5}{g:6.0f}")
+```
+
+Baca kolomnya berpasangan. **Totalnya** hampir sama; di Jambi selisihnya paling besar,
+dan itu pun hanya beberapa persen. **Porsi gambutnya** berubah dua sampai tiga kali
+lipat. Bahkan urutannya ikut berubah: Jambi, yang di tabel Juli berada di kelompok
+rendah bersama Riau, naik ke urutan kedua.
+
+::: {.callout-important}
+## Mengapa berbeda
+Tiga hal tidak sama antara kedua run:
+
+- **Lapisan gambut.** Tabel Juli memakai peta Gumbricht; run ini memakai bawaannya,
+  proksi karbon organik tanah. Inilah penyebab selisih besar di kolom kanan, dan
+  pembahasannya ada di @sec-gambut.
+- **Batas wilayah.** Versi `earthchange` yang dipakai pada Juli masih mengambil batas
+  dari GAUL 2015. Sejak versi 0.2.0 dipakai GAUL 2025.
+- **Data dan resolusi.** Arsip bisa diproses ulang oleh penyedianya, dan wilayah besar
+  dikasarkan otomatis.
+
+Kesimpulan yang tahan terhadap ketiganya boleh Anda pegang erat. Kesimpulan yang
+berubah hanya boleh dikutip bersama nama lapisannya.
+:::
+
+### Langkah 5 — Tempatkan musim berjalan
+
+`vs_baseline=True` membandingkan titik panas tahun ini dengan jendela tanggal yang sama
+di tahun-tahun sebelumnya. Hasilnya tersimpan di satu kunci:
+
+```{python}
+v = kalbar.stats["season_vs_baseline"]
+print("titik panas", v["current_year"], ":", f"{v['current']:,}")
+for awalan, nama in (("baseline", "rekaman penuh"), ("recent", "dekade terakhir")):
+    a, b = v[f"{awalan}_years"]
+    kali = v["current"] / v[f"{awalan}_mean"]
+    print(f"terhadap {nama} ({a}-{b}): x{kali:.1f}")
+print("tanggal run :", kalbar.stats["run_id"][:8])
+```
+
+Pada akhir Juli, Kalbar tercatat ×1,9 dan ×2,4. Pada pertengahan November kedua angka itu
+sudah lebih tinggi. Tidak ada yang keliru: musimnya memang belum selesai waktu bab ini
+pertama kali ditulis. Angka musim berjalan **selalu** harus dikutip bersama
+tanggalnya.
+
+::: {.periksa}
+- Tabel Langkah 4 Anda punya empat baris, dan kedua kolom total berdekatan.
+- Anda bisa menjawab tanpa melihat buku: angka mana yang berubah ketika lapisan gambutnya
+  ditukar, dan mana yang tidak?
+- Anda menemukan tanggal run di `run_id`.
+:::
+
+::: {.coba}
+1. ★ **Provinsi lain.** Ulangi Langkah 2 untuk `"Kalimantan Tengah"` dengan `out_dir`
+   baru. Bandingkan total 2001–2024-nya dengan tabel di awal bab. Baris apa di log yang
+   memberi tahu resolusi yang dipakai?
+2. ★★ **Dua sisi patahan.** Dari `burned_ha_by_year` milik keempat provinsi, hitung
+   rata-rata 2001–2015 dan 2016–2024, lalu perubahannya dalam persen. Lakukan hal yang sama
+   untuk `hotspots_by_year`. Cocokkan hasilnya dengan @tbl-karhutla-patahan. Di provinsi mana kedua ukuran itu paling berbeda ceritanya?
+3. ★★★ **Tulis batasannya.** Pilih satu angka dari hasil Anda. Tulis satu kalimat yang
+   memuat angkanya, lalu dua kalimat yang memuat sensor, rentang tahun, batas wilayah,
+   lapisan gambut, dan arah biasnya. Setelah itu coret semua kata yang menyalahkan
+   seseorang. Data ini tidak tahu siapa yang menyalakan api.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- Satu perintah `fire-history` menyusun dua puluh lima tahun rekaman untuk satu provinsi;
+  `areas=` membandingkan beberapa sekaligus.
+- Total luas terbakar tahan terhadap pilihan lapisan; porsi gambut tidak.
+- Riau bermusim ganda. Satu kalender siaga untuk semua provinsi akan terlambat di sana.
+- "Berapa kali normal" bergantung pada normal yang dipilih. Sebutkan yang mana.
+- Batasan yang harus diingat: MCD64A1 mengukur luas permukaan yang terpetakan hangus. Ia
+  bukan ukuran asap, dan cenderung terlalu kecil di gambut.
+:::
+
+Angka provinsi menjawab "di mana dan seberapa sering". Bab berikutnya turun ke satu
+kota, dan bertanya apa yang dihirup orang di sana.

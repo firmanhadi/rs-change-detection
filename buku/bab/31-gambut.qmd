@@ -1,4 +1,26 @@
+---
+jupyter: python3
+---
+
 # Memilih lapisan gambut {#sec-gambut}
+
+```{python}
+#| include: false
+import _siapkan
+```
+
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- menyebutkan tiga lapisan gambut yang tersedia, dan pertanyaan berbeda yang dijawab
+  masing-masing;
+- menukar lapisan pada run Anda sendiri dan membaca akibatnya;
+- menemukan definisi gambut yang dipakai di `stats.json`;
+- menulis kalimat tentang gambut yang tidak bisa disalahpahami.
+
+**Yang Anda perlukan:** akun Earth Engine (@sec-earth-engine). Mengunduh peta Gumbricht
+tidak wajib. **Waktu:** kira-kira 20 menit membaca, lalu 20 menit mencoba.
+:::
 
 Kalau dari seluruh buku ini Anda hanya sempat membaca satu bab, bacalah yang ini.
 
@@ -227,3 +249,93 @@ Ia dirancang sebagai **titik awal yang jujur**. Dan titik awal yang jujur, menur
 saya, lebih baik daripada tidak pernah mulai sama sekali.
 
 Asal jangan berhenti di situ kalau hasilnya akan dikutip orang.
+
+## Buktikan sendiri {#sec-gambut-buktikan}
+
+Jangan percaya begitu saja pada saya. Kita ulangi percobaannya di wilayah yang cukup kecil
+untuk selesai dalam hitungan menit: satu kotak 24 × 24 km di pesisir utara Riau, 2013–2015.
+Kotak ini dipilih karena termasuk yang paling sering terbakar di peta Riau pada
+@sec-karhutla-provinsi, bukan karena hasil gambutnya.
+
+### Langkah 1 — Jalankan tiga kali, ubah satu hal
+
+1. Buat notebook baru bernama `uji-gambut.ipynb`.
+2. Jalankan sel berikut. Ketiganya identik, kecuali lapisan atau ambang gambutnya.
+
+```{python}
+#| output: false
+import earthchange as ec
+sama = dict(lat=1.541, lon=101.658, radius=12,
+            start_year=2013, end_year=2015, name="Pesisir Riau")
+uji = {
+    "SOC ≥ 30 (bawaan)": ec.run("fire-history", out_dir="kasus-gambut-soc",
+                                peat_source="soc", **sama),
+    "SOC ≥ 25": ec.run("fire-history", out_dir="kasus-gambut-soc25",
+                       peat_source="soc", peat_thr=25, **sama),
+    "PEATGRIDS": ec.run("fire-history", out_dir="kasus-gambut-peatgrids",
+                        peat_source="peatgrids", **sama),
+}
+```
+
+### Langkah 2 — Sandingkan
+
+```{python}
+print(f"{'lapisan':20}{'terbakar (ha)':>14}{'di gambut':>11}")
+for nama, r in uji.items():
+    s = r.stats
+    print(f"{nama:20}{s['total_burned_ha']:14,.0f}"
+          f"{s['peat_share_pct']:10.0f}%")
+```
+
+Baca kolom tengah dulu. Ketiganya sama persis, karena apinya memang sama. Tidak ada satu
+hektare pun yang berpindah.
+
+Lalu kolom kanan. Kebakaran yang sama jatuh di gambut **kurang dari seperlima**, **lebih dari
+sepertiga**, atau **seluruhnya**. Menggeser ambang SOC dari 30 ke 25 saja sudah melipatduakan
+porsinya. PEATGRIDS menganggap semua piksel terbakar di kotak ini bergambut, karena
+definisinya paling longgar: tebal di atas nol, di petak selebar 1 km.
+
+Manakah yang benar? Data ini tidak bisa menjawabnya. Yang bisa menjawab adalah bor
+gambut di lapangan. Yang bisa Anda lakukan dari meja adalah tidak pernah menulis salah
+satu angka itu tanpa menyebut lapisannya.
+
+### Langkah 3 — Cari definisinya
+
+Enam bulan lagi Anda tidak akan ingat folder mana yang memakai lapisan mana. Tidak perlu:
+
+```{python}
+for r in uji.values():
+    print("-", r.stats["peat_definition"])
+```
+
+Baris itulah yang harus ikut ke mana pun angkanya pergi.
+
+::: {.periksa}
+- Kolom *terbakar* sama di ketiga baris. Kalau berbeda, ada hal lain yang ikut berubah;
+  periksa tahun dan koordinatnya.
+- Tiga definisi yang tercetak berbeda satu sama lain.
+:::
+
+::: {.coba}
+1. ★ **Satu kalimat.** Tulis porsi gambut terbakar di kotak tadi dalam satu kalimat yang
+   memuat nama lapisan dan ambangnya.
+2. ★★ **Tanpa gambut.** Ulangi untuk tempat yang Anda duga tidak punya lahan gambut, misalnya
+   padang rumput di Sumba (`lat=-9.75, lon=120.25`). Berapa porsi yang keluar dari tiap lapisan? Apa artinya bagi kepercayaan Anda pada
+   lapisan itu di tempat lain?
+3. ★★★ **Dua laporan.** Dua lembaga menerbitkan porsi gambut yang berbeda untuk provinsi yang
+   sama. Tulis tiga pertanyaan yang akan Anda ajukan kepada keduanya sebelum menyimpulkan
+   bahwa salah satunya keliru.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- Tidak ada peta gambut baku di Earth Engine; setiap angka gambut membawa pilihan lapisan.
+- Menukar lapisan mengubah porsi gambut, tetapi tidak mengubah total luas terbakar.
+- Definisi yang dipakai tercatat di `peat_definition`. Kutip bersama angkanya.
+- Untuk publikasi, pakai peta yang bisa disitasi atau peta resmi, dan sebutkan namanya.
+- Batasan yang harus diingat: tidak satu pun lapisan ini unggul di semua wilayah.
+:::
+
+Menyebut lapisan adalah satu bagian dari kebiasaan yang lebih besar: menulis hasil
+sedemikian rupa sehingga orang lain bisa mengulangnya.

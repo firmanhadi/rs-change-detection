@@ -1,67 +1,315 @@
 # Sumber data dan rujukan {#sec-referensi}
 
-Sitasi dataset yang Anda pakai, bukan hanya perangkat lunaknya.
+::: {.tujuan}
+**Setelah membaca bab ini Anda bisa:**
 
-## Citra dan produk satelit
+- menemukan rujukan untuk setiap dataset yang dipakai run Anda;
+- menulis daftar pustaka yang menyebut **data**, bukan hanya perangkat lunaknya.
+
+**Yang Anda perlukan:** `stats.json` dari run yang akan dilaporkan.
+:::
+
+Perangkat lunak hanya menghitung. Yang mengamati bumi adalah satelit dan orang-orang yang
+mengolah datanya. Merekalah yang pertama-tama perlu Anda sitasi.
+
+## Cara memakai bab ini
+
+1. Lihat di `stats.json` atau `run.command` skenario dan `backend` yang Anda pakai.
+2. Cari datasetnya di tabel di bawah.
+3. Salin rujukannya, lalu tambahkan **tanggal Anda mengaksesnya**. Banyak dataset ini masih terus
+   diperbarui.
+
+Contoh kalimat yang cukup untuk laporan pendek:
+
+> Perubahan vegetasi dihitung dari citra Sentinel-2 Level-2A (Copernicus/ESA), diakses
+> lewat Microsoft Planetary Computer, memakai earthchange 0.4.1 (Hadi dkk., 2026).
+
+Untuk citra Sentinel, Copernicus meminta pernyataan sumber. Bentuk umumnya:
+"Mengandung data Copernicus Sentinel yang dimodifikasi [tahun]".
+
+## Dari mana citranya diambil
+
+| `backend` | Penyedia | Rujukan |
+|:------|:-----------|:------------------------|
+| `gee` | Google Earth Engine | Gorelick dkk. (2017) |
+| `mpc` | Microsoft Planetary Computer | <https://planetarycomputer.microsoft.com> |
+
+: Dua penyedia arsip. {#tbl-referensi-backend tbl-colwidths="[15,40,45]"}
+
+Koleksi Planetary Computer yang dipakai `earthchange`: `sentinel-2-l2a`,
+`sentinel-1-rtc`, `landsat-c2-l2`, `cop-dem-glo-30`, dan `esa-worldcover`.
+
+## Citra satelit dan produknya
 
 | Dataset | ID Earth Engine | Rujukan |
-|---------|-----------------|---------|
-| Sentinel-2 SR | `COPERNICUS/S2_SR_HARMONIZED` | Copernicus / ESA |
-| Sentinel-1 GRD | `COPERNICUS/S1_GRD` | Copernicus / ESA |
-| Landsat C2-L2 | `LANDSAT/LC08|LC09/C02/T1_L2`, `LT05` | USGS / NASA |
-| MODIS luas terbakar | `MODIS/061/MCD64A1` | Giglio dkk. |
-| MODIS LST | `MODIS/061/MOD11A2` | NASA LP DAAC |
-| FIRMS titik api aktif | `FIRMS` | NASA FIRMS |
-| Sentinel-5P aerosol | `COPERNICUS/S5P/*/L3_AER_AI` | Copernicus / ESA |
-| SRTM | `CGIAR/SRTM90_V4` | Jarvis dkk. |
+|:-----------|:------------------|:--------------|
+| Sentinel-2 SR | `COPERNICUS/S2_SR_HARMONIZED` | Drusch dkk. (2012) |
+| Penilai awan Cloud Score+ | di bawah tabel | Pasquarella dkk. (2023) |
+| Sentinel-1 GRD | `COPERNICUS/S1_GRD` | Torres dkk. (2012) |
+| Landsat 5, 7, 8, 9 | `LANDSAT/LT05`, `LE07`, `LC08`, `LC09`, masing-masing `/C02/T1_L2` | USGS, Collection 2 Level-2 |
+| Luas terbakar MODIS | `MODIS/061/MCD64A1` | Giglio dkk. (2018, 2021) |
+| Titik panas | `FIRMS` | Giglio dkk. (2016); NASA FIRMS |
+| Suhu permukaan, Terra | `MODIS/061/MOD11A2` | Wan dkk. (2021a) |
+| Suhu permukaan, Aqua | `MODIS/061/MYD11A2` | Wan dkk. (2021b) |
+| Aerosol Sentinel-5P | `COPERNICUS/S5P/…/L3_AER_AI` | Veefkind dkk. (2012) |
+| Elevasi SRTM 90 m | `CGIAR/SRTM90_V4` | Jarvis dkk. (2008) |
+| Elevasi SRTM 30 m | `USGS/SRTMGL1_003` | NASA / USGS |
+| Elevasi Copernicus | `COPERNICUS/DEM/GLO30` | Copernicus / ESA |
+| Embedding tahunan | di bawah tabel | Google / Google DeepMind |
 
-## Populasi, permukiman, iklim
+: Citra dan produk satelit. {#tbl-referensi-citra tbl-colwidths="[27,43,30]"}
 
-| Dataset | ID / sumber | Rujukan |
-|---------|-------------|---------|
-| GHSL populasi | `JRC/GHSL/P2023A/GHS_POP` | EU JRC — Schiavina dkk. |
-| GHSL terbangun | `JRC/GHSL/P2023A/GHS_BUILT_S` | EU JRC |
-| WorldPop | via GEE | WorldPop, Univ. Southampton |
-| NOAA OISST | `NOAA/CDR/OISST/V2_1` | Huang dkk. |
-| ERA5 | `ECMWF/ERA5*` | Hersbach dkk., ECMWF |
-| CAMS (PM2.5) | `ECMWF/CAMS/NRT` | CAMS / ECMWF |
-| FAO GAUL | `FAO/GAUL/2015/level1`, `level2` | FAO |
+Dua ID yang terlalu panjang untuk tabel, berurutan:
+
+```text
+GOOGLE/CLOUD_SCORE_PLUS/V1/S2_HARMONIZED
+GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL
+```
+
+## Hutan dan tutupan lahan
+
+| Dataset | ID Earth Engine | Rujukan |
+|:-----------|:------------------|:--------------|
+| Kehilangan tutupan pohon | ID pertama di bawah | Hansen dkk. (2013) |
+| Hutan primer tropis | ID kedua | Turubanova dkk. (2018) |
+| Pendorong kehilangan hutan | ID ketiga | Sims dkk. (2025) |
+| Dynamic World | `GOOGLE/DYNAMICWORLD/V1` | Brown dkk. (2022) |
+| WorldCover 2021 | (Planetary Computer) | Zanaga dkk. (2022) |
+
+: Hutan dan tutupan lahan. {#tbl-referensi-hutan tbl-colwidths="[27,43,30]"}
+
+```text
+UMD/hansen/global_forest_change_2025_v1_13
+UMD/GLAD/PRIMARY_HUMID_TROPICAL_FORESTS/v1
+projects/landandcarbon/assets/wri_gdm_drivers_forest_loss_1km/v1_2_2001_2024
+```
+
+## Iklim, udara, dan air
+
+| Dataset | ID Earth Engine | Rujukan |
+|:-----------|:------------------|:--------------|
+| Suhu laut OISST | `NOAA/CDR/OISST/V2_1` | Huang dkk. (2021) |
+| ERA5 | `ECMWF/ERA5/MONTHLY`, `HOURLY` | Hersbach dkk. (2020) |
+| ERA5-Land | `ECMWF/ERA5_LAND/HOURLY`, `DAILY_AGGR` | Muñoz-Sabater dkk. (2021) |
+| PM2.5 CAMS | `ECMWF/CAMS/NRT` | ECMWF / CAMS (prakiraan waktu nyata) |
+| Hujan CHIRPS | `UCSB-CHG/CHIRPS/…` | Funk dkk. (2015) |
+| Hujan IMERG | `NASA/GPM_L3/IMERG_V07` | NASA GPM |
+| Hujan GSMaP | `JAXA/GPM_L3/GSMaP/v8/…` | Kubota dkk. (2020) |
+| Penguapan WaPOR | `FAO/WAPOR/3/L1_AETI_D`, `L1_RET_E` | FAO (2020), metodologi versi 2 |
+
+: Iklim, udara, dan air. {#tbl-referensi-iklim tbl-colwidths="[27,43,30]"}
+
+Halaman katalog Earth Engine untuk WaPOR versi 3 masih merujuk ke dokumen metodologi versi 2.
+Sebutkan keduanya: datanya versi 3, metodologi yang dirujuk versi 2.
+
+## Penduduk, permukiman, dan batas wilayah
+
+| Dataset | ID atau sumber | Rujukan |
+|:-----------|:------------------|:--------------|
+| Penduduk GHSL | `JRC/GHSL/P2023A/GHS_POP` | Schiavina dkk. (2023) |
+| Lahan terbangun GHSL | `JRC/GHSL/P2023A/GHS_BUILT_S` | Pesaresi (2023) |
+| WorldPop | `WorldPop/GP/100m/pop` | Tatem (2017) |
+| Batas GAUL 2025 | `FAO/GAUL/2025/level1`, `level2` | FAO (2025), CC BY 4.0 |
+| geoBoundaries | <https://www.geoboundaries.org> | Runfola dkk. (2020) |
+| Batas dan nama tempat | OpenStreetMap: Nominatim, Overpass | © kontributor OpenStreetMap, ODbL |
+
+: Penduduk, permukiman, dan batas wilayah. {#tbl-referensi-penduduk tbl-colwidths="[27,43,30]"}
+
+Sebutkan **tahun** batasnya, bukan hanya namanya. Versi lama paket ini memakai GAUL 2015,
+yang belum memuat pemekaran sesudahnya. Luas dan totalnya bisa berbeda.
 
 ## Gambut dan tanah
 
-**Gumbricht, T., Román-Cuesta, R. M., Verchot, L. V., Herold, M., Wittmann, F.,
-Householder, E., Herold, N., & Murdiyarso, D.** (2017). An expert system model for
-mapping tropical wetlands and peatlands reveals South America as the largest
-contributor. *Global Change Biology*, 23(9), 3581–3599.
-Data: <https://doi.org/10.17528/CIFOR/DATA.00058>
+| Lapisan | ID atau sumber | Rujukan |
+|:-----------|:------------------|:--------------|
+| Lahan basah dan gambut tropis | berkas unduhan CIFOR | Gumbricht dkk. (2017) |
+| Tebal gambut PEATGRIDS | ID pertama di bawah | Widyastuti dkk. (2024a, 2024b) |
+| Karbon organik tanah | ID kedua | Hengl & Wheeler (2018) |
 
-**Widyastuti, M. T., Minasny, B., Padarian, J., & Maggi, F.** (2024). PEATGRIDS:
-Mapping global peat thickness and carbon stock via digital soil mapping.
-Aset GEE: `projects/sat-io/open-datasets/PEATGRIDS/*`
+: Tiga lapisan yang dibandingkan di @sec-gambut. {#tbl-referensi-gambut tbl-colwidths="[27,43,30]"}
 
-**OpenLandMap** karbon organik tanah:
-`OpenLandMap/SOL/SOL_ORGANIC-CARBON_USDA-6A1C_M/v02`
+```text
+projects/sat-io/open-datasets/PEATGRIDS/THICKNESS_CM
+OpenLandMap/SOL/SOL_ORGANIC-CARBON_USDA-6A1C_M/v02
+```
 
-## Metode
+## Daftar pustaka
 
-**Stull, R.** (2011). Wet-bulb temperature from relative humidity and air
-temperature. *Journal of Applied Meteorology and Climatology*, 50(11), 2267–2269.
-— rumus wet-bulb yang dipakai `island-heat`.
+::: {.callout-note}
+## Sudah diperiksa
+Rujukan ber-DOI di bawah dicocokkan dengan catatan Crossref atau DataCite pada Desember 2026.
+Yang tidak ber-DOI diambil dari halaman resmi datasetnya. Kalau Anda menemukan yang keliru,
+beri tahu saya lewat halaman *issue*.
+:::
 
-**Key, C. H., & Benson, N. C.** (2006). Landscape assessment (LA): sampling and
-analysis methods. USDA Forest Service. — dasar dNBR dan peringatan bahwa ambang
-severity idealnya dikalibrasi lapangan.
+### Data dan produk
 
-## Perangkat lunak
+Brown, C. F., dkk. (2022). Dynamic World, near real-time global 10 m land use land cover
+mapping. *Scientific Data*, 9. <https://doi.org/10.1038/s41597-022-01307-4>
 
-**forge3d** — render 3D GPU (Rust/WebGPU) oleh Miloš Popović:
-<https://github.com/milos-agathon/forge3d>
+Drusch, M., dkk. (2012). Sentinel-2: ESA's optical high-resolution mission for GMES
+operational services. *Remote Sensing of Environment*, 120, 25–36.
+<https://doi.org/10.1016/j.rse.2011.11.026>
 
-Gaya poster paku populasi pada @sec-populasi terinspirasi peta populasi GHSL karya
+FAO. (2020). *WaPOR V2 database methodology*. Remote Sensing for Water Productivity
+Technical Report: Methodology Series. <https://www.fao.org/3/ca9894en/CA9894EN.pdf>
+
+FAO. (2025). *Global Administrative Unit Layers (GAUL)*. <https://data.apps.fao.org>
+
+Funk, C., dkk. (2015). The climate hazards infrared precipitation with stations: a new
+environmental record for monitoring extremes. *Scientific Data*, 2, 150066.
+<https://doi.org/10.1038/sdata.2015.66>
+
+Giglio, L., Schroeder, W., & Justice, C. O. (2016). The collection 6 MODIS active fire
+detection algorithm and fire products. *Remote Sensing of Environment*, 178, 31–41.
+<https://doi.org/10.1016/j.rse.2016.02.054>
+
+Giglio, L., Boschetti, L., Roy, D. P., Humber, M. L., & Justice, C. O. (2018). The
+Collection 6 MODIS burned area mapping algorithm and product. *Remote Sensing of
+Environment*, 217, 72–85. <https://doi.org/10.1016/j.rse.2018.08.005>
+
+Giglio, L., Justice, C., Boschetti, L., & Roy, D. (2021). *MCD64A1.061* [Dataset].
+<https://doi.org/10.5067/MODIS/MCD64A1.061>
+
+Gorelick, N., dkk. (2017). Google Earth Engine: Planetary-scale geospatial analysis for
+everyone. *Remote Sensing of Environment*, 202, 18–27.
+<https://doi.org/10.1016/j.rse.2017.06.031>
+
+Gumbricht, T., Román-Cuesta, R. M., Verchot, L., Herold, M., Wittmann, F., Householder, E.,
+Herold, N., & Murdiyarso, D. (2017). An expert system model for mapping tropical wetlands
+and peatlands reveals South America as the largest contributor. *Global Change Biology*,
+23(9), 3581–3599. <https://doi.org/10.1111/gcb.13689>. Data:
+<https://doi.org/10.17528/CIFOR/DATA.00058>
+
+Hansen, M. C., dkk. (2013). High-resolution global maps of 21st-century forest cover change.
+*Science*, 342, 850–853. <https://doi.org/10.1126/science.1244693>
+
+Hengl, T., & Wheeler, I. (2018). *Soil organic carbon content* [Dataset OpenLandMap].
+<https://doi.org/10.5281/zenodo.2525553>
+
+Hersbach, H., dkk. (2020). The ERA5 global reanalysis. *Quarterly Journal of the Royal
+Meteorological Society*, 146(730), 1999–2049. <https://doi.org/10.1002/qj.3803>
+
+Huang, B., dkk. (2021). Improvements of the Daily Optimum Interpolation Sea Surface
+Temperature (DOISST) version 2.1. *Journal of Climate*, 34(8), 2923–2939.
+<https://doi.org/10.1175/JCLI-D-20-0166.1>
+
+Jarvis, A., Reuter, H. I., Nelson, A., & Guevara, E. (2008). *Hole-filled SRTM for the globe
+Version 4*. CGIAR-CSI. <https://srtm.csi.cgiar.org>
+
+Kubota, T., dkk. (2020). Global Satellite Mapping of Precipitation (GSMaP) products in the
+GPM era. Dalam *Satellite Precipitation Measurement* (hlm. 355–373). Springer.
+<https://doi.org/10.1007/978-3-030-24568-9_20>
+
+Muñoz-Sabater, J., dkk. (2021). ERA5-Land: a state-of-the-art global reanalysis dataset for
+land applications. *Earth System Science Data*, 13(9), 4349–4383.
+<https://doi.org/10.5194/essd-13-4349-2021>
+
+Pasquarella, V. J., Brown, C. F., Czerwinski, W., & Rucklidge, W. J. (2023). Comprehensive
+quality assessment of optical satellite imagery using weakly supervised video learning.
+*Proceedings of the IEEE/CVF CVPR Workshops*, 2125–2135.
+<https://doi.org/10.1109/CVPRW59228.2023.00206>
+
+Pesaresi, M. (2023). *GHS-BUILT-S R2023A* [Dataset]. European Commission,
+Joint Research Centre. <https://doi.org/10.2905/9F06F36F-4B11-47EC-ABB0-4F8B7B1D72EA>
+
+Runfola, D., dkk. (2020). geoBoundaries: A global database of political administrative
+boundaries. *PLOS ONE*, 15(4), e0231866. <https://doi.org/10.1371/journal.pone.0231866>
+
+Schiavina, M., Freire, S., & MacManus, K. (2023). *GHS-POP R2023A* [Dataset]. European
+Commission, Joint Research Centre.
+<https://doi.org/10.2905/2FF68A52-5B5B-4A22-8F40-C41DA8332CFE>
+
+Sims, M. J., dkk. (2025). Global drivers of forest loss at 1 km resolution. *Environmental
+Research Letters*, 20(7), 074027. <https://doi.org/10.1088/1748-9326/add606>
+
+Tatem, A. J. (2017). WorldPop, open data for spatial demography. *Scientific Data*, 4,
+170004. <https://doi.org/10.1038/sdata.2017.4>
+
+Torres, R., dkk. (2012). GMES Sentinel-1 mission. *Remote Sensing of Environment*, 120,
+9–24. <https://doi.org/10.1016/j.rse.2011.05.028>
+
+Turubanova, S., dkk. (2018). Ongoing primary forest loss in Brazil, Democratic Republic of
+the Congo, and Indonesia. *Environmental Research Letters*, 13, 074028.
+<https://doi.org/10.1088/1748-9326/aacd1c>
+
+Veefkind, J. P., dkk. (2012). TROPOMI on the ESA Sentinel-5 Precursor. *Remote Sensing of
+Environment*, 120, 70–83. <https://doi.org/10.1016/j.rse.2011.09.027>
+
+Wan, Z., Hook, S., & Hulley, G. (2021a). *MOD11A2.061* [Dataset].
+<https://doi.org/10.5067/MODIS/MOD11A2.061>
+
+Wan, Z., Hook, S., & Hulley, G. (2021b). *MYD11A2.061* [Dataset].
+<https://doi.org/10.5067/MODIS/MYD11A2.061>
+
+Widyastuti, M. T., dkk. (2024a). *PEATGRIDS: Mapping thickness and carbon stock of global
+peatlands via digital soil mapping* [Pracetak, belum lewat telaah sejawat saat diperiksa].
+Earth System Science Data Discussions. <https://doi.org/10.5194/essd-2024-333>
+
+Widyastuti, M. T., Minasny, B., Padarian, J., & Maggi, F. (2024b). *PEATGRIDS: Mapping
+global peat thickness and carbon stock via digital soil mapping approach* [Dataset].
+<https://doi.org/10.5281/zenodo.12559239>
+
+Zanaga, D., dkk. (2022). *ESA WorldCover 10 m 2021 v200* [Dataset].
+<https://doi.org/10.5281/zenodo.7254221>
+
+### Indeks dan metode
+
+Lutes, D. C., Keane, R. E., Caratti, J. F., Key, C. H., Benson, N. C., Sutherland, S., &
+Gangi, L. J. (2006). *FIREMON: Fire effects monitoring and inventory system*
+(RMRS-GTR-164). USDA Forest Service. <https://doi.org/10.2737/RMRS-GTR-164>.
+Memuat bagian *Landscape Assessment* oleh Key dan Benson, dasar indeks dNBR.
+
+McFeeters, S. K. (1996). The use of the Normalized Difference Water Index (NDWI) in the
+delineation of open water features. *International Journal of Remote Sensing*, 17(7),
+1425–1432. <https://doi.org/10.1080/01431169608948714>
+
+Olofsson, P., dkk. (2014). Good practices for estimating area and assessing accuracy of land
+change. *Remote Sensing of Environment*, 148, 42–57.
+<https://doi.org/10.1016/j.rse.2014.02.015>
+
+Sherwood, S. C., & Huber, M. (2010). An adaptability limit to climate change due to heat
+stress. *PNAS*, 107(21), 9552–9555. <https://doi.org/10.1073/pnas.0913352107>
+
+Stull, R. (2011). Wet-bulb temperature from relative humidity and air temperature. *Journal
+of Applied Meteorology and Climatology*, 50(11), 2267–2269.
+<https://doi.org/10.1175/JAMC-D-11-0143.1>. Rumus suhu bola basah di `island-heat`.
+
+Tucker, C. J. (1979). Red and photographic infrared linear combinations for monitoring
+vegetation. *Remote Sensing of Environment*, 8(2), 127–150.
+<https://doi.org/10.1016/0034-4257(79)90013-0>
+
+Vecellio, D. J., dkk. (2022). Evaluating the 35 °C wet-bulb temperature adaptability
+threshold for young, healthy subjects (PSU HEAT Project). *Journal of Applied Physiology*,
+132(2), 340–345. <https://doi.org/10.1152/japplphysiol.00738.2021>
+
+Xu, H. (2006). Modification of normalised difference water index (NDWI) to enhance open
+water features in remotely sensed imagery. *International Journal of Remote Sensing*,
+27(14), 3025–3033. <https://doi.org/10.1080/01431160600589179>
+
+Zha, Y., Gao, J., & Ni, S. (2003). Use of normalized difference built-up index in
+automatically mapping urban areas from TM imagery. *International Journal of Remote
+Sensing*, 24(3), 583–594. <https://doi.org/10.1080/01431160304987>
+
+## Perangkat lunak yang dipakai
+
+**forge3d**, render 3D dengan GPU (Rust/WebGPU), oleh Miloš Popović:
+<https://github.com/milos-agathon/forge3d>.
+
+Gaya poster paku populasi di @sec-populasi terinspirasi peta populasi GHSL karya
 Miloš Popović (<https://milosgis.com>).
 
-## Perangkat lunak ini
+### Menyitasi `earthchange`
 
-> Hadi, F., Wahyuddin, Y., & Sabri, L. M. (2026). *earthchange: Multipurpose
-> satellite change detection* [Perangkat lunak]. Universitas Diponegoro.
-> <https://doi.org/10.5281/zenodo.21370696>
+> Hadi, F., Wahyuddin, Y., & Sabri, L. M. (2026). *earthchange: Multipurpose satellite
+> environmental monitoring and change detection* (Versi 0.4.1) \[Perangkat lunak\].
+> Universitas Diponegoro. <https://doi.org/10.5281/zenodo.21370696>
+
+Ganti nomor versinya dengan yang tercetak oleh `ec.__version__` di komputer Anda.
+
+::: {.ringkasan}
+- Sitasi datanya dulu, baru perangkat lunaknya.
+- Sebutkan versi atau tahun dataset, penyedia arsipnya, dan tanggal akses.
+- PEATGRIDS masih pracetak saat bab ini ditulis; periksa statusnya sebelum mengutip.
+- Untuk batas wilayah, tahunnya sama penting dengan namanya.
+:::

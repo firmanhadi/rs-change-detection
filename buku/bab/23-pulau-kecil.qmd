@@ -1,4 +1,25 @@
+---
+jupyter: python3
+---
+
 # Studi kasus: pulau kecil memanas {#sec-pulau}
+
+```{python}
+#| include: false
+import _siapkan
+```
+
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- menghitung tren suhu laut, darat, dan panas-lembap untuk satu gugus pulau;
+- memeriksa apakah tiga tren yang tercetak berdampingan memakai rentang tahun yang sama;
+- menunjukkan bahwa sebuah tren berubah ketika jendela tahunnya digeser;
+- memutuskan angka mana yang layak dilaporkan, dan mana yang lebih baik ditinggalkan.
+
+**Yang Anda perlukan:** akun Earth Engine (@sec-earth-engine) dan bekal dari @sec-panas.
+**Waktu:** kira-kira 25 menit membaca, lalu 40 menit mengulang sendiri.
+:::
 
 Setiap kali topik pulau kecil dan iklim muncul di ruang seminar, arah pembicaraannya
 hampir selalu sama: muka air laut naik, garis pantai mundur, pulau tenggelam. Ada
@@ -51,13 +72,13 @@ pada kegiatan di luar ruang. Nelayan tidak bisa bekerja dari dalam ruangan ber-A
 
 ## Membaca hasilnya
 
-Tiga angka utama untuk Raja Ampat (2000–2026):
+Tiga angka utama untuk Raja Ampat, masing-masing dengan rentang datanya sendiri:
 
-| Variabel | Tren | Arti |
-|----------|-----:|------|
-| **SST** (laut sekitar) | **+0,20 °C/dekade** | Laut menghangat mantap |
-| **LST** (darat pulau) | −0,19 °C/dekade | Lihat catatan di bawah |
-| **Wet-bulb** (panas lembab) | **+0,18 °C/dekade** | Kombinasi panas+lembap naik |
+| Variabel | Rentang | Tren | Arti |
+|----------|---------|-----:|------|
+| **SST** (laut sekitar) | 2000–2026 | **+0,20 °C/dekade** | Laut menghangat mantap |
+| **LST** (darat pulau) | 2003–2026 | −0,19 °C/dekade | Lihat catatan di bawah |
+| **Wet-bulb** (panas lembab) | 2000–2020 | **+0,18 °C/dekade** | Kombinasi panas+lembap naik |
 
 Baris pertama dan ketiga sejalan dan masuk akal: laut menghangat 0,2 °C per dekade,
 dan indeks panas-lembap naik hampir sama cepatnya. Konsisten, dan sesuai dengan apa
@@ -117,17 +138,18 @@ Wet-bulb 31 °C tidak terdengar panas — angkanya lebih rendah daripada suhu si
 hari yang kita alami setiap hari di Jakarta. Tapi ia mengukur hal yang lain: batas
 kemampuan tubuh membuang panas, bukan seberapa terik mataharinya.
 
-Raja Ampat sekarang berada di sekitar **25,5 °C**.
+Nilai terakhir yang tersedia untuk Raja Ampat, yaitu tahun 2020, berada di sekitar
+**25,5 °C**.
 
 Masih aman. Dan saya ingin sangat jelas soal ini, supaya tidak ada yang mengutip
 bab ini seolah-olah Raja Ampat sudah dalam bahaya — belum, dan tidak dalam waktu
 dekat.
 
 Yang perlu dipantau bukan nilai hari ini, melainkan **arahnya** dan seberapa cepat
-jarak 2,5 °C menuju ambang 28 °C itu menyusut. Pada laju sekarang, jaraknya masih
-puluhan tahun. Tapi laju bukan janji, dan "puluhan tahun" adalah rentang waktu yang
-kebetulan sama dengan umur rencana kebanyakan infrastruktur yang sedang kita bangun
-hari ini.
+jarak 2,5 °C menuju ambang 28 °C itu menyusut. Pada laju sekarang, jarak itu baru
+tertutup setelah lebih dari seabad. Tapi laju bukan janji, dan angka ini membaca
+tahun-tahun yang sudah lewat, bukan proyeksi: ia tidak bisa mengatakan apakah lajunya akan
+bertambah cepat selama umur infrastruktur yang sedang kita bangun hari ini.
 
 Ada alasan kedua mencatat angka aman: supaya sepuluh tahun lagi ada yang bisa
 dibandingkan. Rekaman baseline paling berguna justru ketika ia dibuat saat belum
@@ -193,16 +215,148 @@ akan lebih menyesatkan daripada menolong.
 ## Batas rentang waktu
 Ini yang paling mudah membuat orang salah membaca hasil, jadi tolong diperhatikan.
 
-Deret **wet-bulb** memakai ERA5 global dan berakhir sekitar **2020**. Deret **SST**
-berlanjut sampai sekarang. **LST Landsat** baru mulai 2013; **LST MODIS** mulai
-2000.
+Deret **wet-bulb** memakai ERA5 bulanan, yang di Earth Engine berhenti pada
+pertengahan **2020**; tahun terakhirnya hanya terisi separuh. Deret **SST** berlanjut
+sampai sekarang. **LST Landsat** baru mulai 2013; **LST MODIS** di skenario ini
+mulai 2003, karena yang dipakai adalah satelit Aqua.
 
-Artinya keempat tren di poster itu **tidak dihitung pada rentang waktu yang sama**.
+Artinya tren-tren di poster itu **tidak dihitung pada rentang waktu yang sama**.
 Membandingkan "+0,20 °C/dekade" milik SST dengan "+0,18 °C/dekade" milik wet-bulb
 seolah-olah keduanya mengukur periode identik adalah kekeliruan yang gampang sekali
 dilakukan — apalagi karena keduanya tercetak berdampingan dalam satu tabel yang
 rapi.
 
-Rentang tiap variabel tercatat di `stats.json`. Kalau angkanya akan dikutip,
-sebutkan rentangnya bersama angkanya.
+Rentang tiap variabel bisa dibaca dari deretnya di `stats.json`. Kalau angkanya akan
+dikutip, sebutkan rentangnya bersama angkanya.
 :::
+
+## Ulangi sendiri {#sec-pulau-ulang}
+
+Peringatan terakhir itu enak dibaca dan mudah dilupakan. Jadi kita buktikan sendiri, dengan
+data yang sama, bahwa rentang tahun bisa membalik kesimpulan.
+
+### Langkah 1 — Jalankan untuk Raja Ampat
+
+1. Buat notebook baru bernama `pulau-panas.ipynb`.
+2. Jalankan sel berikut:
+
+```{python}
+#| output: false
+import earthchange as ec
+pulau = ec.run("island-heat", out_dir="panas-raja-ampat", lat=-0.66, lon=130.23,
+               radius=40, name="Raja Ampat", lst_source="modis",
+               infographic=True, lang="id")
+```
+
+3. Lihat grafiknya. Tiga garis di panel atas tidak berakhir di tahun yang sama.
+
+```{python}
+#| label: fig-pulau-ulang
+#| fig-cap: "Tiga deret suhu dan tren lurusnya, Raja Ampat. Perhatikan di mana tiap garis mulai dan berakhir."
+#| fig-alt: "Panel atas: garis SST naik dari 2000 sampai 2026, garis LST turun dari 2003 sampai 2026, garis wet-bulb naik dari 2000 dan berhenti di 2020. Panel bawah: puncak wet-bulb sekitar 25 derajat, di bawah ambang 28 dan 31."
+from IPython.display import Image
+Image(pulau.path("island_heat.png"))
+```
+
+### Langkah 2 — Periksa rentang tiap deret
+
+```{python}
+s = pulau.stats
+deret = {"SST": "sst_series", "LST": "lst_series", "Wet-bulb": "wetbulb_series"}
+
+def isi(kunci):
+    return {int(th): v for th, v in s[kunci].items() if v is not None}
+
+for nama, kunci in deret.items():
+    th = sorted(isi(kunci))
+    print(f"{nama:9} {th[0]}-{th[-1]}  ({len(th)} tahun)")
+```
+
+Tidak ada dua yang sama. Jadi tabel tiga tren di awal bab membandingkan tiga potongan sejarah
+yang berbeda.
+
+### Langkah 3 — Hitung ulang pada jendela yang sama
+
+Ambil tahun-tahun yang dimiliki ketiganya **dan** terisi penuh: 2003 sampai 2019. Tahun
+2020 kita buang karena data wet-bulb-nya hanya setengah tahun, dan 2026 karena tahunnya
+belum selesai ketika run ini dibuat.
+
+```{python}
+import numpy as np
+
+def tren(kunci, awal, akhir):
+    d = {t: v for t, v in isi(kunci).items() if awal <= t <= akhir}
+    return 10 * np.polyfit(list(d), list(d.values()), 1)[0]
+
+print("tren (°C/dekade)   rentang penuh   2003-2019")
+for nama, kunci in deret.items():
+    penuh = tren(kunci, 2000, 2026)
+    sama = tren(kunci, 2003, 2019)
+    print(f"{nama:17} {penuh:+13.2f} {sama:+11.2f}")
+```
+
+Lihat baris LST. Pada rentang penuh, daratannya "mendingin". Pada 2003–2019, daratan
+yang sama "memanas". Datanya tidak berubah satu angka pun; yang berubah hanya di mana
+hitungannya mulai dan berhenti.
+
+::: {.callout-important}
+## Tren yang berganti tanda bukan temuan
+Kalau arah sebuah tren bergantung pada beberapa tahun di ujungnya, deret itu belum cukup
+kuat untuk mendukung kesimpulan ke arah mana pun. Di atas saya menyebut piksel campuran
+sebagai penyebab LST negatif. Itu tetap penjelasan yang paling masuk akal, tetapi tabel
+ini menambah satu keterangan: penurunannya baru muncul setelah tahun-tahun sesudah 2019
+ikut dihitung. Apa pun penyebabnya, keputusannya sama. Angka LST ini tidak layak dilaporkan
+sebagai suhu daratan Raja Ampat.
+
+SST dan wet-bulb tetap positif di kedua jendela. Arahnya bertahan; besarnya tidak persis.
+:::
+
+### Langkah 4 — Jangan tertukar dengan "perubahan"
+
+Di `stats.json` ada kunci `sst_trend_c_per_decade` dan `sst_change_c`. Kelihatannya
+bersaudara. Coba cetak keduanya:
+
+```{python}
+print("tren SST       :", s["sst_trend_c_per_decade"], "°C per dekade")
+print("perubahan SST  :", s["sst_change_c"], "°C")
+d = isi("sst_series")
+print(f"tahun pertama {min(d)}: {d[min(d)]} °C")
+print(f"tahun terakhir {max(d)}: {d[max(d)]} °C")
+```
+
+Yang satu positif, yang lain negatif. `sst_change_c` hanya mengurangkan tahun pertama dari
+tahun terakhir, jadi satu tahun yang kebetulan sejuk di ujung deret sudah cukup untuk
+membaliknya. Untuk menceritakan puluhan tahun, pakai trennya.
+
+::: {.periksa}
+- Anda bisa menyebut rentang tahun ketiga deret tanpa melihat grafik.
+- Tabel Langkah 3 Anda menunjukkan LST berganti tanda, sedangkan SST dan wet-bulb tidak.
+- Angka rentang penuh Anda cocok dengan judul grafik di @fig-pulau-ulang. Kalau Anda
+  menjalankannya di tahun lain, deret SST dan LST lebih panjang dan angkanya bergeser.
+:::
+
+::: {.coba}
+1. ★ **Geser ujungnya.** Hitung tren SST untuk 2000–2025 dan 2000–2026. Satu tahun mengubah
+   berapa?
+2. ★★ **Gugus pulau lain.** Jalankan untuk Karimunjawa (`lat=-5.85, lon=110.42, radius=25,
+   lst_source="modis"`). Bandingkan SST dan wet-bulb-nya dengan Raja Ampat pada jendela
+   2003–2019. Tulis dua batasannya.
+3. ★★★ **Tabel yang jujur.** Susun ulang tabel tiga angka di awal bab ini: ganti trennya
+   dengan hasil 2003–2019 dari Langkah 3, dan sesuaikan kolom *Rentang*. Lalu putuskan: apakah baris LST tetap di tabel, pindah ke catatan,
+   atau dihapus? Bela keputusan Anda dalam tiga kalimat.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- Untuk pulau kecil di daerah tropis, panas yang bercampur lembap sama pentingnya dipantau
+  dengan muka laut.
+- Tiga tren yang tercetak berdampingan belum tentu dihitung dari tahun yang sama.
+- Tren yang berganti tanda ketika jendelanya digeser belum boleh menjadi kesimpulan.
+- `*_change_c` adalah selisih dua tahun di ujung deret, bukan tren.
+- Batasan yang harus diingat: wet-bulb di sini berasal dari reanalisis bulanan yang
+  berhenti pada 2020. Ia tidak melihat hari-hari terburuk, dan tidak tahu keadaan tahun ini.
+:::
+
+Empat studi kasus, dan hampir di setiap halamannya ada angka yang perlu dicurigai. Bagian
+berikutnya mengumpulkan kecurigaan itu menjadi satu cara kerja.

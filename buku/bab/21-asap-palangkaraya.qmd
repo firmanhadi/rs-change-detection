@@ -1,4 +1,25 @@
+---
+jupyter: python3
+---
+
 # Studi kasus: asap Palangka Raya {#sec-asap}
+
+```{python}
+#| include: false
+import _siapkan
+```
+
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- mengubah keluhan warga menjadi pertanyaan yang bisa diuji: apa, di mana, tanggal berapa;
+- menyusun garis waktu api dan asap untuk satu kota, lalu memeriksa urutannya;
+- menyebut kategori ISPU sebuah hari tanpa menyembunyikan bahwa angkanya keluaran model;
+- mengenali sensor yang diam, dan tidak menyamakannya dengan "tidak ada asap".
+
+**Yang Anda perlukan:** akun Earth Engine (@sec-earth-engine). **Waktu:** kira-kira 25
+menit membaca, lalu 30 menit mengulang sendiri.
+:::
 
 Bab ini bermula dari satu kalimat: *"Di Palangkaraya, hampir seminggu kualitas
 udaranya buruk."*
@@ -32,6 +53,14 @@ ec.run("haze", out_dir="haze-palangka-raya", lat=-2.21, lon=113.92, radius=30, d
        name="Palangka Raya")
 ```
 
+::: {.callout-note}
+## Run aslinya dan run ulangannya
+Pemanggilan di atas dijalankan pada 29 Juli 2026. `days=45` dihitung mundur dari hari
+terakhir yang tersedia, jadi menjalankannya hari ini akan memberi episode yang lain.
+Tabel dan gambar di bagian naratif bab ini berasal dari run Juli itu. Versi dengan
+tanggal terkunci, yang bisa Anda ulangi kapan saja, ada di @sec-asap-ulang.
+:::
+
 Satu perintah, tiga sumber data yang dirangkai jadi satu cerita: PM2.5 dari model
 atmosfer CAMS, indeks aerosol dari Sentinel-5P, dan titik panas dari FIRMS. Yang
 `days=45` itu penting — saya ingin melihat cukup banyak hari **sebelum** episodenya
@@ -50,26 +79,32 @@ penafsiran saya.
 | Tanggal | PM2.5 (µg/m³) | Kategori ISPU |
 |---------|--------------:|---------------|
 | 14 Jun – 21 Jul | 5 – 14 | Baik |
-| 24 Jul | 15,6 | melewati pedoman WHO |
+| 24 Jul | 15,6 | Sedang; melewati pedoman WHO |
 | 26 Jul | 24,4 | Sedang |
 | 27 Jul | 67,9 | **Tidak Sehat** |
 | 28 Jul | 67,0 | **Tidak Sehat** |
 | **29 Jul** | **81,1** | **Tidak Sehat** |
+
+Tanggal 22, 23, dan 25 Juli tidak dimuat di tabel ini.
 
 Perhatikan baris pertama dulu. Lima setengah minggu — dari pertengahan Juni sampai
 21 Juli — udara Palangka Raya **baik-baik saja**. PM2.5 di kisaran 5–14 µg/m³,
 seluruhnya di bawah pedoman WHO. Ini bukan kota yang memang selalu berpolusi. Ini
 kota yang udaranya normal, lalu berubah.
 
-Lalu, **22 Juli: titik panas melonjak dari nyaris nol menjadi 36–46 per hari.**
-Bukan naik perlahan — melompat.
+Lalu, **23 Juli: titik panas melonjak dari nyaris nol menjadi 36–46 per hari.**
+Bukan naik perlahan — melompat. Sehari sebelumnya baru 9.
 
-PM2.5 melewati pedoman WHO dua hari kemudian, 24 Juli. Masuk kategori Sedang pada
-26 Juli. Masuk **Tidak Sehat** pada 27 Juli, dan bertahan di situ. Pada 29 Juli
+PM2.5 melewati pedoman WHO sehari kemudian, 24 Juli, dan pada hari yang sama masuk
+kategori Sedang. Masuk **Tidak Sehat** pada 27 Juli, dan bertahan di situ. Pada 29 Juli
 angkanya 81,1 µg/m³ — **5,4 kali pedoman WHO untuk paparan 24 jam** — dan grafiknya
 masih menanjak, belum menunjukkan tanda melandai.
 
-Api dulu, jeda dua hari, baru asap. Urutannya masuk akal secara fisik, dan itu
+(Di @fig-plk, titik 24 Juli digambar lebih rendah daripada di tabel, sekitar 13 µg/m³,
+masih di bawah garis WHO. Tentang angka hari-hari terakhir yang bisa bergeser, lihat
+@sec-asap-ulang.)
+
+Api dulu, jeda satu sampai dua hari, baru asap. Urutannya masuk akal secara fisik, dan itu
 melegakan. Sinyal seperti ini yang membuat saya cukup percaya diri untuk
 membagikan hasilnya; kalau asapnya muncul lebih dulu, saya akan menghabiskan sisa
 sore memeriksa ulang kode.
@@ -89,7 +124,7 @@ terkalibrasi oleh pengalaman bertahun-tahun di tempat yang sama.
 ## Kubu Raya: lebih parah lagi
 
 Setelah Palangka Raya, wajar kalau perhatian bergeser ke Kalimantan Barat —
-provinsi yang di Bab @sec-karhutla-provinsi tercatat sedang menjalani awal musim
+provinsi yang di @sec-karhutla-provinsi tercatat sedang menjalani awal musim
 terburuk ketiga dalam 26 tahun. Dua kabupaten yang paling sering disebut BMKG:
 Kubu Raya dan Ketapang.
 
@@ -114,7 +149,7 @@ kali pedoman WHO, dan lebih tinggi daripada Palangka Raya yang sedang jadi berit
 Tapi yang membuat saya berhenti bukan itu. Bacalah dua baris terakhir tabel
 berdampingan. Ketapang punya **2,3 kali lebih banyak titik panas** daripada Kubu
 Raya — 2.196 lawan 953 — tetapi udaranya **jauh lebih bersih**. Kategori Sedang,
-tidak sampai seperempat angka PM2.5 tetangganya.
+hanya sekitar seperempat angka PM2.5 tetangganya.
 
 Terus terang, reaksi pertama saya adalah mencurigai perintahnya. Saya periksa
 bbox-nya, saya periksa rentang tanggalnya, saya jalankan ulang. Hasilnya sama.
@@ -156,6 +191,11 @@ Jadi angka Kubu Raya di sini berasal dari kotak yang saya tarik sendiri: ia
 **mendekati** wilayah kabupaten, bukan persis. Untuk melihat episode asap, itu
 cukup. Untuk angka yang akan masuk dokumen resmi, sebutkan bahwa batasnya
 perkiraan. Ketapang tidak punya masalah ini dan memakai poligon GAUL sungguhan.
+
+**Pembaruan.** Sejak versi 0.2.0 (Oktober 2026), `earthchange` memakai GAUL 2025, dan di
+sana Kubu Raya sudah ada. Dengan versi Anda sekarang, `admin="Kubu Raya"` bisa dipakai
+langsung; latihan nomor 2 di akhir bab memintanya. Catatan di atas tetap dipertahankan
+karena angka di tabel memang lahir dari kotak itu.
 :::
 
 ## Dua keterbatasan yang harus dinyatakan
@@ -165,8 +205,8 @@ saya taruh di tengah bab, bukan di akhir.
 
 ::: {.callout-important}
 ## Indeks aerosol Sentinel-5P gagal pada episode ini
-Coba perhatikan panel tengah @fig-plk. Indeks aerosol Sentinel-5P tetap **negatif**
-sepanjang periode — termasuk pada hari-hari ketika PM2.5 melonjak tiga kali lipat
+Coba perhatikan panel tengah @fig-plk. Indeks aerosol Sentinel-5P **hampir selalu
+negatif**, dan tidak pernah mencapai 1, garis asap tebalnya — termasuk pada hari-hari ketika PM2.5 melonjak tiga kali lipat
 dan orang di bawahnya kesulitan bernapas.
 
 Kalau Anda hanya melihat panel itu, kesimpulan Anda akan: tidak ada asap.
@@ -206,7 +246,7 @@ Tenggorokan yang perih tidak.
 
 Terakhir, langkah yang menurut saya membuat seluruh pekerjaan ini punya arti.
 
-Palangka Raya berada di Kalimantan Tengah — provinsi yang di Bab
+Palangka Raya berada di Kalimantan Tengah — provinsi yang di
 @sec-karhutla-provinsi tercatat sebagai **anomali relatif terbesar**: ×3,0 dibanding
 normal dekade terakhir. Jadi udara buruk di sini sebetulnya bukan kejutan. Justru
 persis yang sudah tersirat dari rekaman panjangnya, beberapa minggu sebelum ada
@@ -233,3 +273,133 @@ pedoman itu buruk sekali, atau biasa saja untuk musim kemarau?
 Kalimat ketiga jauh lebih sulit diabaikan. Isinya data yang sama persis — yang
 bertambah cuma konteks, dan konteks itu datang dari satu perintah tambahan yang
 selesai dalam beberapa menit.
+
+## Ulangi sendiri {#sec-asap-ulang}
+
+Kita uji lagi kalimat pembuka bab ini, kali ini di laptop Anda. Tanggalnya kita kunci,
+supaya episodenya tetap sama kapan pun Anda mengerjakannya.
+
+### Langkah 1 — Ubah keluhan menjadi pertanyaan
+
+Ambil kertas. Dari kalimat *"hampir seminggu kualitas udaranya buruk"*, tulis tiga hal:
+
+1. **Apa** yang diukur: PM2.5 harian, dan jumlah titik panas harian.
+2. **Di mana**: Palangka Raya, radius 30 km.
+3. **Kapan**: keluhannya sampai akhir Juli. Ambil sejak 1 Juli, supaya ada
+   hari-hari biasa sebagai pembanding.
+
+Lalu tulis satu ramalan: *kalau keluhannya benar, berapa hari yang seharusnya di atas
+pedoman WHO?* Jangan lewati. Ramalan yang ditulis setelah melihat grafik bukan ramalan.
+
+### Langkah 2 — Jalankan dengan tanggal terkunci
+
+1. Buat notebook baru bernama `asap-kota.ipynb`.
+2. Jalankan sel berikut. `haze_start` dan `haze_end` menggantikan `days`; kedua tanggalnya
+   ikut dihitung.
+
+```{python}
+#| output: false
+import earthchange as ec
+asap = ec.run("haze", out_dir="asap-palangkaraya", lat=-2.21, lon=113.92,
+              radius=30, name="Palangka Raya",
+              haze_start="2026-07-01", haze_end="2026-07-29")
+```
+
+3. Tampilkan garis waktunya:
+
+```{python}
+#| label: fig-asap-ulang
+#| fig-cap: "Garis waktu yang dibuat ulang dengan tanggal terkunci. Baca panel bawah dulu (api), baru panel atas (PM2.5)."
+#| fig-alt: "Tiga panel bertumpuk untuk 1 sampai 29 Juli 2026: PM2.5 yang melonjak pada 27 Juli, indeks aerosol yang naik turun di bawah 1, dan titik panas harian yang melonjak sejak 23 Juli."
+from IPython.display import Image
+Image(asap.path("haze_timeline.png"))
+```
+
+### Langkah 3 — Baca urutannya sebagai angka
+
+Grafik mudah membujuk mata. Cetak sepuluh hari terakhirnya:
+
+```{python}
+s = asap.stats
+print("tanggal     titik panas   PM2.5    AAI")
+for hari in sorted(s["pm25_ugm3_by_day"])[-10:]:
+    pm = s["pm25_ugm3_by_day"][hari]
+    api = s["hotspots_by_day"].get(hari, 0)
+    aai = s["aerosol_index_by_day"].get(hari)
+    tanda = "  > WHO" if pm > 15 else ""
+    print(f"{hari}  {api:9}  {pm:8.1f}  {aai:5.2f}{tanda}")
+print()
+print("hari di atas pedoman WHO :", s["days_above_who24h"])
+for kategori, n in s["days_by_ispu"].items():
+    print(f"  {kategori:12}: {n} hari")
+```
+
+1. Lingkari hari pertama ketika titik panasnya melonjak.
+2. Lingkari hari pertama ketika PM2.5 melewati 15 µg/m³.
+3. Hitung jaraknya. Api harus lebih dulu.
+4. Bandingkan jumlah hari di atas pedoman dengan ramalan Anda.
+
+::: {.periksa}
+- Jarak antara kedua lingkaran itu sekitar dua hari, dan apinya lebih dulu.
+- Hari-hari awal Juli berkategori Baik. Kalau seluruh bulan tampak buruk, periksa
+  lagi tanggal dan koordinatnya.
+- Tidak satu pun nilai AAI melewati 1, padahal udaranya sudah Tidak Sehat. Kegagalan
+  sensor yang dibahas di atas berulang.
+:::
+
+### Langkah 4 — Bandingkan dengan run Juli
+
+Ada yang berbeda, dan Anda perlu menemukannya sendiri sebelum membaca paragraf berikut.
+Bandingkan nilai 29 Juli di keluaran Anda dengan tabel di awal bab.
+
+```{python}
+juli = {"2026-07-26": 24.4, "2026-07-27": 67.9,
+        "2026-07-28": 67.0, "2026-07-29": 81.1}
+print("tanggal      run Juli   run ulang")
+for hari, lama in juli.items():
+    print(f"{hari}   {lama:6.1f}   {s['pm25_ugm3_by_day'][hari]:8.1f}")
+```
+
+Hari yang sama, kota yang sama, angka yang berbeda. Yang paling jauh justru hari terakhir,
+hari yang pada run Juli masih "hari ini". CAMS adalah prakiraan yang terus diperbarui, dan
+ketika run Juli dibuat, hari itu belum lengkap. Itu penjelasan yang paling masuk akal,
+tetapi tidak bisa dibuktikan di sini: data mentah run Juli tidak ada di folder hasil buku
+ini.
+
+Kalimat *"lima kali pedoman WHO dan terus naik"* benar menurut data yang tersedia pada 29
+Juli. Dibaca ulang dari arsip, puncaknya lebih rendah dan garisnya mendatar. Kesimpulan
+pokoknya bertahan: beberapa hari buruk, didahului api, dengan kategori Tidak Sehat.
+Angka puncaknya tidak.
+
+::: {.callout-warning}
+## Angka "hari ini" adalah angka sementara
+Untuk peringatan dini, angka sementara tetap jauh lebih berguna daripada tidak ada angka.
+Untuk laporan, jalankan ulang beberapa minggu kemudian, lalu cantumkan kedua tanggalnya:
+tanggal kejadian dan tanggal run.
+:::
+
+::: {.coba}
+1. ★ **Jendela yang lebih pendek.** Tanpa mengunduh apa pun, hitung rata-rata PM2.5 dari
+   `pm25_ugm3_by_day` untuk 23–29 Juli saja, lalu untuk seluruh Juli. Angka mana yang akan
+   dipilih orang yang ingin terdengar gawat? Mana yang jujur?
+2. ★★ **Kubu Raya dengan batas sungguhan.** Jalankan `haze` untuk tanggal yang sama dengan
+   `admin="Kubu Raya"`. Bandingkan dengan tabel Kubu Raya di atas, lalu tuliskan dua alasan
+   mengapa angkanya tidak harus sama.
+3. ★★★ **Keluhan dari kota Anda.** Cari satu keluhan tentang udara yang menyebut tempat dan
+   waktu. Kerjakan Langkah 1 sampai 3 untuknya. Lalu tulis satu paragraf yang memuat
+   hasilnya, kata "model", dan satu cara memeriksanya di darat.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- Keluhan warga adalah hipotesis yang layak diuji; tulis ramalannya sebelum melihat data.
+- Urutannya yang meyakinkan: api, jeda sekitar dua hari, lalu PM2.5.
+- Banyak titik panas di sebuah kabupaten tidak otomatis berarti udaranya paling buruk.
+- Indeks aerosol Sentinel-5P bisa diam saat asapnya menggantung dekat permukaan.
+- Batasan yang harus diingat: PM2.5 di sini keluaran model CAMS, dan angka hari-hari terakhir
+  masih bisa berubah.
+:::
+
+Dari sesuatu yang berubah dalam hitungan hari, kita pindah ke sesuatu yang berubah dalam
+hitungan generasi: di mana orang tinggal.

@@ -9,55 +9,162 @@ jupyter: python3
 import _siapkan
 ```
 
-Enam skenario menangani tutupan vegetasi: `deforestation` (sepasang periode),
-`forest-history` (banyak periode), `mining` (radar + NDVI), `forest-account`
-(neraca dari lapisan global terbitan), `embeddings` (vektor model fondasi), dan
-`timelapse` (satu bingkai per tahun untuk dilihat mata). Semua contoh di bab ini
-memakai Earth Engine.
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- membandingkan vegetasi awal 1990-an dengan hari ini memakai Landsat;
+- memetakan *kapan* tiap piksel kehilangan vegetasinya, bukan hanya *apakah*;
+- membuka raster tahun-kehilangan dengan Python dan QGIS, lalu menghitung luasnya
+  sendiri;
+- menjelaskan mengapa dua peta tentang tempat yang sama bisa berbeda, dan mana yang
+  menjawab pertanyaan Anda.
+
+**Yang Anda perlukan:** Earth Engine yang sudah tersambung (@sec-earth-engine) dan
+QGIS (@sec-membaca-hasil). **Waktu:** kira-kira 75 menit (sekitar 10 menit di
+antaranya menunggu).
+:::
+
+Di Bagian I Anda membandingkan dua tahun yang berdekatan di Konawe Utara. Sekarang
+pertanyaannya lebih panjang:
+
+> Di sepotong Kalimantan Tengah, apa yang terjadi pada vegetasinya selama tiga
+> puluh tahun terakhir, dan kapan?
+
+Tempatnya sebuah kotak di sekitar 2,2° LS, 113,0° BT. Anda akan menjawabnya dua kali,
+dengan dua skenario. Jawabannya tidak akan sama, dan justru di situlah pelajarannya.
+
+## Langkah 1 — Siapkan notebook {#sec-vegetasi-notebook}
+
+1. Nyalakan JupyterLab dari folder `belajar-earthchange`, seperti di @sec-run-pertama.
+2. Pilih **File → New → Notebook**, lalu kernel **Python 3 (ipykernel)**.
+3. Klik kanan tab `Untitled.ipynb`, pilih **Rename Notebook…**, dan beri nama
+   `vegetasi.ipynb`.
+4. Ketik sel pertama ini, lalu tekan {{< kbd Shift-Enter >}}:
 
 ```{python}
 import earthchange as ec
+import pandas as pd
 from IPython.display import Image
 ```
 
-## `deforestation` — kehilangan NDVI
+Tidak ada keluaran berarti berhasil.
 
-Membandingkan komposit median NDVI dua periode. Piksel yang NDVI-nya turun melewati
-ambang ditandai sebagai terdampak. Tanpa `pre` dan `post`, periodenya adalah tahun
-dasar dan tahun terkini bawaan skenario.
+## Langkah 2 — Bandingkan 1990-an dengan sekarang {#sec-vegetasi-landsat}
 
-```{python}
-#| output: false
-run = ec.run("deforestation", out_dir="deforestasi-contoh",
-             lat=-3.333, lon=122.25, radius=5, map=True)
-```
+Sentinel-2 baru mengorbit sejak 2015. Untuk mundur ke 1990-an hanya ada satu pilihan
+yang masuk akal: arsip Landsat, dengan piksel 30 m. Skenarionya tetap
+`deforestation` yang sudah Anda kenal; yang berubah hanya sensornya dan periodenya.
 
-```{python}
-r = run.stats["results"]
-print(f"{r['pct_affected']:.1f}% wilayah kehilangan vegetasi "
-      f"({r['scenes_pre']} citra sebelum, {r['scenes_post']} sesudah)")
-```
-
-Untuk *backend* tanpa akun, tambahkan `backend="mpc"`; hasilnya tidak akan sama
-persis karena penapisan awan dan ketersediaan citranya berbeda.
-
-Untuk baseline sebelum Sentinel-2 ada, pakai Landsat. Contoh ini membandingkan
-awal 1990-an dengan 2023–2025 di Kalimantan Tengah:
+1. Ketik sel berikut di notebook. Perhatikan tiga hal: `sensor="landsat"`, lalu `pre`
+   dan `post` yang masing-masing **tiga tahun**, bukan satu.
 
 ```{python}
 #| output: false
 landsat = ec.run("deforestation", out_dir="deforestasi-kalteng-landsat",
                  sensor="landsat", lat=-2.2, lon=113.0, radius=6, map=True,
-                 pre="1990-01-01:1992-12-31", post="2023-01-01:2025-12-31")
+                 pre="1990-01-01:1992-12-31",
+                 post="2023-01-01:2025-12-31")
 ```
+
+2. Jalankan, lalu tunggu. Run ini bisa memakan beberapa menit.
+3. Setelah tanda `[*]` di kiri sel berubah menjadi angka, cetak ringkasannya:
+
+```{python}
+r = landsat.stats["results"]
+print("Sensor          :", r["sensor"])
+print("Citra sebelum   :", r["scenes_pre"])
+print("Citra sesudah   :", r["scenes_post"])
+print(f"Terdampak       : {r['pct_affected']:.1f}%")
+print(f"Terdampak berat : {r['pct_severe']:.1f}%")
+```
+
+Mengapa tiga tahun? Pada awal 1990-an hanya satu satelit Landsat yang datanya dipakai
+di sini, dan ia melintas tiap 16 hari. Kalimantan sering berawan. Jendela satu tahun
+bisa menyisakan terlalu sedikit pengamatan cerah untuk membuat median yang layak.
+
+::: {.macet}
+- **`No Landsat (archive to 1984) scenes in pre window`**: tidak ada citra yang lolos
+  saringan awan 60% di jendela itu. Lebarkan `pre` menjadi empat atau lima tahun.
+- **Galat autentikasi atau `project`**: sambungan Earth Engine terputus. Ulangi
+  langkah uji di @sec-earth-engine.
+- **Berhenti lama tanpa keluaran**: antrean Earth Engine sedang padat. Tunggu; kalau
+  lebih dari 20 menit, hentikan dengan tombol ■ lalu jalankan ulang.
+:::
+
+## Langkah 3 — Periksa buktinya sebelum membaca petanya {#sec-vegetasi-bukti}
+
+Peta yang dibuat dari sedikit citra terlihat sama meyakinkannya dengan peta yang
+dibuat dari banyak citra. Karena itu, lihat dulu berapa pengamatan cerah yang
+menopangnya.
+
+1. Ketik:
+
+```{python}
+c = r["clear_observations"]
+print("Pengamatan cerah per piksel, sebelum:", c["pre_median_per_pixel"])
+print("Pengamatan cerah per piksel, sesudah:", c["post_median_per_pixel"])
+print("Persen piksel dibuang, kurang data :", c["pct_dropped_too_few"])
+```
+
+2. Tampilkan dua citra yang dibandingkan. Paket menyimpannya sebagai
+   `deforestation_preview_pre_….png` dan `…_post_….png`:
+
+```{python}
+#| label: fig-kalteng-citra
+#| fig-cap: "Komposit Landsat (SWIR2, NIR, merah) di Kalimantan Tengah: 1990–1992 (kiri) dan 2023–2025 (kanan). Hijau = vegetasi, hitam = air, cokelat dan kelabu = lahan terbuka."
+import matplotlib.pyplot as plt
+
+fig, axes = plt.subplots(1, 2, figsize=(7, 3.7), dpi=170)
+for ax, pola, judul in zip(axes, ["*preview_pre*", "*preview_post*"],
+                           ["1990–1992", "2023–2025"]):
+    ax.imshow(plt.imread(landsat.find(pola + ".png")))
+    ax.set_title(judul, fontsize=12)
+    ax.axis("off")
+plt.tight_layout()
+```
+
+3. Pandangi kedua citra itu satu menit penuh. Cari tiga hal: sungai (sama di
+   keduanya), kolam dan lahan terbuka di tepi atas citra kanan, dan **garis-garis
+   lurus bersilangan** di separuh timur citra kanan.
+
+Simpan pengamatan ketiga itu. Kita akan membutuhkannya di Langkah 8.
+
+::: {.periksa}
+- Kedua angka pengamatan cerah sebaiknya jauh di atas 2, yaitu batas minimum paket.
+  Di bawah kira-kira 5, perlakukan peta sebagai dugaan awal.
+- Kedua citra tidak boleh berisi bercak putih kebiruan yang besar. Itu awan yang
+  lolos dari penyaring.
+- Bentuk sungai di kedua citra harus berimpit. Kalau tidak, Anda salah lokasi.
+:::
+
+## Langkah 4 — Baca peta perubahan neto {#sec-vegetasi-neto}
+
+1. Tampilkan petanya:
 
 ```{python}
 #| label: fig-deforestasi-landsat
-#| fig-cap: "Perubahan NDVI Landsat 1990–1992 ke 2023–2025 di Kalimantan Tengah. Merah = kehilangan vegetasi."
-r = landsat.stats["results"]
-print(f"{r['pct_affected']:.1f}% wilayah kehilangan vegetasi")
+#| fig-cap: "Perubahan NDVI Landsat 1990–1992 ke 2023–2025 di Kalimantan Tengah. Merah = NDVI turun, hijau = naik, putih = air atau tanpa data."
 Image(landsat.find("*_map.png"))
 ```
+
+2. Baca dari kanan ke kiri: **Legenda** dulu (merah di kiri skala, artinya ΔNDVI
+   negatif), lalu **Statistik**, baru petanya.
+3. Temukan gugus merah terbesar. Letaknya di tepi atas, dan di dalamnya ada kotak-kotak
+   putih. Bandingkan dengan @fig-kalteng-citra: kotak putih itu kolam. Paket membuang
+   piksel air dari hitungan, sehingga hutan yang berubah menjadi kolam **tidak ikut
+   dihitung** sebagai kehilangan.
+
+::: {.callout-note}
+## Judul petanya menyebut Sentinel-2
+Judul dan baris sumber data di peta ini berbunyi "Sentinel-2" dan "Copernicus
+Sentinel" walaupun datanya Landsat. Itu label bawaan paket yang tidak ikut berubah saat
+`sensor="landsat"` dipakai. Pegangan yang benar adalah `sensor` di `stats.json`,
+yang Anda cetak di Langkah 2. Kalau peta ini masuk laporan, tulis sumber yang benar di
+keterangannya.
+:::
+
+Persentasenya kecil. Dari peta ini saja, Anda bisa menyimpulkan bahwa kotak ini hampir
+tidak berubah dalam tiga puluh tahun. Tahan dulu kesimpulan itu.
 
 ::: {.callout-warning}
 ## ΔNDVI menangkap perubahan *neto*
@@ -66,94 +173,320 @@ Dengan satu pasang pra/pasca, lahan seperti itu bisa terbaca "tidak berubah".
 Karena itulah `forest-history` ada.
 :::
 
-## `forest-history` — kapan tiap piksel hilang
+## Langkah 5 — Tanyakan kapan hilangnya {#sec-vegetasi-riwayat}
 
-Beri 4–5 periode, dan alat memetakan **kapan** tiap piksel hutan hilang, bukan
-sekadar sebelum/sesudah. "Hilang" dinilai relatif terhadap baseline **tiap piksel
-sendiri**, sehingga tahan terhadap perbedaan jenis hutan, musim, dan sensor TM vs OLI.
+`forest-history` memakai beberapa periode sekaligus. Cara kerjanya bisa diringkas
+dalam tiga kalimat:
+
+- piksel disebut "hutan" bila NDVI-nya pada periode **pertama** di atas `forest_thr`;
+- piksel disebut "hilang" pada periode pertama ketika NDVI-nya turun lebih dari
+  `drop_thr` dari nilai awalnya **sendiri**;
+- sekali hilang, ia tetap tercatat hilang, walaupun kemudian hijau lagi.
+
+Kalimat ketiga itulah bedanya dengan Langkah 4.
+
+1. Buat daftar periodenya. Tiap periode ditulis `"mulai:selesai"`:
+
+```{python}
+periode = ["1990-01-01:1992-12-31", "2000-01-01:2002-12-31",
+           "2010-01-01:2012-12-31", "2017-01-01:2019-12-31",
+           "2023-01-01:2025-12-31"]
+```
+
+2. Jalankan. Radiusnya 12 km (bawaan skenario ini), jadi kotaknya lebih luas dan
+   memuat seluruh kotak Langkah 2:
 
 ```{python}
 #| output: false
-periode = ["1990-01-01:1992-12-31", "2000-01-01:2002-12-31", "2010-01-01:2012-12-31",
-           "2017-01-01:2019-12-31", "2023-01-01:2025-12-31"]
 riwayat = ec.run("forest-history", out_dir="riwayat-hutan-kalteng",
-                 sensor="landsat", lat=-2.2, lon=113.0, radius=12, epochs=periode)
+                 sensor="landsat", lat=-2.2, lon=113.0, radius=12,
+                 epochs=periode)
 ```
+
+3. Lihat isi foldernya. Tidak ada `_map.png` kali ini; nama berkasnya khas skenario
+   ini:
+
+```{python}
+riwayat.files
+```
+
+| Berkas | Isi |
+|--------|-----|
+| `forest_loss_map.png` | Peta kapan tiap piksel hilang |
+| `forest_trajectory.png` | Grafik luas yang tersisa per periode |
+| `forest_loss.tif` | Raster di balik peta, untuk QGIS dan Python |
+| `stats.json` | Luas, kehilangan per periode, jumlah citra |
+
+4. Buka folder `riwayat-hutan-kalteng` di panel kiri, lalu klik dua kali
+   `forest_loss_map.png`. Kalau gambarnya terlalu besar, klik gambarnya dan tekan
+   {{< kbd - >}} untuk mengecilkan.
+
+![Folder hasil `forest-history` di JupyterLab. Berkas yang dibingkai, `forest_loss.tif`, kita bongkar di Langkah 7.](../gambar/layar/10-01-folder-riwayat.png){#fig-layar-10-01 .layar fig-alt="Tangkapan layar JupyterLab: folder riwayat-hutan-kalteng berisi empat berkas di panel kiri, forest_loss.tif dibingkai merah, dan peta kehilangan hutan terbuka di kanan."}
+
+::: {.macet}
+- **`forest-history currently needs --backend gee`**: skenario ini tidak berjalan di
+  `backend="mpc"`. Hapus argumen itu.
+- **`needs at least 2 epochs`**: `epochs` harus berupa daftar berisi minimal dua
+  periode. Empat atau lima paling enak dibaca.
+- **`No landsat scenes in …`**: salah satu periode kosong. Lebarkan periode itu saja.
+:::
+
+## Langkah 6 — Baca peta, angka, dan grafiknya {#sec-vegetasi-baca}
+
+1. Tampilkan petanya:
 
 ```{python}
 #| label: fig-forest-peta
-#| fig-cap: "Peta tahun-kehilangan hutan, Kalimantan Tengah. Hijau = masih hutan; kuning ke merah tua = hilang lebih awal ke lebih baru."
+#| fig-cap: "Peta tahun-kehilangan, Kalimantan Tengah. Hijau = masih di atas ambang; kuning ke merah tua = hilang lebih awal ke lebih baru; tanpa warna = bukan hutan pada 1990–1992."
 Image(riwayat.find("forest_loss_map.png"))
 ```
 
+2. Baca legendanya. "Hilang → 2010" berarti penurunannya **pertama kali terlihat**
+   pada periode yang dimulai 2010. Kejadiannya bisa kapan saja sejak periode
+   sebelumnya, 2000–2002. Alat ini memberi rentang, bukan tanggal.
+3. Cetak angkanya:
+
 ```{python}
 s = riwayat.stats
-print("Hutan per periode (ha):")
+print("Hutan awal yang masih tersisa (ha):")
 for tahun, ha in s["forest_ha_by_epoch"].items():
     print(f"  {tahun}: {ha:>9,.0f}")
-print("Kehilangan per periode (ha):")
-for periode, ha in s["loss_per_period_ha"].items():
-    print(f"  {periode}: {ha:>7,.0f}")
+print("Kehilangan antarperiode (ha):")
+for p, ha in s["loss_per_period_ha"].items():
+    print(f"  {p}: {ha:>7,.0f}")
 print(f"Total: {s['total_loss_ha']:,.0f} ha ({s['total_loss_pct']}%)")
 ```
 
+4. Satu periode menyumbang sebagian besar kehilangan. Sebelum menuliskannya di
+   laporan, tanyakan apakah periode itu punya cukup citra:
+
+```{python}
+pd.DataFrame({"periode mulai": s["years"],
+              "jumlah citra": s["scenes_per_epoch"]})
+```
+
+5. Lihat bentuknya sebagai grafik:
+
 ```{python}
 #| label: fig-forest-tren
-#| fig-cap: "Luas hutan yang tersisa per periode."
+#| fig-cap: "Luas hutan awal yang masih tersisa per periode."
 Image(riwayat.find("forest_trajectory.png"))
 ```
 
-Perhatikan jumlah citra per periode di `riwayat.stats["scenes_per_epoch"]`:
-periode 2010–2012 hanya punya segelintir citra Landsat bebas awan, jadi petanya
-paling rentan bercak palsu.
+Periode yang dimulai 2010 menopang seluruh cerita, tetapi justru dialah yang paling
+miskin citra. Kehilangan yang tercatat di sana belum tentu salah: bentuknya di peta
+berupa blok besar bertepi lurus, dan awan tidak membuat bentuk seperti itu. Namun
+bercak kecil berwarna sama yang tersebar di mana-mana patut dicurigai sebagai awan
+tipis atau bayangan.
 
-Setelan utama:
+::: {.periksa}
+- Deret luas hanya boleh turun atau datar. Menurut definisinya, hutan yang sudah
+  tercatat hilang tidak bisa kembali.
+- Jumlah kehilangan antarperiode harus sama dengan totalnya.
+- Angka Anda bisa sedikit berbeda bila arsip Landsat diproses ulang
+  (@sec-reproduksibilitas). Beda beberapa persen wajar; beda dua kali lipat berarti
+  ada argumen yang tidak sama.
+:::
+
+## Langkah 7 — Buka raster tahun-kehilangan {#sec-vegetasi-raster}
+
+PNG hanya untuk dilihat. Kalau Anda mau menghitung ulang, memotong menurut batas desa,
+atau menumpangkannya dengan data lain, yang Anda perlukan adalah `forest_loss.tif`.
+
+### Dengan Python
+
+1. Baca rasternya dan hitung berapa piksel tiap nilai:
+
+```{python}
+import numpy as np
+import rasterio
+
+with rasterio.open(riwayat.path("forest_loss.tif")) as f:
+    kelas = f.read(1)
+    print("Ukuran:", f.shape, " Proyeksi:", f.crs, " NoData:", f.nodata)
+
+nilai, jumlah = np.unique(kelas, return_counts=True)
+arti = {0: "tidak hilang", 255: "bukan hutan di awal"}
+for i, tahun in enumerate(s["years"][1:], 1):
+    arti[i] = f"hilang -> {tahun}"
+pd.DataFrame({"nilai": nilai, "arti": [arti[n] for n in nilai],
+              "piksel": jumlah, "ha (kira-kira)": (jumlah * 0.09).round(0)})
+```
+
+2. Cocokkan dengan Langkah 6. Satu piksel 30 × 30 m kira-kira 0,09 ha, sehingga
+   luasnya mendekati `stats.json` tetapi tidak persis: paket memakai luas piksel yang
+   sebenarnya di lintang itu.
+
+### Dengan QGIS
+
+Raster ini punya satu jebakan, dan sel di atas sudah membocorkannya: `NoData` tercatat
+**0**, padahal di sini 0 adalah kelas sungguhan ("tidak hilang"). Sebaliknya, 255 yang
+semestinya kosong malah dianggap data. Perangkat apa pun yang percaya pada tanda itu,
+termasuk QGIS, akan menyembunyikan seluruh hutan yang tersisa.
+
+Supaya Anda tahu apa yang dicari di layar, sel ini menggambar kedua keadaannya:
+
+```{python}
+#| label: fig-nodata
+#| fig-cap: "Raster yang sama, dua cara baca (digambar dengan Python). Kiri: tanda NoData bawaan dipercaya, sehingga kelas 0 lenyap. Kanan: 0 dibaca sebagai kelas dan 255 dikosongkan."
+from matplotlib.colors import ListedColormap
+
+warna = ListedColormap(["#1a9850", "#ffffb2", "#feb24c",
+                        "#f03b20", "#800026"])
+fig, axes = plt.subplots(1, 2, figsize=(7, 3.8), dpi=170)
+axes[0].imshow(np.ma.masked_equal(kelas, 0), cmap="gray")
+axes[0].set_title("NoData = 0 (bawaan)", fontsize=12)
+axes[1].imshow(np.ma.masked_equal(kelas, 255), cmap=warna,
+               vmin=-0.5, vmax=4.5, interpolation="nearest")
+axes[1].set_title("NoData = 255 (yang benar)", fontsize=12)
+for ax in axes:
+    ax.set_xticks([]); ax.set_yticks([])
+plt.tight_layout()
+```
+
+Sekarang di QGIS:
+
+1. Buka QGIS, lalu seret `forest_loss.tif` dari folder `riwayat-hutan-kalteng` ke
+   kanvas. Yang tampil adalah gambar hitam putih yang sebagian besar kosong
+   (@fig-layar-10-02), seperti panel kiri @fig-nodata. Hitam adalah hutan yang hilang;
+   hutan yang tersisa tidak tampak sama sekali.
+
+![`forest_loss.tif` saat baru dibuka. Kelas 0 disembunyikan, sehingga hanya kelas 1 sampai 4 (hitam) yang terlihat di atas putih.](../gambar/layar/10-02-qgis-awal.png){#fig-layar-10-02 .layar fig-alt="Kanvas QGIS dengan bercak hitam di atas putih. Panel Layers menampilkan lapisan forest_loss dengan skala abu-abu dari 1 sampai 255."}
+
+2. Klik dua kali nama lapisannya di panel **Layers** untuk membuka **Layer
+   Properties**, lalu pilih tab **Transparency**.
+3. Di bagian **NoData Value**, hilangkan centang **NoData value 0**. Di kotak
+   **Additional NoData value**, ketik `255` (@fig-layar-10-03). Klik **Apply**.
+
+![Tab **Transparency** sesudah diubah. **1** centang **NoData value 0** sudah dilepas, **2** 255 sebagai NoData pengganti.](../gambar/layar/10-03-qgis-nodata.png){#fig-layar-10-03 .layar fig-alt="Layer Properties tab Transparency. Kotak centang NoData value 0 kosong, dan Additional NoData value berisi 255."}
+
+4. Pindah ke tab **Symbology**. Ubah **Render type** menjadi
+   **Paletted/Unique values**, lalu klik **Classify** di bagian bawah. Muncul lima
+   baris: 0, 1, 2, 3, dan 4.
+5. Klik dua kali kotak warna tiap baris: hijau untuk 0, lalu kuning, jingga, merah,
+   dan merah tua untuk 1 sampai 4. Klik dua kali kolom **Label**, lalu tulis artinya,
+   misalnya "Hilang, terlihat 2010" (@fig-layar-10-04). Klik **OK**.
+
+![Tab **Symbology** yang sudah lengkap. **1** **Render type**, **2** **Classify**, **3** warna dan label tiap nilai.](../gambar/layar/10-04-qgis-kelas.png){#fig-layar-10-04 .layar fig-alt="Layer Properties tab Symbology dengan Paletted/Unique values. Lima baris: 0 hijau Tidak hilang, 1 kuning terlihat 2000, 2 jingga terlihat 2010, 3 merah terlihat 2017, 4 merah tua terlihat 2023."}
+
+6. Peta di kanvas sekarang harus menyerupai @fig-layar-10-05 dan panel
+   kanan @fig-nodata.
+
+![Raster yang sama dengan NoData yang benar. Label Anda ikut menjadi legenda di panel **Layers**.](../gambar/layar/10-05-qgis-akhir.png){#fig-layar-10-05 .layar fig-alt="Kanvas QGIS: sebagian besar hijau (tidak hilang), dengan petak jingga besar di sisi barat dan bercak merah serta merah tua di utara. Sungai dan lahan bukan hutan dibiarkan putih."}
+
+::: {.macet}
+- **Kelas 0 tidak muncul setelah Classify**: centang **NoData value** belum dilepas,
+  atau Anda belum menekan **Apply** sebelum pindah tab.
+- **Muncul baris 255**: hapus barisnya dengan tombol **−**, atau isi dulu
+  **Additional NoData value**.
+:::
+
+## Langkah 8 — Bandingkan kedua jawaban {#sec-vegetasi-banding}
+
+Sekarang Anda punya dua peta tentang tempat yang sama. Yang pertama menjawab "apakah
+NDVI hari ini lebih rendah daripada 1990-an?". Yang kedua menjawab "pernahkah NDVI
+turun jauh di bawah nilai awalnya, dan kapan?". Mari hitung seberapa sering keduanya
+sepakat.
+
+1. Potong raster riwayat dengan kotak peta neto, sebab radiusnya berbeda:
+
+```{python}
+from rasterio.windows import from_bounds
+
+with rasterio.open(landsat.tif()) as d:
+    dndvi = d.read(1)
+    kotak = d.bounds
+with rasterio.open(riwayat.path("forest_loss.tif")) as f:
+    jendela = from_bounds(*kotak, f.transform)
+    hilang = f.read(1, window=jendela.round_offsets().round_lengths())
+
+print(dndvi.shape, hilang.shape)      # harus sama
+```
+
+2. Untuk tiap periode kehilangan, hitung berapa persen pikselnya yang juga merah di
+   peta neto (ΔNDVI di bawah −0,15):
+
+```{python}
+baris = []
+for i, tahun in enumerate(s["years"][1:], 1):
+    m = (hilang == i) & (dndvi != 0)          # 0 = air atau tanpa data
+    baris.append({"tercatat hilang": f"-> {tahun}",
+                  "ha": round(m.sum() * 0.09),
+                  "% juga merah di peta neto":
+                      round(100 * (dndvi[m] < -0.15).mean())})
+banding = pd.DataFrame(baris)
+banding
+```
+
+```{python}
+#| include: false
+_m = (hilang >= 1) & (hilang <= 4) & (dndvi != 0)
+lolos = 100 * (dndvi[_m] >= -0.15).mean()
+kolom = "% juga merah di peta neto"
+```
+
+Bacalah kolom terakhir dari atas ke bawah. Kehilangan paling baru hampir seluruhnya
+terlihat di kedua peta. Kehilangan yang muncul pada periode 2010 hanya
+`{python} f"{banding[kolom][1]:.0f}"`% yang masih merah: sisanya sudah hijau lagi. Dari
+seluruh piksel yang pernah tercatat hilang di kotak ini, `{python} f"{lolos:.0f}"`%
+tidak akan Anda temukan di peta neto.
+
+Jadi mana yang benar? Keduanya, untuk pertanyaan yang berbeda:
+
+| Pertanyaan Anda | Pakai |
+|-----------------|-------|
+| Apakah vegetasi *sekarang* lebih sedikit daripada dulu? | `deforestation` |
+| Berapa yang *pernah* hilang, dan kapan? | `forest-history` |
+| Apakah yang kembali itu *hutan*? | Bukan keduanya |
+
+Baris terakhir membawa kita kembali ke garis-garis lurus di @fig-kalteng-citra.
+Separuh timur kotak itu pada 1990-an berupa mosaik tak beraturan. Pada 2023–2025 ia
+dipotong jaringan jalan yang tegak lurus dan berjarak sama, pola yang lazim pada
+perkebunan. Lalu lihat lagi @fig-forest-peta di sekitar 113,02–113,05° BT: hampir
+semuanya hijau, "masih hutan".
+
+::: {.callout-important}
+## "Masih hutan" berarti "NDVI-nya masih tinggi"
+Bila lahan dibuka lalu ditanami di antara dua periode, NDVI-nya bisa sudah pulih saat
+periode berikutnya dipotret, dan kedua skenario tidak melihat apa-apa. NDVI juga tidak
+membedakan hutan alam dari kebun yang rimbun. Citra di atas menunjukkan jaringan
+jalannya, tetapi tidak menunjukkan tanaman apa itu atau siapa pemiliknya. Untuk itu
+Anda perlu peta tutupan lahan, citra resolusi tinggi, atau kunjungan lapangan.
+:::
+
+::: {.periksa}
+Jalankan ulang angka-angka Anda dalam satu kalimat, misalnya: "Di kotak 12 × 12 km
+ini, … ha pernah kehilangan vegetasi sejak 1990-an, dan … persennya sudah hijau lagi
+pada 2023–2025." Kalau Anda tidak bisa menyebutkan kotak, periode, dan ambangnya,
+kalimat itu belum siap dikutip.
+:::
+
+### Ambang yang bisa Anda ubah
 
 | Argumen | Bawaan | Arti |
 |---------|--------|------|
-| `forest_thr` | 0,6 | NDVI baseline di atas ini dianggap "hutan" |
-| `drop_thr` | 0,2 | Penurunan NDVI dari baseline yang dihitung sebagai hilang |
+| `forest_thr` | 0,6 | NDVI awal di atas ini dianggap "hutan" |
+| `drop_thr` | 0,2 | Penurunan dari nilai awal yang dihitung hilang |
 
-Untuk hutan kering atau terdegradasi, turunkan `forest_thr` (mis. 0,5). Bila
-banyak deteksi palsu (awan tipis, gugur daun musiman), naikkan `drop_thr`.
+Untuk hutan kering atau terdegradasi, turunkan `forest_thr` (mis. 0,5). Bila banyak
+deteksi palsu (awan tipis, gugur daun musiman), naikkan `drop_thr`.
 
-## `mining` — SIRAD radar + NDVI
+## Skenario lain di tema ini
 
-Menyusun komposit R/G/B dari rerata backscatter VH tiga periode. **Biru berarti
-aktivitas hanya muncul di periode terbaru**, pola khas bukaan tambang baru. Radar
-dipilih karena tambang sering tertutup awan dan berubah cepat.
+Tiga skenario berikut dijalankan sungguhan untuk buku ini, tetapi dibahas ringkas.
+Semuanya memerlukan Earth Engine kecuali disebut lain.
 
-```{python}
-#| output: false
-tambang = ec.run("mining", out_dir="tambang-konawe", site="konawe", map=True,
-                 epochs=["2024-01-01:2024-12-31", "2025-01-01:2025-12-31",
-                         "2026-01-01:2026-06-30"])
-```
+### `forest-account` — neraca hutan dari lapisan terbitan
 
-```{python}
-#| label: fig-sirad
-#| fig-cap: "Komposit SIRAD (VH 2024 / 2025 / semester I 2026 sebagai R / G / B). Biru = permukaan yang baru berubah pada periode terakhir."
-Image(tambang.find("mining_sirad_konawe_map.png"))
-```
-
-Skenario ini menghasilkan dua produk, komposit SIRAD dan peta kehilangan NDVI,
-sehingga bukti radar dan optik bisa saling menguatkan:
-
-```{python}
-tambang.files
-```
-
-## `forest-account` — neraca hutan dari lapisan terbitan
-
-Berapa tutupan pohon hilang, kapan, dan apa pemicunya, dihitung dari lapisan global
-yang sudah terbit: Hansen Global Forest Change v1.13, hutan primer Turubanova
-(2018), dan pemicu kehilangan WRI/Google (1 km). Karena lapisannya sama di mana
-pun, angkanya sebanding antarprovinsi. Bila `admin` adalah provinsi, tiap
-kabupaten ikut dihitung.
+**Menjawab:** berapa tutupan pohon hilang, kapan, dan apa pemicunya, dengan angka yang
+sebanding antarprovinsi. Sumbernya lapisan global yang sudah terbit: Hansen Global
+Forest Change v1.13, hutan primer Turubanova (2018), dan pemicu kehilangan WRI/Google
+(1 km). Bila `admin` sebuah provinsi, tiap kabupaten ikut dihitung.
 
 ```{python}
 #| output: false
-neraca = ec.run("forest-account", out_dir="neraca-malut", admin="Maluku Utara")
+neraca = ec.run("forest-account", out_dir="neraca-malut",
+                admin="Maluku Utara")
 ```
 
 ```{python}
@@ -167,18 +500,14 @@ t = neraca.stats["total"]
 print(f"Tutupan pohon 2000      : {t['forest2000_ha']:>12,.0f} ha")
 print(f"Hutan primer 2001       : {t['primary2001_ha']:>12,.0f} ha")
 print(f"Hutan primer yang hilang: {t['loss_primary_ha']:>12,.0f} ha")
-```
 
-```{python}
-import pandas as pd
 unit = pd.read_csv(neraca.path("units.csv"))
-unit.head(10)
+unit[["unit", "forest2000_ha", "loss_total_ha", "loss_primary_ha"]].round(0)
 ```
 
-`open_ground=True` menambah luas tanah terbuka + bangunan per tahun dari Dynamic
-World: jejak tambang, galian, kawasan industri, jalan. Keluaran lainnya:
-`stats.json` (total, per tahun, per pemicu × tahun, laju awal vs enam tahun
-terakhir, per kabupaten) dan `units.png`.
+**Keluaran lain:** `units.png` dan `stats.json` (per tahun, per pemicu, per kabupaten).
+`open_ground=True` menambah luas tanah terbuka dan bangunan per tahun dari Dynamic
+World.
 
 ::: {.callout-warning}
 ## "Tutupan pohon" bukan "hutan"
@@ -186,29 +515,22 @@ Tutupan pohon Hansen termasuk kebun sawit dan hutan tanaman. Pemicu adalah satu
 kelas per sel 1 km, bukan bukti siapa pelakunya.
 :::
 
-## `embeddings` — vektor model fondasi
+### `embeddings` — vektor model fondasi
 
-Model fondasi citra satelit meringkas satu tahun pengamatan tiap piksel 10 m
-menjadi sebuah vektor. Dua sumber tersedia:
+**Menjawab:** seberapa jauh sebuah piksel "berubah watak" antartahun, tanpa Anda harus
+memilih indeksnya. Model fondasi meringkas satu tahun pengamatan tiap piksel 10 m
+menjadi sebuah vektor; mode `change` mengukur pergeseran vektor itu.
 
 | `source` | Model | Dimensi | Berjalan di |
 |----------|-------|---------|-------------|
 | `"aef"` | AlphaEarth (Google DeepMind) | 64 | Earth Engine |
-| `"tessera"` | TESSERA (Cambridge, `geotessera`) | 128 | Komputer Anda, `pip install 'earthchange[tessera]'` |
-
-Mode (`emb_mode`): `change` (perubahan antartahun), `similar` (mirip contoh),
-`classify` (kelas dari sedikit poligon contoh; akurasi diuji pada poligon yang
-tidak dipakai melatih), `expansion` (kelas pada tahun label × tahun pertama
-embedding piksel itu berubah, ambang dikalibrasi pada kelas yang stabil), dan
-`clusters`. Luas dihitung di darat saja kecuali `include_sea=True`.
-
-Mode `change` tidak memerlukan contoh apa pun: ia mengukur seberapa jauh vektor
-tiap piksel bergeser antara dua tahun.
+| `"tessera"` | TESSERA (Cambridge) | 128 | Komputer Anda |
 
 ```{python}
 #| output: false
-emb = ec.run("embeddings", out_dir="embedding-weda", source="aef", emb_mode="change",
-             start_year=2019, end_year=2025, lat=0.48, lon=128.0, radius=8)
+emb = ec.run("embeddings", out_dir="embedding-weda", source="aef",
+             emb_mode="change", start_year=2019, end_year=2025,
+             lat=0.48, lon=128.0, radius=8)
 ```
 
 ```{python}
@@ -223,16 +545,16 @@ for tahun, pct in emb.stats["changed_pct"].items():
 Image(emb.find("first_change_year.png"))
 ```
 
-Mode ini hanya mengatakan *kapan* sebuah piksel berubah, bukan *menjadi apa*. Untuk
-itu dibutuhkan contoh berlabel.
-
-Mode `expansion` dan `classify` memerlukan poligon contoh berlabel (GeoJSON dengan
-properti `class`), misalnya:
+**Batasnya:** mode ini mengatakan *kapan* piksel berubah, bukan *menjadi apa*. Untuk itu
+ada mode `classify` dan `expansion`, yang memerlukan poligon contoh berlabel (GeoJSON
+dengan properti `class`). Mode lain: `similar` dan `clusters`. TESSERA memerlukan
+`pip install "earthchange[tessera]"`. Contoh pemanggilan yang tidak dijalankan untuk
+buku ini:
 
 ```python
-ec.run("embeddings", out_dir="ekspansi", source="aef", emb_mode="expansion",
-       start_year=2019, labels="contoh.geojson", bbox="127.88,0.46,128.04,0.68",
-       compare_dw=True)
+ec.run("embeddings", out_dir="ekspansi", source="aef",
+       emb_mode="expansion", start_year=2019, labels="contoh.geojson",
+       bbox="127.88,0.46,128.04,0.68", compare_dw=True)
 ```
 
 ::: {.callout-important}
@@ -249,35 +571,63 @@ menerapkan ke 2017 membuat luas hutan dan vegetasi lain berayun 2–6×. TESSERA
 dijadikan dasar; pakai `start_year=2019`.
 :::
 
-## `timelapse` — satu bingkai per tahun
+### `timelapse` — satu bingkai per tahun
 
-Satu komposit median bebas awan per tahun, dengan tahun tertera di bingkai, lalu
-disatukan menjadi MP4 (butuh `ffmpeg`). `window_years=2` (bawaan) memakai median
-dua tahun, yang paling bersih di daerah tropis. Area besar diambil per ubin agar
-tidak melewati batas memori Earth Engine.
+**Menjawab:** apakah angka dari skenario lain masuk akal bagi mata. Satu komposit
+median per tahun, dengan tahun tertera di bingkai, disatukan menjadi MP4 (butuh
+`ffmpeg`).
 
 ```{python}
 #| output: false
-tl = ec.run("timelapse", out_dir="timelapse-sagea", lat=0.4874, lon=128.0684,
-            radius=4, sensor="s2", start_year=2019, window_years=1)
+tl = ec.run("timelapse", out_dir="timelapse-sagea",
+            lat=0.4874, lon=128.0684, radius=4,
+            sensor="s2", start_year=2019, window_years=1)
 ```
 
 ```{python}
 #| label: fig-timelapse
 #| fig-cap: "Bingkai pertama dan terakhir timelapse Sentinel-2 di sekitar Danau Sagea."
 import glob, os
-import matplotlib.pyplot as plt
-import matplotlib.image as mpimg
 
-bingkai = sorted(glob.glob(os.path.join(tl.run_dir, "**", "*.png"), recursive=True))
-fig, axes = plt.subplots(1, 2, figsize=(10, 5))
-for ax, f in zip(axes, [bingkai[0], bingkai[-1]]):
-    ax.imshow(mpimg.imread(f))
-    ax.set_title(os.path.basename(f), fontsize=9)
+bingkai = sorted(glob.glob(os.path.join(tl.run_dir, "**", "*.png"),
+                           recursive=True))
+fig, axes = plt.subplots(1, 2, figsize=(7, 3.7), dpi=170)
+for ax, b in zip(axes, [bingkai[0], bingkai[-1]]):
+    ax.imshow(plt.imread(b))
+    ax.set_title(os.path.basename(b), fontsize=11)
     ax.axis("off")
 plt.tight_layout()
 ```
 
-Timelapse tidak menghitung apa pun; gunanya untuk melihat apakah angka dari
-skenario lain masuk akal, dan untuk menunjukkannya kepada orang lain. Videonya ada
-di folder yang sama (`*.mp4`).
+**Batasnya:** timelapse tidak menghitung apa pun. `window_years=2` (bawaan) memakai
+median dua tahun, yang paling bersih di daerah tropis; area besar diambil per ubin agar
+tidak melewati batas memori Earth Engine.
+
+## Latihan
+
+::: {.coba}
+1. ★ Ulangi Langkah 5 dengan `drop_thr=0.3` dan `out_dir="riwayat-kalteng-ketat"`.
+   Sebelum menjalankannya, tebak: total kehilangan akan naik atau turun?
+2. ★★ Buang periode 2010 dari daftar `periode`, lalu jalankan lagi ke folder baru.
+   Ke mana perginya kehilangan yang tadinya tercatat di sana? Apakah totalnya tetap?
+3. ★★★ Seorang rekan membaca @fig-forest-peta dan menulis: "Lebih dari 85% hutan di
+   kotak ini masih utuh sejak 1990." Tulis satu paragraf tanggapan yang adil: apa yang
+   didukung datanya, apa yang tidak, dan bukti apa yang Anda minta.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- `sensor="landsat"` membawa Anda mundur sampai 1980-an, dengan piksel 30 m dan
+  jendela waktu yang lebih lebar.
+- Periksa jumlah pengamatan cerah sebelum membaca peta mana pun.
+- `deforestation` menjawab perubahan *neto*; `forest-history` menjawab *pernah hilang,
+  dan kapan*.
+- Di `forest_loss.tif`, nilai 0 adalah kelas sungguhan. Lepaskan tanda NoData-nya di
+  QGIS.
+- **Batas yang harus diingat:** keduanya mengukur kehijauan. "Masih hutan" di peta ini
+  bisa saja kebun.
+:::
+
+Bab berikutnya kembali ke Konawe Utara dan memperkecil pertanyaannya: bukan lagi berapa
+persen, melainkan petak yang mana, seluas apa, dan sejak kapan.
