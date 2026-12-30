@@ -137,6 +137,16 @@ def clearest(items, n):
     return [it for it in items if it.datetime.date() in keep]
 
 
+def _resampling(class_band):
+    """Bilinear for measurements, nearest for the cloud-class band.
+
+    SCL holds class numbers and qa_pixel holds bit flags. Interpolating them
+    invents values: between cloud (9) and vegetation (4) lies water (6), which
+    then passes as clear sky.
+    """
+    return {class_band: "nearest", "*": "bilinear"}
+
+
 def _s2_median(bbox, start, end, bands, geobox=None):
     """Cloud-masked median Sentinel-2 composite. Returns (dataset, count, geobox)."""
     import odc.stac
@@ -150,7 +160,7 @@ def _s2_median(bbox, start, end, bands, geobox=None):
     if S2_MAX_SCENES:
         items = clearest(items, S2_MAX_SCENES)
     load_kw = dict(bands=list(bands) + ["SCL"], groupby="solar_day",
-                   chunks={"x": 2048, "y": 2048}, resampling="bilinear")
+                   chunks={"x": 2048, "y": 2048}, resampling=_resampling("SCL"))
     if geobox is not None:
         ds = odc.stac.load(items, geobox=geobox, **load_kw)
     else:
@@ -182,7 +192,7 @@ def _landsat_median(bbox, start, end, geobox=None):
         return None, 0, geobox
     bands = ["green", "red", "nir08", "swir16", "swir22", "lwir11", "qa_pixel"]
     load_kw = dict(bands=bands, groupby="solar_day",
-                   chunks={"x": 2048, "y": 2048}, resampling="bilinear")
+                   chunks={"x": 2048, "y": 2048}, resampling=_resampling("qa_pixel"))
     if geobox is not None:
         ds = odc.stac.load(items, geobox=geobox, **load_kw)
     else:
@@ -216,7 +226,7 @@ def _l_sr_median(bbox, start, end, geobox=None):
         return None, 0, geobox
     bands = ["green", "red", "nir08", "swir16", "swir22", "qa_pixel"]
     load_kw = dict(bands=bands, groupby="solar_day",
-                   chunks={"x": 2048, "y": 2048}, resampling="bilinear")
+                   chunks={"x": 2048, "y": 2048}, resampling=_resampling("qa_pixel"))
     if geobox is not None:
         ds = odc.stac.load(items, geobox=geobox, **load_kw)
     else:
@@ -551,7 +561,8 @@ def run_mining(bbox, params):
                        "periods": [list(p) for p in periods]},
              "ndvi": ndvi["stats"]}
     return {"products": [sirad] + ndvi["products"], "stats": stats,
-            "interpretation": "SIRAD biru = ekspansi baru; peta NDVI merah = hilangnya vegetasi."}
+            "interpretation": ("NDVI merah = vegetasi hilang (tambang, ladang, dll.). "
+                               "SIRAD biru = VH naik, bukan tanda bukaan baru.")}
 
 
 def _slope_deg(bbox, geobox):

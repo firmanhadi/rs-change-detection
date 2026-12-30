@@ -187,7 +187,8 @@ def run_sirad(aoi, p):
                "tif": sirad.visualize(**vis), "scale": 10}
     return {"products": [product], "stats": stats,
             "interpretation": ("SIRAD RGB: R=periode-1, G=periode-2, B=periode-3. "
-                               "Biru = aktivitas baru hanya di periode terakhir.")}
+                               "Biru = backscatter VH lebih tinggi hanya di periode terakhir; "
+                               "bukan tanda bukaan lahan, yang justru menggelap di VH.")}
 
 
 def run_imagery(aoi, p):
@@ -276,8 +277,8 @@ def run_mining(aoi, p):
         "NDVI", "loss", -0.15, -0.30, preview=p.get("preview", True))
     res["products"] += ndvi_res["products"]
     res["stats"] = {"sirad": res["stats"], "ndvi": ndvi_res["stats"]}
-    res["interpretation"] = ("SIRAD biru = ekspansi baru; peta NDVI merah = "
-                             "hilangnya vegetasi (bukaan tambang).")
+    res["interpretation"] = ("NDVI merah = vegetasi hilang (tambang, ladang, dll.). "
+                             "SIRAD biru = VH naik, bukan tanda bukaan baru.")
     return res
 
 
@@ -557,7 +558,7 @@ SCENARIOS = {
         "sirad_periods": [("2024-01-01", "2024-12-31"),
                           ("2025-01-01", "2025-12-31"),
                           ("2026-01-01", "2026-06-30")],
-        "interpretation": "SIRAD biru + NDVI merah = ekspansi tambang baru.",
+        "interpretation": "NDVI merah = vegetasi hilang; SIRAD biru = VH naik, bukan bukaan baru.",
     },
     "new-openings": {
         "label": "New openings — ground stripped since a baseline, patch by patch, "

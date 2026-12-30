@@ -350,9 +350,14 @@ def _period_keys(meta):
     Each carries its dates when the run recorded them -- SIRAD as `periods`
     (under stats['sirad'] for mining), urban-trend as `epochs` -- so the
     reader knows WHEN red, green and blue are, not just that they differ.
+
+    Blue means something different in each: in the NDBI trend it is new
+    built-up, but in SIRAD only that VH rose. Freshly stripped ground gets
+    darker in VH, so blue there must not be labelled as new activity.
     """
     s = meta.get("stats", {})
     leg = s.get("sirad", s)
+    is_sirad = "sirad" in s or str(s.get("method", "")).startswith("SIRAD")
     periods = leg.get("periods") or leg.get("epochs") or []
     keys = []
     for i, colour in enumerate(("#ff0000", "#00ff00", "#0000ff")):
@@ -360,7 +365,7 @@ def _period_keys(meta):
         if len(periods) == 3:
             txt += f" · {_span(*periods[i])}"
         if i == 2:
-            txt += " (biru = aktivitas baru)"
+            txt += " (biru = VH naik)" if is_sirad else " (biru = aktivitas baru)"
         keys.append((colour, txt))
     return keys
 
@@ -484,8 +489,8 @@ def find_pair(metas):
 def render_pair_map(rgb_meta, change_meta, out_base, basemap="osm"):
     """Radar and optical change side by side, on one A4 sheet.
 
-    Same extent, same grid, so a patch that is blue in SIRAD (new activity) can
-    be checked against the same patch in ΔNDVI (vegetation lost) by eye, without
+    Same extent, same grid, so a patch that changed colour in SIRAD can be
+    checked against the same patch in ΔNDVI (vegetation lost) by eye, without
     flipping between two sheets. Writes PDF + PNG.
     """
     fig = plt.figure(figsize=A4_LANDSCAPE, dpi=150)

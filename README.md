@@ -1077,16 +1077,26 @@ ada di [`mapmaker.py`](mapmaker.py)
 
 ### Temuan Utama
 
-Empat sumber data independen menunjuk pada kesimpulan yang sama: tambang beroperasi **tanpa izin, di atas tanah tanpa hak.**
+Citra satelit dan catatan legal menunjuk pada kesimpulan yang sama: tambang beroperasi **tanpa izin, di atas tanah tanpa hak.**
 
 | Metode | Sumber Data | Temuan |
 |--------|-------------|--------|
 | Citra optik | Sentinel-2 (true color) | Bukaan lahan tambang tampak jelas, tutupan awan <1% |
-| Radar deret waktu | Sentinel-1 → **SIRAD** | Aktivitas **berlanjut setelah penggerebekan polisi Maret 2026** |
-| Optik resolusi tinggi | PlanetScope (3 m) | NDVI 0.862 → 0.793 (**ΔNDVI −0.068**); 24.7% area terdampak, 9.2% kerusakan berat |
+| Bukaan baru per petak | Sentinel-2 → `new-openings` | Bukaan mirip tambang **berlanjut setelah penggerebekan polisi Maret 2026**: ±7 ha yang masih hijau pada April sudah terbuka pada Mei–Juni, lalu 15,8 ha lagi pada Juli–Desember 2026 (kotak 6 × 6 km) |
+| Radar | Sentinel-1 (VH) | Backscatter turun jelas (≥1,5 dB) pada 83% luas bukaan mirip tambang Juli–Desember, sejalan dengan hilangnya vegetasi |
 | Catatan legal | BHUMI, MODI | **Tidak ada hak tanah, tidak ada IUP** di lokasi tambang |
 
 **Zona Tambang Utara:** `0.6784°N, 109.0836°E`, radius 1.5 km.
+
+> **Koreksi (30 Desember 2026).** Dua klaim versi sebelumnya ditarik; video dan
+> narasinya masih memuat versi lama.
+>
+> 1. **SIRAD biru bukan bukti tambang baru.** Tanah yang baru dibuka justru menjadi lebih
+>    *gelap* di radar VH, dan tidak satu pun piksel yang jelas biru merupakan bukaan baru.
+>    Bahwa bukaan berlanjut setelah penggerebekan kini didasarkan pada Sentinel-2.
+> 2. **Angka PlanetScope (NDVI 0,862 → 0,793; 24,7%; 9,2%) tidak dapat diandalkan.** Skrip
+>    membaca band 3 (hijau) sebagai merah pada citra 8-band; yang benar band 6. Skrip sudah
+>    diperbaiki, tetapi angkanya belum dihitung ulang karena citra aslinya tidak tersedia.
 
 ### Rantai bukti legal
 
@@ -1126,11 +1136,14 @@ Karena radar menembus awan, deret waktu tidak terputus oleh tutupan awan. Interp
 
 | Warna | Arti |
 |-------|------|
-| Putih/abu | Aktivitas di semua periode (berlangsung terus) |
-| Merah | Hanya 2024 (berhenti) |
-| Kuning | 2024 + 2025 |
-| Cyan | 2025 + 2026 (lebih baru) |
-| **Biru** | **Hanya 2026 — bukti kunci: tambang berlanjut setelah penggerebekan** |
+| Putih/abu | Serupa di semua periode |
+| Merah | Lebih tinggi pada 2024 |
+| Kuning | Lebih tinggi pada 2024 dan 2025 |
+| Cyan | Lebih tinggi pada 2025 dan 2026 |
+| Biru | Backscatter lebih tinggi pada 2026 saja. **Bukan** penanda bukaan baru: tanah yang baru dibuka menggelap di VH |
+
+Warna menunjukkan periode mana yang backscatter-nya lebih tinggi, bukan jenis aktivitasnya.
+Untuk mencari bukaan baru, pakai [`new-openings`](#bukaan-baru-per-petak--new-openings).
 
 ---
 

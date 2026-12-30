@@ -9,7 +9,9 @@ Builds an RGB composite of mean VH backscatter from three periods:
     Green = 2025
     Blue  = Mar-Jun 2026 (post police raid)
 
-Bright blue => new activity in 2026 (mining continued after the arrest).
+Blue => VH backscatter higher in 2026 only. That is NOT evidence of new mining:
+freshly stripped ground gets darker in VH. To find new openings, run
+`earthchange -s new-openings`.
 
 Setup (one time):
     pip install earthengine-api requests
@@ -212,11 +214,13 @@ def main():
     p1, p2, p3 = (f"{s}..{e}" for (s, e) in periods.values())
     print("\n=== Interpretation ===")
     print(f"  R = period 1 ({p1}),  G = period 2 ({p2}),  B = period 3 ({p3})")
-    print("White/Gray = activity in all periods (ongoing)")
-    print("Red        = period 1 only (stopped)")
-    print("Yellow     = periods 1 + 2 (not 3)")
-    print("Cyan       = periods 2 + 3 (newer)")
-    print("Blue       = period 3 ONLY (new activity — KEY EVIDENCE)")
+    print("Colours show which period had the higher VH backscatter, not what happened.")
+    print("White/Gray = similar in all periods")
+    print("Red        = higher in period 1")
+    print("Yellow     = higher in periods 1 + 2")
+    print("Cyan       = higher in periods 2 + 3")
+    print("Blue       = higher in period 3 only (NOT a sign of new clearing,")
+    print("             which gets darker in VH)")
 
 
 if __name__ == "__main__":

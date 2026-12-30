@@ -5,16 +5,16 @@ PlanetScope NDVI Change Detection for Capkala Mining Zone.
 Computes NDVI from pre/post PlanetScope imagery (3m resolution).
 Quantifies vegetation loss due to mining expansion.
 
-Input:  data/planetscope_pre.tif  (4-band, NIR=band 4)
-        data/planetscope_post.tif (8-band, NIR=band 8)
+Input:  data/planetscope_pre.tif  (4-band: red = band 3, NIR = band 4)
+        data/planetscope_post.tif (8-band: red = band 6, NIR = band 8)
+        Either image may be 4-band or 8-band; the bands follow the band count.
 Output: data/planetscope_ndvi_change.png
         data/planetscope_stats.json
 
-Results:
-  NDVI pre:  0.862 → post: 0.793
-  dNDVI: -0.068
-  Area affected: 24.7%
-  Severe loss: 9.2%
+Correction, 30 Dec 2026: this script used to read band 3 as red in 8-band images.
+Band 3 there is green (green_i), so the figures it gave for Capkala (NDVI 0.862 to
+0.793, 24.7 % affected, 9.2 % severe) are withdrawn. Rerun it on the original
+scenes to get valid ones.
 """
 
 import os, json, sys
@@ -66,22 +66,26 @@ def compute_ndvi(nir_band, red_band):
     return ndvi
 
 
-def load_planetscope(path, nir_idx, red_idx=0):
-    """Load PlanetScope GeoTIFF."""
+def red_nir_bands(count):
+    """(red, NIR) band numbers, from 1, for a PlanetScope image.
+
+    4-band: blue, green, red, NIR.
+    8-band: coastal blue, blue, green_i, green, yellow, red, red edge, NIR.
+    """
+    try:
+        return {4: (3, 4), 8: (6, 8)}[count]
+    except KeyError:
+        raise SystemExit(f"Expected a 4-band or 8-band PlanetScope image, got {count} bands.")
+
+
+def load_planetscope(path):
+    """Red, NIR and the raster profile of a PlanetScope GeoTIFF."""
     with rasterio.open(path) as src:
         print(f"  {os.path.basename(path)}: {src.count} bands, {src.width}x{src.height}")
         
-        nir = src.read(nir_idx + 1).astype(float)
-        # PlanetScope band order varies. Common: B1=Blue, B2=Green, B3=Red, B4=NIR
-        # For 8-band: B5=RedEdge, B6=RedEdge, B7=RedEdge, B8=NIR
-        # Try to find Red band
-        if nir_idx == 3:  # 4-band
-            red = src.read(3).astype(float)  # Band 3 = Red
-        elif nir_idx == 7:  # 8-band
-            red = src.read(3).astype(float)  # Band 3 = Red in 8-band
-        else:
-            red = src.read(red_idx + 1).astype(float)
-        
+        red_band, nir_band = red_nir_bands(src.count)
+        red = src.read(red_band).astype(float)
+        nir = src.read(nir_band).astype(float)
         profile = src.profile
     
     return nir, red, profile
@@ -104,11 +108,11 @@ def main():
         sys.exit(1)
     
     # Load imagery
-    print("Loading pre-event imagery (4-band: NIR=band 4)...")
-    nir_pre, red_pre, profile = load_planetscope(PRE_PATH, nir_idx=3)
+    print("Loading pre-event imagery...")
+    nir_pre, red_pre, profile = load_planetscope(PRE_PATH)
     
-    print("Loading post-event imagery (8-band: NIR=band 8)...")
-    nir_post, red_post, _ = load_planetscope(POST_PATH, nir_idx=7)
+    print("Loading post-event imagery...")
+    nir_post, red_post, _ = load_planetscope(POST_PATH)
     
     # Ensure same dimensions
     if nir_pre.shape != nir_post.shape:
@@ -116,11 +120,12 @@ def main():
         print("Resampling post to match pre...")
         from rasterio.enums import Resampling
         with rasterio.open(POST_PATH) as src:
+            red_band, nir_band = red_nir_bands(src.count)
             nir_post = src.read(
-                8, out_shape=nir_pre.shape, resampling=Resampling.bilinear
+                nir_band, out_shape=nir_pre.shape, resampling=Resampling.bilinear
             ).astype(float)
             red_post = src.read(
-                3, out_shape=nir_pre.shape, resampling=Resampling.bilinear
+                red_band, out_shape=nir_pre.shape, resampling=Resampling.bilinear
             ).astype(float)
     
     # Compute NDVI

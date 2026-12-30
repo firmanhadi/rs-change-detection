@@ -110,15 +110,23 @@ def test_sirad_legend_dates_each_colour():
         ["2026-03-01", "2026-06-30"]]}}
     keys = [t for _, t in _period_keys({"stats": stats})]
     assert keys == ["Periode 1 · 2024", "Periode 2 · 2025",
-                    "Periode 3 · Mar–Jun 2026 (biru = aktivitas baru)"]
+                    "Periode 3 · Mar–Jun 2026 (biru = VH naik)"]
 
 
 def test_urban_trend_epochs_date_the_legend_too():
     stats = {"epochs": [["2019-01-01", "2019-12-31"], ["2021-01-01", "2021-12-31"],
                         ["2023-01-01", "2023-12-31"]]}
-    assert _period_keys({"stats": stats})[0][1] == "Periode 1 · 2019"
+    keys = _period_keys({"stats": stats})
+    assert keys[0][1] == "Periode 1 · 2019"
+    # unlike SIRAD, blue here really is new growth
+    assert keys[2][1] == "Periode 3 · 2023 (biru = aktivitas baru)"
+
+
+def test_standalone_sirad_does_not_call_blue_new_activity():
+    keys = _period_keys({"stats": {"method": "SIRAD"}})
+    assert keys[2][1] == "Periode 3 (biru = VH naik)"
 
 
 def test_legend_without_recorded_periods_is_undated_not_wrong():
     keys = [t for _, t in _period_keys({"stats": MINING_STATS})]   # no periods
-    assert keys == ["Periode 1", "Periode 2", "Periode 3 (biru = aktivitas baru)"]
+    assert keys == ["Periode 1", "Periode 2", "Periode 3 (biru = VH naik)"]
