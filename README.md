@@ -200,7 +200,7 @@ gratis), atau `--site NAMA`.
 | `imagery` | Citra saja: GeoTIFF reflektansi 6 band + pratinjau warna alami & SWIR. `--date` satu tanggal atau `START:END` untuk komposit | Sentinel-2 / Landsat |
 | `deforestation` | Kehilangan NDVI (ΔNDVI < ambang) | Sentinel-2 |
 | `mining` | SIRAD radar temporal **+** kehilangan NDVI | Sentinel-1 + S2 |
-| `new-openings` | Bukaan baru per petak: hijau pada `--pre`, terbuka pada dua pengamatan jelas terakhir; mirip tambang vs bukaan lain, lengkap dengan tanggal → satu lembar peta + GeoJSON + CSV | Sentinel-2 + S1 |
+| `new-openings` | Bukaan baru per petak: hijau pada `--pre`, terbuka pada dua pengamatan jelas terakhir; mirip tambang vs bukaan lain, lengkap dengan tanggal → satu lembar peta (PNG + PDF) + GeoJSON + CSV | Sentinel-2 + S1 |
 | `urbanization` | Kenaikan NDBI (indeks terbangun) | Sentinel-2 |
 | `urban-trend` | Timing built-up 3 epoch → komposit RGB | Landsat 5, 8/9 |
 | `urban-history` | Built-up per **dekade sejak 1980** (GHSL + Landsat) + infografik | GHSL + Landsat |
@@ -654,7 +654,7 @@ earthchange -s new-openings --lat 0.6784 --lon 109.0836 --radius 3 -n Capkala \
 
 Hasil di folder run:
 
-- `new-openings_<nama>.png`: citra sebelum dengan garis setiap bukaan, dan sampai tiga
+- `new-openings_<nama>.png` dan `.pdf` (siap cetak): citra sebelum dengan garis setiap bukaan, dan sampai tiga
   lokasi terpenting diperbesar pada tiga tanggal (`--lang id|en|both`, `--title`, `--credit`)
 - `.geojson` dan `.csv`: tiap petak dengan luas, tanggal terakhir hijau, tanggal pertama
   terbuka, koordinat, dan perubahan radar VH

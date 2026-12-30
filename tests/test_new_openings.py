@@ -251,6 +251,7 @@ def test_files_are_written(scene, tmp_path, empty):
         assert abs(x - 109.08) < .02 and abs(y - 0.68) < .02
     no.draw(str(tmp_path / "x.png"), stack, ok, DATES, is_pre, classes, stats, "Uji", PRE, POST)
     assert (tmp_path / "x.png").stat().st_size > 10_000
+    assert (tmp_path / "x.pdf").read_bytes().startswith(b"%PDF")
 
 
 @pytest.mark.parametrize("kw,words", [

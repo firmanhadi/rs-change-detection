@@ -25,7 +25,7 @@ Method
 What it cannot say: who is digging, whether they hold a permit, or what the
 material is. Outlines are 10 m pixels, so a patch under ~0.1 ha is a hint.
 
-Outputs: new-openings_<name>.png, .geojson, .csv, .tif (1 = pit-like, 2 = other
+Outputs: new-openings_<name>.png and .pdf (the sheet), .geojson, .csv, .tif (1 = pit-like, 2 = other
 clearing, 0 = tested and unchanged, 255 = not tested) and stats.json.
 Backends: gee (Cloud Score+ masks) or mpc (Sentinel-2 scene classification).
 """
@@ -542,7 +542,11 @@ def write_vectors(base, labels, patches, grid):
 
 def draw(path, stack, ok, dates, is_pre, classes, stats, name, pre, post, lang="id",
          title=None, credit=None, radar=True):
-    """The sheet: the site before with every opening outlined, and close-ups."""
+    """The sheet: the site before with every opening outlined, and close-ups.
+
+    Written to `path` (.png) and beside it as .pdf, where the outlines and text
+    stay sharp at any print size.
+    """
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -627,6 +631,8 @@ def draw(path, stack, ok, dates, is_pre, classes, stats, name, pre, post, lang="
     fig.text(fx(.02), .018, t["foot"].format(s1=t["s1"] if radar else "",
              credit=t["credit"].format(c=credit) if credit else ""), fontsize=small, wrap=True)
     fig.savefig(path, dpi=125)
+    with plt.rc_context({"pdf.fonttype": 42}):              # real, searchable text
+        fig.savefig(os.path.splitext(path)[0] + ".pdf")
     plt.close(fig)
     return shown
 
