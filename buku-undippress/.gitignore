@@ -4,3 +4,6 @@
 /bab/*_files/
 /index_files/
 **/*.quarto_ipynb
+# Surat UNDIP Press memuat NIK dan alamat: jangan pernah dikomit.
+/undip-press/
+/_ebook/

@@ -79,6 +79,8 @@ grok_understand.md
 .Rhistory
 .RData
 .Rproj.user/
+# RStudio environment for the book projects: machine-specific paths
+.Renviron
 
 # private research plan (kept local; output/RESEARCH_PLAN.md links to it)
 docs/RESEARCH_PLAN.md
