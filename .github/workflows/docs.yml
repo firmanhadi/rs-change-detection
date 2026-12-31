@@ -52,7 +52,13 @@ jobs:
       - name: Install the book's fonts (IBM Plex)
         # buku/_gaya-pdf.tex falls back to other fonts without an error when
         # Plex is missing, so stop here rather than publish a different PDF.
+        # Quarto installs TinyTeX under ~/.TinyTeX and does not put it on PATH
+        # for later steps, so find its tlmgr first.
         run: |
+          TLBIN="$(dirname "$(find "$HOME/.TinyTeX" "$HOME/bin" /opt -name tlmgr 2>/dev/null | head -n 1)")"
+          echo "TinyTeX bin: $TLBIN"
+          export PATH="$TLBIN:$PATH"
+          tlmgr update --self    # the bundled tlmgr is older than the package repository
           tlmgr install plex
           kpsewhich IBMPlexSerif-Regular.otf IBMPlexSans-Regular.otf IBMPlexMono-Regular.otf
 
