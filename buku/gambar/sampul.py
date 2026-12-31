@@ -138,7 +138,7 @@ t.text(
 t.text(
     0.095,
     0.095,
-    "Firman Hadi",
+    "Firman Hadi  ·  L.M. Sabri  ·  Y. Wahyuddin",
     color=PUTIH,
     fontsize=13,
     fontweight="medium",

@@ -46,16 +46,87 @@ web. Yang berbeda hanya format cetaknya:
 | `biografi-penulis.qmd`, `foto-penulis/` | biografi singkat penulis |
 | `daftar-pendek.lua` | Daftar Gambar memuat kalimat pertama tiap keterangan saja |
 | `tabel-muat.lua` | tabel lebar melipat di dalam halaman 15,5 cm |
+| `sampul/` | sampul cetak: `buat_sampul.py` dan hasilnya; `gabung.py` menyatukannya dengan isi buku |
+| `buku-undippress.Rproj` | proyek RStudio (lihat "Menyunting di RStudio") |
 | `index.qmd`, `bab/*.qmd`, `gambar`, `hasil`, `referensi.bib`, `kotak.lua`, `tabset-pdf.lua`, `_gaya-pdf.tex` | **symlink** ke `../buku` |
-| `_freeze/`, `_book/` | salinan hasil eksekusi dan keluaran; tidak dikomit |
+| `_freeze/`, `_book/`, `_ebook/` | salinan hasil eksekusi dan keluaran; tidak dikomit |
+
+## Sampul cetak
+
+```bash
+python buku-undippress/sampul/buat_sampul.py    # perlu rasterio, matplotlib, Pillow, lualatex
+```
+
+Menghasilkan satu lembar **belakang + punggung + depan** mengikuti *TEMPLATE COVER BUKU*
+UNDIP Press: 343 × 236 mm, yaitu 2 × 155 mm ditambah punggung 27 mm dan *bleed* 3 mm di
+keempat sisi.
+
+| Berkas | Keterangan |
+|---|---|
+| `sampul/sampul-penuh-cetak.pdf` | lembar utuh untuk percetakan (dengan *bleed*, tanpa tanda potong) |
+| `sampul/sampul-depan.pdf`, `sampul/sampul-belakang.pdf` | tiap sisi saja, 155 × 230 mm |
+| `sampul/pratinjau.png` | pratinjau dengan garis potong (merah) dan garis lipat (biru) |
+| `sampul/blok-penerbit-templat.png` | blok penerbit (logo UNDIP Press, IKAPI, APPTI, alamat) dari templat |
+
+Tiga hal diatur di bagian atas `buat_sampul.py`:
+
+- `HALAMAN` dan `MM_PER_LEMBAR` menentukan **tebal punggung**. Angka 27 mm untuk 555 halaman
+  memakai perbandingan yang sama dengan sampul *Quarto untuk Skripsi* (12 mm untuk 249
+  halaman). Tebal sebenarnya bergantung pada kertas isi: **tanyakan ke percetakan**.
+- `ISBN` kini masih `978-623-417-XXX-X`.
+- `BARCODE`: isi dengan berkas gambar barcode dari UNDIP Press; selama `None`, tempatnya
+  berupa kotak bergaris putus-putus.
+
+Warna berupa RGB; percetakan yang mengubahnya ke CMYK.
+
+## Buku dengan sampul (edisi elektronik)
+
+```bash
+python buku-undippress/sampul/gabung.py     # perlu pypdf
+# -> _ebook/Deteksi-Perubahan-dengan-Citra-Satelit.pdf
+```
+
+Menggabungkan **sampul depan + PDF cetak + sampul belakang** menjadi satu PDF. Isinya
+diambil apa adanya dari `_book/`, jadi tata letak dan nomor halamannya sama persis dengan
+PDF cetak; tautan, bookmark, dan label halaman (i, ii, ... lalu 1, 2, ...) ikut dibawa.
+Render PDF cetak dan buat sampulnya lebih dulu. PDF cetak di `_book/` tetap tanpa sampul,
+karena percetakan mencetak sampul terpisah.
+
+Sampul sengaja tidak disisipkan saat render (seperti di versi web): cara itu menggeser satu
+baris tabel di prakata dan menambah satu halaman depan, sehingga jumlah halamannya tidak
+lagi sama dengan PDF cetak.
+
+## Menyunting di RStudio
+
+Buka `buku-undippress.Rproj` (versi cetak) atau `../buku/buku.Rproj` (versi web). Naskah
+bab adalah berkas yang sama, jadi suntingan di salah satu proyek muncul di keduanya. Tombol
+**Render** merender bab yang sedang dibuka; tab **Build → Render Book** merender seluruh
+buku.
+
+RStudio tidak membaca pengaturan terminal, jadi Python yang dipakai ditentukan lewat
+`../buku/.Renviron` (di sini berupa symlink). Berkas itu **tidak dikomit** karena isinya
+jalur di komputer masing-masing. Contoh isinya:
+
+```
+QUARTO_PYTHON=/Users/nama/miniforge3/bin/python
+RETICULATE_PYTHON=/Users/nama/miniforge3/bin/python
+PROJ_DATA=/Users/nama/miniforge3/share/proj
+GDAL_DATA=/Users/nama/miniforge3/share/gdal
+```
+
+Mengubah sel Python di sebuah bab membuat bab itu dijalankan ulang, dan `../buku/_freeze`
+perlu dikomit lagi. Mengubah teks saja tidak menjalankan apa pun.
 
 ## Yang masih perlu difinalkan
 
 - **ISBN** di `undip-copyright.tex` (dari UNDIP Press; kini `978-623-417-XXX-X`).
-- **Tahun terbit**: `\tahunterbit` di `undip-gaya.tex` masih 2026. Ganti bila ISBN terbit pada 2027.
+- **Tahun terbit**: `\tahunterbit` di `undip-gaya.tex` kini 2027. Samakan dengan tahun ISBN terbit.
 - **Kata Pengantar** (ditulis pihak lain) bila ada.
 - **Lisensi**: halaman identitas memakai CC BY-NC-SA 4.0 untuk teks dan MIT untuk kode,
   sama dengan versi web. Bila lisensinya diganti, ubah di sini dan di `../buku/index.qmd`.
-- **Sampul** (dengan barcode ISBN) dan **berkas administrasi** (surat keaslian karya,
-  surat distribusi *open access* atau penjualan, identitas buku): templatnya ada di
-  `thesis-with-quarto/undip-press/`; lihat `ISIAN-FORMULIR.md` di sana.
+- **Sampul**: ISBN, barcode, dan tebal punggung (lihat "Sampul cetak" di atas).
+- **Berkas administrasi** (surat keaslian karya, surat distribusi *open access*, identitas
+  buku): sudah diisi di `undip-press/`, folder yang **tidak dikomit** karena memuat NIK dan
+  alamat. Templat kosongnya ada di `thesis-with-quarto/undip-press/`; lihat
+  `ISIAN-FORMULIR.md` di sana. Jumlah halaman, ISBN, dan tahun di *Identitas Buku* harus
+  sama dengan halaman hak cipta di PDF.

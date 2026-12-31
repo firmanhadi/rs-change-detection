@@ -17,6 +17,8 @@ book:
   subtitle: "Panduan praktis `earthchange` dengan Python untuk kasus-kasus Indonesia"
   author:
     - "Firman Hadi"
+    - "L.M. Sabri"
+    - "Y. Wahyuddin"
   date: today
   date-format: "YYYY"
   language: id
