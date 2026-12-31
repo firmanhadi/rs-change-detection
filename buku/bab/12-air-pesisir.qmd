@@ -9,81 +9,487 @@ jupyter: python3
 import _siapkan
 ```
 
-```{python}
-import earthchange as ec
-from IPython.display import Image
-```
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
 
-## `flood` — genangan SAR
+- memilih dua jendela waktu untuk `flood` dari tanggal kejadian, dan memastikan
+  satelit benar-benar lewat di dalamnya;
+- membaca peta genangan radar, lalu mengukur tingkat alarm palsunya sendiri;
+- memetakan perubahan air permukaan dengan `water`, tanpa tertipu oleh musim;
+- memilih `disturbance` ketika airnya sudah surut atau medannya bergunung.
 
-Radar Sentinel-1 menembus awan, sehingga banjir tetap terpetakan pada puncaknya,
-justru saat citra optik tak berguna. Contoh: banjir besar Sindh, Pakistan, 2022.
+**Yang Anda perlukan:** Earth Engine yang sudah berjalan (@sec-earth-engine).
+**Waktu:** kira-kira 90 menit, sebagian menunggu run `water`.
+:::
 
-```{python}
-#| output: false
-banjir = ec.run("flood", out_dir="banjir-sindh", lat=27.2, lon=68.3, map=True,
-                pre="2022-07-01:2022-07-25", post="2022-08-20:2022-09-10")
-```
+Rabu malam, 13 Maret 2024, hujan deras membuat sungai-sungai di Kabupaten Demak meluap;
+dua hari kemudian [25 desa dan kelurahan sudah terdampak
+banjir](https://www.antaranews.com/berita/4010976/25-desa-kelurahan-di-kabupaten-demak-terdampak-banjir).
+Minggu, 17 Maret, sekitar pukul 02.20 WIB, tanggul Sungai Wulan di Desa Ketanjung
+[kembali
+jebol](https://www.antaranews.com/berita/4013802/tanggul-sungai-wulan-kabupaten-demak-kembali-jebol).
+Lubangnya [baru tertutup pada Kamis malam, 21
+Maret](https://jateng.antaranews.com/berita/528036/tanggul-kiri-sungai-wulan-yang-jebol-berhasil-ditutup).
+Dari sana datang pertanyaan pertama bab ini: **di mana airnya menggenang?** Pertanyaan
+kedua datang dari pesisir kabupaten yang sama, yang berubah pelan selama bertahun-tahun:
+**di mana air bertambah sejak 2017?**
 
-```{python}
-#| label: fig-flood-sindh
-#| fig-cap: "Genangan Sentinel-1 di Sindh, Pakistan: lintasan akhir Juli dibanding akhir Agustus–awal September 2022."
-r = banjir.stats["results"]
-print(f"Lintasan sebelum {r['date_pre']}, sesudah {r['date_post']} (orbit {r['relative_orbit']})")
-print(f"Tergenang baru: {r['pct_flooded']:.1f}% wilayah · air permanen: {r['pct_permanent_water']:.1f}%")
-Image(banjir.find("*_map.png"))
-```
+Keduanya soal air, tetapi waktunya berbeda sama sekali: yang satu hitungan hari, yang
+lain hitungan tahun. Karena itu alatnya pun berbeda.
+
+## Langkah 1 — Ubah tanggal kejadian menjadi dua jendela {#sec-air-jendela}
+
+Untuk banjir kita memakai radar **Sentinel-1**. Mengapa bukan citra optik saja? Karena
+radar menembus awan. Genangan tetap terpetakan pada puncaknya, justru saat citra optik
+tak berguna.
+
+Harganya: satelitnya hanya lewat beberapa hari sekali. Jadi, sebelum menulis kode, kita
+susun dulu garis waktunya. Belum perlu laptop; kerjakan di kertas:
+
+1. Tulis kapan airnya **mulai naik**: 13 Maret malam. Ini bukan tanggal tanggul jebol,
+   dan bedanya akan menentukan di Langkah 6.
+2. Tulis kapan airnya mencapai puncak: tanggul jebol 17 Maret, tertutup 21 Maret malam.
+3. Buat jendela **sebelum**: dua minggu yang berakhir sebelum air mulai naik. Di sini 1
+   sampai 13 Maret.
+4. Buat jendela **sesudah**: mulai saat puncak, selesai tidak lama sesudah tanggul
+   tertutup. Di sini 17 sampai 24 Maret.
+
+Tanggal akhir pada Earth Engine **tidak ikut** dihitung. Jendela
+`2024-03-01:2024-03-13` berisi citra sampai 12 Maret, jadi malam hujan deras itu aman di
+luar jendela sebelum.
 
 ::: {.callout-important}
 ## Untuk banjir, jendela = rentang pencarian, bukan komposit
-Berbeda dari skenario optik, `flood` memilih **satu lintasan** dari tiap jendela
-(lintasan terbaru, orbit relatif sama). Buat jendela sempit (±2–4 minggu) agar
-berisi satu lintasan namun tidak jauh dari kejadian, dan atur `post` berakhir pada
-atau setelah puncak banjir, karena yang diambil adalah lintasan terbaru dalam
+Berbeda dari skenario optik, `flood` memilih **satu lintasan** dari tiap jendela:
+lintasan **terbaru**, dengan orbit relatif yang sama (@fig-pengantar-jendela). Komposit
+median sebulan akan menghapus genangan yang hanya bertahan beberapa hari.
+
+Buat jendela cukup lebar untuk memuat satu lintasan (sekitar 2–4 minggu bila
+jadwalnya belum Anda ketahui), tetapi jangan jauh dari kejadian. Atur `post` berakhir
+pada atau setelah puncak banjir, karena yang diambil adalah lintasan terbaru dalam
 jendela itu.
+:::
+
+## Langkah 2 — Jalankan flood untuk Demak {#sec-air-banjir}
+
+5. Buat notebook baru di folder `belajar-earthchange`, simpan sebagai
+   `air.ipynb`, lalu jalankan sel impor ini:
+
+```{python}
+import earthchange as ec
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import rasterio
+from IPython.display import Image
+```
+
+6. Jalankan analisisnya. Run ini selesai dalam satu dua menit, karena hanya dua citra
+   yang diolah:
+
+```{python}
+#| output: false
+banjir = ec.run("flood", out_dir="banjir-demak",
+                lat=-6.85, lon=110.79, radius=8, map=True,
+                pre="2024-03-01:2024-03-13",
+                post="2024-03-17:2024-03-24")
+```
+
+Pada `flood`, `pre` dan `post` wajib ditulis. Ia tidak bisa menebaknya untuk Anda, sebab
+tidak ada bawaan yang masuk akal untuk kejadian yang hanya Anda yang tahu tanggalnya.
+
+## Langkah 3 — Periksa tanggalnya sebelum petanya {#sec-air-tanggal}
+
+7. Tanyakan pada `stats.json` lintasan mana yang dipakai:
+
+```{python}
+r = banjir.stats["results"]
+print("Sebelum :", r["date_pre"])
+print("Sesudah :", r["date_post"])
+print("Arah    :", r["orbit"])
+print("Orbit   :", r["relative_orbit"])
+```
+
+Citra sesudahnya diambil dua hari setelah tanggul jebol, ketika lubangnya masih terbuka.
+Itu yang kita mau. Hati-hati, tanggal yang jatuh sesudah air surut tidak menimbulkan
+galat apa pun. Petanya tetap keluar, dan tetap rapi, hanya saja ia tidak menjawab
+pertanyaan Anda.
+
+Angka orbitnya harus **satu**, bukan `mixed`. Dua citra dari orbit yang sama melihat
+tanah dari sudut yang sama, sehingga bedanya berasal dari permukaan, bukan dari arah
+pandang.
+
+::: {.macet}
+**`No Sentinel-1 orbit covers both windows`.** Satelit tidak lewat dua kali dengan arah
+yang sama di salah satu jendela. Lebarkan `pre` ke belakang dulu, misalnya menjadi
+sebulan. Jangan pernah melebarkannya melewati awal banjir; akibatnya ada di
+Langkah 6.
+
+**Kejadiannya baru kemarin.** Citranya mungkin belum masuk katalog Earth Engine. Coba
+lagi dua atau tiga hari kemudian.
+:::
+
+## Langkah 4 — Baca petanya
+
+8. Tampilkan peta dan angkanya:
+
+```{python}
+#| label: fig-flood-demak
+#| fig-cap: "Genangan baru di sekitar Sungai Wulan, Demak: Sentinel-1, 7 Maret dibanding 19 Maret 2024. Biru = air pada citra sesudah yang tidak ada pada citra sebelum."
+print(f"Tergenang baru : {r['pct_flooded']:.1f}% wilayah")
+print(f"Air permanen   : {r['pct_permanent_water']:.1f}% wilayah")
+Image(banjir.find("*_map.png"))
+```
+
+Yang diukur sebenarnya sederhana. Air tenang bekerja seperti cermin: ia memantulkan
+pulsa radar menjauh dari satelit, jadi tampak **gelap**. Piksel yang pantulannya
+(polarisasi VV) di bawah −16 dB dianggap air. Air yang sudah ada pada citra sebelum
+disebut *air permanen* dan dikeluarkan. Sisanya, bila menyambung paling sedikit delapan
+piksel, menjadi biru di peta.
+
+Sekarang baca @fig-flood-demak:
+
+- **Bentuknya.** Bidang-bidang biru besar dengan tepi lurus. Itu petak sawah yang
+  terendam rata, dan memang di sanalah air bertahan.
+- **Garis putih di antaranya.** Jalan, tanggul, dan deretan rumah. Sebagian memang lebih
+  tinggi daripada sawah. Sebagian lagi mungkin terendam tetapi tidak terbaca; alasannya
+  ada di bawah.
+- **Letaknya.** Biru muncul di beberapa bagian kotak, tidak hanya di dekat Ketanjung.
+  Peta ini tidak tahu dari mana airnya datang: hujan, luapan, dan tanggul jebol tampak
+  sama. Ia hanya tahu di mana permukaannya berubah menjadi air antara 7 dan 19 Maret.
+
+Tiga hal yang **tidak** terlihat di peta ini:
+
+- **Banjir di antara bangunan.** Dinding dan air bersama-sama memantulkan radar kembali
+  ke satelit, sehingga permukiman yang terendam justru bisa tampak terang.
+- **Air di bawah tajuk pohon.** Radar Sentinel-1 terhenti di daun.
+- **Kedalaman.** Biru berarti basah, bukan dalam.
+
+Lalu, desa mana saja yang tergenang? Peta di atas tidak memuat nama desa atau jalan.
+Untuk melihatnya, tumpuk GeoTIFF-nya di QGIS, dengan cara yang sudah Anda pakai di
+@sec-membaca-hasil-qgis:
+
+a. Pilih **Layer → Add Layer → Add Raster Layer…**. Pada **Raster dataset(s)**, pilih
+   berkas `flood_flood_*.tif` di folder `banjir-demak`, klik **Add**, lalu **Close**.
+b. Klik dua kali lapisannya, buka **Symbology**, dan ganti **Render type** menjadi
+   **Paletted/Unique values**. Klik **Classify**. Hanya muncul satu nilai, yaitu 1. Klik
+   dua kali kotak warnanya dan pilih biru.
+c. Buka **Transparency**, geser **Global Opacity** ke sekitar 60%, lalu klik **OK**.
+d. Di panel **Browser**, buka **XYZ Tiles** dan klik dua kali **OpenStreetMap**. Di panel
+   **Layers**, klik kanan lapisan itu dan pilih **Move to Bottom**.
+e. Perbesar dengan roda tetikus sampai nama desanya terbaca.
+
+![Genangan baru (biru, opacity 60%) di atas peta jalan. Ketanjung ada di sisi kanan, di sebelah timur sungai. Peta dasar: © kontributor OpenStreetMap.](../gambar/layar/12-01-qgis-banjir.png){#fig-layar-12-01 .layar fig-alt="Jendela QGIS: bidang-bidang biru luas menutupi sawah di antara jalan dan permukiman. Nama Karanganyar, Wonorejo, Ketanjung, dan Undaan Lor terbaca, dengan Kali Serang mengalir dari utara ke selatan di sisi kanan."}
+
+Sekarang nama desa terbaca di bawah warna biru (@fig-layar-12-01). Cari Desa Ketanjung
+dan sungai besar di sebelah baratnya, lalu bandingkan genangan di kedua sisi sungai itu.
+Jangan bingung kalau namanya lain: di OpenStreetMap, ruas ini bertulisan **Kali
+Serang**, bukan Sungai Wulan. Nama sungai memang bisa berbeda antar-ruas dan antarpeta.
+
+## Langkah 5 — Ukur alarm palsunya sendiri {#sec-air-kontrol}
+
+Demak penuh sawah, dan sawah yang baru diairi juga berupa air tenang. Jadi, berapa
+banyak biru yang muncul **tanpa** banjir? Tidak perlu menebak, kita ukur saja. Caranya:
+jalankan skenario yang sama pada pasangan tanggal yang tidak memuat kejadian.
+
+9. Geser kedua jendela ke belakang, ke dua lintasan sebelum hujan deras itu:
+
+```{python}
+#| output: false
+kontrol = ec.run("flood", out_dir="banjir-demak-kontrol",
+                 lat=-6.85, lon=110.79, radius=8, map=True,
+                 pre="2024-02-22:2024-03-02",
+                 post="2024-03-05:2024-03-14")
+```
+
+10. Bandingkan luasnya. Berkas GeoTIFF-nya bernilai 1 di piksel tergenang, jadi luas
+    adalah jumlah piksel kali luas satu piksel:
+
+```{python}
+def luas_ha(run):
+    with rasterio.open(run.tif()) as src:
+        n = (src.read(1) == 1).sum()
+        t = src.transform
+        lat = (src.bounds.top + src.bounds.bottom) / 2
+    lebar_m = t.a * 111_320 * np.cos(np.radians(lat))
+    tinggi_m = -t.e * 111_320    # 111.320 m per derajat
+    return n * lebar_m * tinggi_m / 10_000
+
+def ringkas(**semua):
+    return pd.DataFrame([
+        {"pasangan": nama,
+         "sebelum": s.stats["results"]["date_pre"],
+         "sesudah": s.stats["results"]["date_post"],
+         "biru (ha)": round(luas_ha(s)),
+         "air permanen (%)":
+             round(s.stats["results"]["pct_permanent_water"], 1)}
+        for nama, s in semua.items()]).set_index("pasangan")
+
+ringkas(kejadian=banjir, kontrol=kontrol)
+```
+
+Tanpa banjir pun ada yang biru, tetapi kira-kira hanya
+seper-`{python} f"{luas_ha(banjir) / luas_ha(kontrol):.0f}"` dari luas pada pasangan
+kejadian. Sawah yang sedang diairi memang ikut terbaca, dan jumlahnya jauh terlalu kecil
+untuk menjelaskan peta di Langkah 4. Simpan kalimat itu baik-baik. Kalau ada yang
+meragukan peta Anda, itulah yang bisa Anda pertahankan di depannya.
+
+## Langkah 6 — Lihat akibat jendela yang terlalu longgar {#sec-air-lebar}
+
+11. Sekarang buat dua kelonggaran yang tampaknya tidak berbahaya. Jendela `pre`
+    diperpanjang sampai sehari sebelum tanggul jebol, dan `post` ditambah seminggu
+    "supaya aman":
+
+```{python}
+#| output: false
+longgar = ec.run("flood", out_dir="banjir-demak-longgar",
+                 lat=-6.85, lon=110.79, radius=8, map=True,
+                 pre="2024-03-01:2024-03-17",
+                 post="2024-03-17:2024-03-31")
+```
+
+```{python}
+ringkas(kejadian=banjir, kontrol=kontrol, longgar=longgar)
+```
+
+```{python}
+#| label: fig-flood-tiga
+#| fig-cap: "Tempat yang sama, tiga pilihan jendela. Biru = air baru menurut `flood`. Kiri: pasangan yang tepat. Tengah: pasangan tanpa kejadian. Kanan: jendela yang terlalu longgar."
+fig, sumbu = plt.subplots(1, 3, figsize=(7, 2.9), dpi=180)
+judul = ["kejadian", "kontrol", "terlalu longgar"]
+for ax, run, nama in zip(sumbu, [banjir, kontrol, longgar], judul):
+    with rasterio.open(run.tif()) as src:
+        ax.imshow(src.read(1) == 1, cmap="Blues", vmin=0, vmax=1.3)
+    q = run.stats["results"]
+    ax.set_title(f"{nama}\n{q['date_pre']} → {q['date_post'][5:]}",
+                 fontsize=9)
+    ax.set(xticks=[], yticks=[])
+fig.tight_layout()
+```
+
+Banjir sebesar itu seolah hampir hilang. Padahal wilayahnya sama, kejadiannya pun sama.
+Yang berubah hanya pilihan citranya. Dengan jendela yang lebih longgar, orbit lain
+memenuhi syarat dan terpilih. Akibatnya dua. Lintasan "sesudah" menjadi 27 Maret, ketika
+sebagian air mungkin sudah surut. Yang lebih berbahaya, lintasan "sebelum" jatuh pada 15
+Maret, ketika sawahnya **sudah** terendam. `flood` tidak tahu itu. Ia menganggap airnya
+sebagai air permanen, lalu membuangnya.
+
+Tandanya ada di kolom terakhir. Air permanen, yaitu sungai dan tambak, tidak mungkin
+melonjak dari `{python} f"{banjir.stats['results']['pct_permanent_water']:.1f}".replace(".", ",")`% menjadi
+`{python} f"{longgar.stats['results']['pct_permanent_water']:.1f}".replace(".", ",")`% dalam seminggu.
+
+::: {.periksa}
+- `date_pre` jatuh **sebelum air mulai naik**, bukan sekadar sebelum tanggul jebol.
+- `date_post` jatuh saat air masih tinggi.
+- `pct_permanent_water` masuk akal untuk wilayah itu dan mirip dengan pasangan kontrol.
+- `relative_orbit` berisi satu angka.
+- Luas biru pada kejadian jauh melebihi luas biru pada pasangan kontrol.
+- Bentuk birunya masuk akal: bidang yang menyambung di lahan rendah. Coretan sejajar di
+  punggung bukit adalah bayangan radar, bukan air.
 :::
 
 ::: {.callout-note}
 ## Lereng tidak dihitung sebagai air (`backend="mpc"`, sejak 0.3.1)
-Lereng yang menghadap menjauh dari satelit tampak gelap di radar, mirip air. Di
-Planetary Computer, `flood` kini memakai filter median 5×5 dan mengabaikan lereng
-di atas 5° (DEM Copernicus). Pada banjir bandang Pining, Gayo Lues (8 November
-2026), luas "tergenang" turun dari 2.143 ha coretan di lereng menjadi belasan
-hektar, dengan sebagian besar wilayah tertutup sebagai terlalu curam
-(@sec-singkat). `stats.json` mencatat porsi itu sebagai `pct_steep_masked`.
-Backend `gee` belum memakai masker lereng ini.
+Demak datar. Di pegunungan, lereng yang menghadap menjauh dari satelit tampak gelap di
+radar, mirip air. Di Planetary Computer, `flood` memakai filter median 5×5 dan
+mengabaikan lereng di atas 5° (DEM Copernicus). Pada banjir bandang Pining, Gayo Lues
+(8 November 2026), luas "tergenang" turun dari 2.143 ha coretan di lereng menjadi
+belasan hektare, dengan sebagian besar wilayah tertutup sebagai terlalu curam
+(@sec-singkat). Angka 2.143 ha itu dari run untuk edisi sebelumnya, tanpa masker lereng,
+dan tidak diulang untuk edisi ini. `stats.json` mencatat porsi itu sebagai `pct_steep_masked`. Backend
+`gee` belum memakai masker lereng ini, jadi di daerah bergunung pakailah `mpc`.
 :::
 
-## `disturbance` — dampak via perubahan VH
+## Langkah 7 — Jalankan water di pesisir Demak {#sec-air-water}
 
-Untuk longsor dan kerusakan bertopografi, perubahan backscatter VH lebih informatif
-daripada deteksi air.
+Sekarang pertanyaan kedua. Yang ini tidak punya tanggal kejadian: tambak meluas, daratan
+terendam, dan hutan bakau berpindah selama bertahun-tahun. Untuk itu kita kembali ke
+cara Bagian I: dua komposit optik, dibandingkan.
 
-### Dibanding riwayat piksel sendiri — `history`
+`water` memakai NDWI, yang tinggi di atas air dan rendah di atas daun:
 
-Ambang dB yang tetap buta terhadap seberapa besar sebuah piksel biasa berayun:
-sawah dan gosong sungai berubah besar setiap bulan tanpa bencana apa pun.
-`history=N` menilai pasangan kejadian terhadap N pasangan sebelumnya pada lintasan
-yang sama (skor z VV + VH), lalu menilai pasangan kontrol terakhir dengan cara yang
-sama. Setiap run dengan begitu membawa **tingkat alarm palsunya sendiri**, dipisah
-antara dasar lembah dan lereng. Contoh: banjir bandang Kampung Pertik, Pining,
-8 November 2026.
+$$\text{NDWI} = \frac{\text{hijau} - \text{NIR}}{\text{hijau} + \text{NIR}}$$
+
+12. Jalankan dengan dua tahun penuh. Run ini lebih lama; saat buku ini disiapkan,
+    sekitar delapan menit:
 
 ```{python}
 #| output: false
-pertik = ec.run("disturbance", out_dir="gangguan-pertik", lat=4.0971, lon=97.5872,
-                radius=5, pre="2026-10-25:2026-11-07", post="2026-11-08:2026-11-14",
+air = ec.run("water", out_dir="air-demak", lat=-6.85, lon=110.5,
+             radius=8, map=True,
+             pre="2017-01-01:2017-12-31",
+             post="2025-01-01:2025-12-31")
+```
+
+```{python}
+#| label: fig-water-demak
+#| fig-cap: "Perubahan NDWI 2017 → 2025 di pesisir Demak; arti warnanya tertera di legenda peta."
+r = air.stats["results"]
+print(f"NDWI naik lebih dari {r['threshold']:.2f}: "
+      f"{r['pct_affected']:.1f}% wilayah")
+Image(air.find("*_map.png"))
+```
+
+Sudah boleh menulis "air bertambah sekian persen"? Jangan dulu. Dua hal mengganjal.
+Pertama, `water` **tidak** membuang laut, jadi persennya dihitung terhadap kotak yang
+sebagian berupa Laut Jawa. Kedua, ada bidang warna di pedalaman yang bentuknya
+kotak-kotak, seperti sawah.
+
+## Langkah 8 — Periksa musimnya {#sec-air-musim}
+
+13. Lihat bulan apa saja yang masuk ke tiap komposit:
+
+```{python}
+def bulan(run):
+    gambar = run.stats["results"]["images_used"]
+    tabel = {}
+    for kapan in ("pre", "post"):
+        tgl = [s["date"] for s in gambar[kapan]["scenes"]]
+        bln = pd.to_datetime(tgl).month
+        tabel[kapan] = pd.Series(bln).value_counts()
+    return (pd.DataFrame(tabel).reindex(range(1, 13)).fillna(0)
+            .astype(int).rename_axis("bulan").T)
+
+bulan(air)
+```
+
+Nah, bedanya langsung kelihatan. Komposit 2017 seluruhnya dari bulan Mei sampai Oktober,
+sedangkan komposit 2025 memuat hampir semua bulan. Sawah yang tergenang pada musim hujan
+ikut masuk ke tahun kedua saja. Jadi ada dugaan yang masuk akal: "air baru" di pedalaman
+itu hanyalah **beda musim**.
+
+14. Dugaan itu bisa diuji. Samakan bulannya, Mei sampai Oktober di kedua tahun:
+
+```{python}
+#| output: false
+kemarau = ec.run("water", out_dir="air-demak-kemarau",
+                 lat=-6.85, lon=110.5, radius=8, map=True,
+                 pre="2017-05-01:2017-11-01",
+                 post="2025-05-01:2025-11-01")
+```
+
+```{python}
+for nama, run in [("setahun", air), ("Mei-Okt", kemarau)]:
+    with rasterio.open(run.tif()) as src:
+        d = src.read(1, masked=True).filled(np.nan)
+    sah = np.isfinite(d)
+    print(f"{nama:<8} naik {100 * (d[sah] > 0.1).mean():5.1f}%   "
+          f"turun {100 * (d[sah] < -0.1).mean():5.1f}%")
+```
+
+Angkanya hampir tidak bergeser. Dugaan kita **salah**: beda musim bukan penjelasan utama
+untuk petak-petak di pedalaman. Lihat lagi tabel bulannya, dan sebabnya jelas. Sebagian
+besar citra 2025 memang sudah berasal dari Mei sampai Oktober, dan median mengikuti yang
+terbanyak.
+
+Lalu, sia-siakah pemeriksaan ini? Tidak. Sebelum mengujinya, siapa pun bisa membantah
+peta Anda dengan kalimat "itu kan beda musim". Sekarang Anda punya jawabannya. Di
+wilayah lain, atau dengan sebaran citra yang lain, hasilnya bisa sebaliknya, jadi ujilah
+setiap kali.
+
+## Langkah 9 — Cocokkan dengan citranya
+
+15. Letakkan dua komposit dan peta perubahannya berdampingan:
+
+```{python}
+#| label: fig-water-banding
+#| fig-cap: "Pesisir Demak, Mei–Oktober 2017 dan 2025 (warna semu: hijau = vegetasi, gelap = air), dan perubahan NDWI di antaranya. Hijau kebiruan = NDWI naik, cokelat = NDWI turun."
+with rasterio.open(kemarau.tif()) as src:
+    d = src.read(1, masked=True).filled(np.nan)
+    b = src.bounds
+kotak = (b.left, b.right, b.bottom, b.top)
+
+def banding(barat, timur, selatan, utara, tinggi=2.9):
+    fig, sumbu = plt.subplots(1, 3, figsize=(7, tinggi), dpi=180,
+                              sharey=True)
+    for ax, k, judul in zip(sumbu, ["pre", "post"],
+                            ["2017", "2025"]):
+        foto = plt.imread(kemarau.find(f"*preview_{k}_*.png"))
+        ax.imshow(foto, extent=kotak)
+        ax.set_title(judul, fontsize=10)
+    sumbu[2].imshow(d, extent=kotak, cmap="BrBG",
+                    vmin=-0.5, vmax=0.5)
+    sumbu[2].set_title("perubahan NDWI", fontsize=10)
+    for ax in sumbu:
+        ax.set(xlim=(barat, timur), ylim=(selatan, utara))
+        ax.tick_params(labelsize=9)
+        ax.locator_params(nbins=3)
+    fig.tight_layout()
+
+banding(*kotak)
+```
+
+Ada tiga pola di @fig-water-banding, dan ketiganya berbeda artinya:
+
+- **Cokelat di sepanjang garis pantai.** Pada 2017 tempat itu gelap, pada 2025 hijau
+  terang. Di sana vegetasi **bertambah**.
+- **Hijau kebiruan di pedalaman.** Petak yang pada 2017 berwarna hijau kekuningan pada
+  2025 menjadi gelap. Permukaannya memang lebih basah, dan bukan karena bulannya. Apakah
+  airnya menetap atau 2025 kebetulan tahun yang lebih basah, dua komposit tidak bisa
+  menjawabnya. Untuk itu diperlukan tahun-tahun di antaranya.
+- **Hijau kebiruan di ujung barat daya.** Yang ini perlu dilihat lebih dekat.
+
+16. Perbesar sudut barat dayanya dengan fungsi yang sama:
+
+```{python}
+#| label: fig-water-dekat
+#| fig-cap: "Sudut barat daya kotak yang sama, diperbesar. Dua gugus vegetasi di kiri bawah pada 2017 tinggal sebagian pada 2025."
+banding(110.475, 110.520, -6.922, -6.890, tinggi=2.2)
+```
+
+Inilah temuan yang paling jelas di bab ini. Dua gugus vegetasi di tepi laut menyusut
+sampai tinggal sebagian, dan tempatnya kini gelap seperti laut di sekitarnya. Jalur
+hijau di sepanjang jalan yang menjorok ke laut juga menipis. Untuk melihatnya Anda tidak
+perlu percaya pada satu ambang pun: polanya ada di citranya sendiri. Lalu, **mengapa**?
+Citra tidak mengatakannya. Gelombang, penurunan tanah, dan penebangan bisa meninggalkan
+jejak yang sama.
+
+::: {.callout-important}
+## NDWI naik tidak sama dengan daratan menjadi air
+NDWI adalah angka kontinu. Ia naik bila daratan terendam, tetapi juga bila bakau
+ditebang di atas lumpur, bila sawah sedang diairi, atau bila air yang sudah ada menjadi
+lebih jernih. Tulislah "NDWI naik di X", lalu sebutkan apa yang terlihat di citranya.
+:::
+
+## `disturbance` — ketika airnya sudah surut {#sec-air-gangguan}
+
+Banjir bandang di pegunungan surut dalam hitungan jam. Yang tertinggal adalah lumpur,
+batu, dan tumbuhan yang tercabut. `flood` tidak akan menemukan apa-apa, dan itu bukan
+kesalahannya: airnya memang sudah tidak ada. Untuk longsor dan kerusakan bertopografi,
+yang dicari adalah **turunnya pantulan VH**, tanda bahwa tajuk atau permukaannya hilang.
+
+Masalahnya, sawah dan gosong sungai berubah besar setiap bulan tanpa bencana apa pun.
+Ambang dB yang tetap tidak tahu seberapa besar sebuah piksel biasa berayun. Siapa yang
+tahu? Riwayat piksel itu sendiri, dan itulah yang dipakai `history=N`. Ia menilai
+pasangan kejadian terhadap N pasangan sebelumnya pada lintasan yang sama (skor z VV dan
+VH), lalu menilai pasangan kontrol terakhir dengan cara yang sama. Setiap run dengan
+begitu membawa **tingkat alarm palsunya sendiri**, dipisah antara dasar lembah dan
+lereng. Uji kontrol yang tadi Anda kerjakan dengan tangan di Langkah 5 sudah termasuk di
+dalamnya.
+
+Contoh: banjir bandang Kampung Pertik, Pining, 8 November 2026. Run ini berat; saat
+buku ini disiapkan ia memakan waktu sekitar 40 menit, jadi jalankan sambil mengerjakan
+hal lain.
+
+```{python}
+#| output: false
+pertik = ec.run("disturbance", out_dir="gangguan-pertik",
+                lat=4.0971, lon=97.5872, radius=5,
+                pre="2026-10-25:2026-11-07",
+                post="2026-11-08:2026-11-14",
                 history=20, map=True)
 ```
 
 ```{python}
 h = pertik.stats["results"]["history"]
-print(f"Pasangan kejadian : {h['event_pair'][0]} → {h['event_pair'][1]}")
-print(f"Pasangan kontrol  : {h['control_pair'][0]} → {h['control_pair'][1]}")
-print(f"{'':16}{'kejadian':>10}{'kontrol':>10}{'rasio':>8}")
-for medan, nama in [("valley_floor", "dasar lembah"), ("hillside", "lereng")]:
+print(f"Pasangan kejadian: {' → '.join(h['event_pair'])}")
+print(f"Pasangan kontrol : {' → '.join(h['control_pair'])}")
+print(f"{'':14}{'kejadian':>10}{'kontrol':>10}{'rasio':>8}")
+for medan, nama in [("valley_floor", "dasar lembah"),
+                    ("hillside", "lereng")]:
     t = h["by_terrain"][medan]
-    print(f"{nama:<16}{t['event_pct']:>9.2f}%{t['control_pct']:>9.2f}%{t['ratio']:>7.1f}×")
+    print(f"{nama:<14}{t['event_pct']:>9.2f}%"
+          f"{t['control_pct']:>9.2f}%{t['ratio']:>7.1f}×")
 ```
 
 ```{python}
@@ -92,103 +498,193 @@ for medan, nama in [("valley_floor", "dasar lembah"), ("hillside", "lereng")]:
 Image(pertik.find("disturbance_history_*_map.png"))
 ```
 
-Bacalah tabel di atas baris demi baris. Di dasar lembah, pasangan kejadian
-menandai jauh lebih banyak piksel daripada pasangan kontrol: sinyal itu nyata. Di
-lereng, pasangan kejadian tidak menandai lebih banyak daripada ayunan biasa, jadi
-yang tampak di lereng tidak boleh dibaca sebagai longsor tanpa bukti lain.
+Bacalah tabelnya baris demi baris. Di dasar lembah, pasangan kejadian menandai jauh
+lebih banyak piksel daripada pasangan kontrol: sinyal itu nyata, dan di peta ia
+berderet mengikuti sungai. Di lereng, pasangan kejadian tidak menandai lebih banyak
+daripada ayunan biasa. Jadi yang tampak di lereng tidak boleh dibaca sebagai longsor
+tanpa bukti lain.
 
-Bila Earth Engine belum memuat lintasan terbaru, jalankan yang sama dari Copernicus
-Data Space. Ia butuh klien OAuth (@sec-instalasi):
+Bila Earth Engine belum memuat lintasan terbaru, jalankan yang sama dari Copernicus Data
+Space. Di sini Anda cukup memberi `post`, tetapi perlu klien OAuth. Buat akun gratis di
+<https://dataspace.copernicus.eu/>, lalu buat kliennya lewat **User Settings → OAuth
+clients** ([panduan
+resminya](https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Overview/Authentication.html)).
+Simpan ID dan rahasianya sebagai variabel lingkungan `CDSE_CLIENT_ID` dan
+`CDSE_CLIENT_SECRET`, dengan cara yang sama seperti `EARTHCHANGE_EE_KEY`
+di @sec-earth-engine-server.
 
 ```python
-ec.run("disturbance", out_dir="gangguan-pertik-cdse", backend="cdse",
-       lat=4.0971, lon=97.5872, radius=5, post="2026-11-08:2026-11-14", history=20)
+ec.run("disturbance", out_dir="gangguan-pertik-cdse",
+       backend="cdse", lat=4.0971, lon=97.5872, radius=5,
+       post="2026-11-08:2026-11-14", history=20)
 ```
 
-## `water` — perubahan air permukaan
+## Skenario lain di tema ini
 
-NDWI dua periode: menyusutnya danau, meluasnya tambak, waduk baru. Contoh: pesisir
-Demak, tempat tambak dan permukiman tenggelam perlahan.
+### `flood` di tepi jalur satelit: Sindh, Pakistan
+
+Banjir besar Sindh 2022 adalah contoh dataran rendah yang luas. Ia juga contoh jebakan
+yang tidak ada di Demak.
 
 ```{python}
 #| output: false
-air = ec.run("water", out_dir="air-demak", lat=-6.85, lon=110.5, radius=8, map=True,
-             pre="2017-01-01:2017-12-31", post="2025-01-01:2025-12-31")
+sindh = ec.run("flood", out_dir="banjir-sindh",
+               lat=27.2, lon=68.3, map=True,
+               pre="2022-07-01:2022-07-25",
+               post="2022-08-20:2022-09-10")
 ```
 
 ```{python}
-#| label: fig-water-demak
-#| fig-cap: "Perubahan NDWI 2017 → 2025 di pesisir Demak; arti warnanya tertera di legenda peta."
-r = air.stats["results"]
-print(f"Air permukaan baru: {r['pct_affected']:.1f}% wilayah")
-Image(air.find("*_map.png"))
+#| label: fig-flood-sindh
+#| fig-cap: "Genangan Sentinel-1 di Sindh, Pakistan: lintasan akhir Juli dibanding awal September 2022. Sisi timur kosong karena berada di luar jalur satelit, bukan karena kering."
+r = sindh.stats["results"]
+print(r["date_pre"], "→", r["date_post"],
+      "orbit", r["relative_orbit"])
+print(f"Tergenang baru: {r['pct_flooded']:.1f}%")
+Image(sindh.find("*_map.png"))
 ```
 
-## `coastline` — garis pantai dan abrasi
+::: {.callout-warning}
+## Kosong bisa berarti "tidak terlihat"
+Biru di @fig-flood-sindh terpotong lurus di sebelah timur. Itu bukan tepi banjir,
+melainkan **tepi jalur citra**. Persennya pun dihitung dari bagian yang terlihat saja.
+Backend `gee` tidak memperingatkan soal ini; `mpc` mencatatnya sebagai `pct_observed`.
+Setiap kali biru berhenti pada garis lurus, curigai jalurnya, lalu geser salah satu
+jendela supaya orbit lain yang terpilih.
+:::
 
-Mengekstrak garis pantai dan, dengan beberapa periode, menghitung laju maju/mundur
-dalam **meter per tahun** melalui transek lintas-pantai. Contoh: pantai Semarang
-dari radar, 2016 dibanding 2025.
+Nasihat terakhir itu bisa langsung kita coba. Jendela sesudahnya cukup dipendekkan lima
+hari, dan lintasan 8 September tidak lagi memenuhi syarat:
 
 ```{python}
 #| output: false
-pantai = ec.run("coastline", out_dir="pantai-semarang", lat=-6.95, lon=110.45, radius=8,
-                pre="2016-01-01:2016-12-31", post="2025-01-01:2025-12-31")
+utuh = ec.run("flood", out_dir="banjir-sindh-utuh",
+              lat=27.2, lon=68.3, map=True,
+              pre="2022-07-01:2022-07-25",
+              post="2022-08-20:2022-09-05")
 ```
 
 ```{python}
-s = pantai.stats
-print(f"Panjang garis pantai 2025 : {s['coastline_length_km_post']:.1f} km")
-print(f"Darat menjadi laut        : {s['erosion_ha']:,.0f} ha")
-print(f"Laut menjadi darat        : {s['accretion_ha']:,.0f} ha")
+#| label: fig-flood-sindh-utuh
+#| fig-cap: "Tempat yang sama dengan jendela sesudah yang dipendekkan. Orbit lain terpilih, dan sisi timurnya kini terlihat."
+r = utuh.stats["results"]
+print(r["date_pre"], "→", r["date_post"],
+      "orbit", r["relative_orbit"])
+print(f"Tergenang baru: {r['pct_flooded']:.1f}%")
+Image(utuh.find("*_map.png"))
+```
+
+Sisi timur yang tadi kosong ternyata juga tergenang di beberapa tempat. Bandingkan juga
+kedua garis lurusnya. Potongan hampir tegak di timur hilang pada peta kedua, jadi itu
+memang tepi jalur. Garis miring di barat laut muncul di **kedua** peta, jadi itu tepi
+genangan yang nyata; tanggul atau jalan bisa menahan air selurus itu.
+
+Persen pada kedua run tidak bisa dibandingkan: tanggalnya berbeda, dan luas yang terlihat
+pun berbeda.
+
+### `coastline` — garis pantai dan abrasi
+
+Mengekstrak garis pantai dan, dengan beberapa periode, menghitung laju maju atau mundur
+dalam **meter per tahun** melalui transek lintas-pantai. Contoh: pantai Semarang dari
+radar, 2016 dibanding 2025.
+
+```{python}
+#| output: false
+pantai = ec.run("coastline", out_dir="pantai-semarang",
+                lat=-6.95, lon=110.45, radius=8,
+                pre="2016-01-01:2016-12-31",
+                post="2025-01-01:2025-12-31")
 ```
 
 ```{python}
 #| label: fig-coast
 #| fig-cap: "Perubahan garis pantai Semarang 2016 → 2025 dari Sentinel-1. Merah = darat menjadi laut, hijau = laut menjadi darat. Lihat catatan di bawah: sebagian besar warna merah di laut lepas adalah kesalahan."
+s = pantai.stats
+panjang = s["coastline_length_km_post"]
+print(f"Garis pantai 2025  : {panjang:.1f} km")
+print(f"Darat menjadi laut : {s['erosion_ha']:,.0f} ha")
+print(f"Laut menjadi darat : {s['accretion_ha']:,.0f} ha")
 Image(pantai.find("coastline_map.png"))
 ```
 
 ::: {.callout-important}
 ## Jangan kutip angka ini: contoh hasil yang keliru
-Lihat petanya sebelum angkanya. Sebagian besar wilayah merah ("darat menjadi
-laut") di barat laut adalah **laut lepas yang sudah laut sejak dulu**. Komposit
-radar 2016 salah membacanya sebagai darat; permukaan laut yang kasar bisa
-memantulkan radar seterang daratan. Ribuan hektar "abrasi" di atas sebagian besar
-adalah kesalahan klasifikasi itu, bukan pantai yang hilang. Mencoba metode optik
-(`coast_method="optical"`) di tempat yang sama tidak menolong: hasilnya malah lebih
-besar.
+Lihat petanya sebelum angkanya. Sebagian besar wilayah merah ("darat menjadi laut") di
+barat laut adalah **laut lepas yang sudah laut sejak dulu**. Komposit radar 2016 salah
+membacanya sebagai darat; permukaan laut yang kasar bisa memantulkan radar seterang
+daratan. Ribuan hektare "abrasi" di atas sebagian besar adalah kesalahan klasifikasi
+itu, bukan pantai yang hilang. Mencoba metode optik (`coast_method="optical"`) di tempat
+yang sama tidak menolong: hasilnya malah lebih besar.
 
-Kami membiarkan contoh ini tercetak justru karena ia menunjukkan pegangan buku ini:
+Contoh ini sengaja dibiarkan tercetak karena ia menunjukkan pegangan buku ini:
 angka yang rapi bisa salah, dan peta adalah tempat pertama untuk memeriksanya. Untuk
-garis pantai, periksa juga satu tanggal saja (tanpa `pre`/`post`) dan bandingkan
-dengan citra optik sebelum melaporkan abrasi. Perbaikan mode perubahan ini dicatat
-sebagai pekerjaan untuk versi `earthchange` berikutnya.
+garis pantai, periksa juga satu tanggal saja (tanpa `pre`/`post`) dan bandingkan dengan
+citra optik sebelum melaporkan abrasi. Perbaikan mode perubahan ini dicatat sebagai
+pekerjaan untuk versi `earthchange` berikutnya.
 :::
 
 Deret waktu Landsat dengan laju m/tahun, dan transek buatan sendiri untuk teluk yang
 rumit:
 
 ```python
-ec.run("coastline", out_dir="pantai-landsat", coast_method="landsat",
-       lat=-6.95, lon=110.45, radius=10,
-       epochs=["1994-01-01:1996-12-31", "2014-01-01:2016-12-31", "2023-01-01:2025-12-31"],
+ec.run("coastline", out_dir="pantai-landsat",
+       coast_method="landsat", lat=-6.95, lon=110.45, radius=10,
+       epochs=["1994-01-01:1996-12-31", "2014-01-01:2016-12-31",
+               "2023-01-01:2025-12-31"],
        transects_file="transek.geojson")
 ```
 
-Pilih metode dengan `coast_method`:
-
-| Metode | Sensor | Cocok untuk |
+| `coast_method` | Sensor | Cocok untuk |
 |--------|--------|-------------|
 | `"sar"` (bawaan) | Sentinel-1 | Tahan awan; andal sepanjang tahun |
-| `"optical"` | Sentinel-2 (MNDWI sub-piksel, 10 m) | Lebih detail bila langit cerah, sejak 2015 |
-| `"landsat"` | Landsat (MNDWI sub-piksel, 30 m) | Perubahan jangka panjang, arsip sejak 1984 |
+| `"optical"` | Sentinel-2, 10 m | Lebih detail bila langit cerah, sejak 2015 |
+| `"landsat"` | Landsat, 30 m | Perubahan jangka panjang, arsip sejak 1984 |
+
+Dua metode terakhir menarik garisnya di bawah ukuran piksel dari indeks MNDWI. `epochs`
+hanya bekerja dengan keduanya.
 
 ::: {.callout-warning}
 ## Soal pasang surut
-Garis pantai di sini berasal dari **komposit median**, yang sudah ter-rata-rata
-terhadap pasang (garis air ≈ muka air rata-rata). Koreksi pasang per-scene hanya
-berlaku untuk citra per-tanggal, bukan komposit, jadi sengaja **tidak** dipalsukan.
-Di pantai bertambak (mis. Demak, Pekalongan), tambak yang jebol bisa terbaca
-sebagai "abrasi"; periksa peta sebelum menyimpulkan.
+Garis pantai di sini berasal dari **komposit median**, yang sudah ter-rata-rata terhadap
+pasang (garis air ≈ muka air rata-rata). Koreksi pasang per-scene hanya berlaku untuk
+citra per-tanggal, bukan komposit, jadi sengaja **tidak** dipalsukan. Di pantai
+bertambak (mis. Demak, Pekalongan), tambak yang jebol bisa terbaca sebagai "abrasi";
+periksa peta sebelum menyimpulkan.
 :::
+
+### `insar` dan `insar-series` — tanah yang bergerak
+
+Kedua skenario mengukur gerak tanah dari fase radar, misalnya penurunan tanah di pesisir.
+Keduanya butuh akun NASA Earthdata (gratis) dan `pip install "earthchange[insar]"`, jadi
+tidak dibahas di sini. Daftar argumennya dicetak oleh `earthchange -s insar --help`.
+
+::: {.coba}
+1. ★ Tanggul yang sama juga jebol pada 8 Februari 2024, dan
+   [genangan di permukimannya sudah surut pada
+   21 Februari](https://www.antaranews.com/berita/3975375/kepala-bnpb-tinjau-perbaikan-tanggul-jebol-di-demak-pastikan-kuat).
+   Di kertas, tulis `pre` dan `post` untuk kejadian itu. Mengapa jendela `pre` pada
+   Langkah 2 tidak bisa dipakai ulang?
+2. ★★ Hitung berapa persen genangan di @fig-flood-demak yang mungkin alarm palsu, dengan
+   memakai luas pada pasangan kontrol. Apa anggapan di balik hitungan itu, dan kapan
+   anggapannya gagal?
+3. ★★★ Pilih satu banjir di kabupaten Anda yang tanggalnya Anda ketahui. Jalankan
+   pasangan kejadian dan pasangan kontrol, lalu tulis dua kalimat: satu tentang yang
+   terlihat, satu tentang yang tidak bisa dilihat.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- Untuk banjir, jendela adalah **rentang pencarian** satu lintasan. Periksa
+  tanggalnya sebelum membuka peta.
+- Jendela sebelum berakhir ketika air **mulai naik**. "Air permanen" yang melonjak adalah
+  tanda bahwa citra sebelumnya sudah terendam.
+- Pasangan tanggal tanpa kejadian memberi Anda tingkat alarm palsu.
+- Pada `water`, uji dulu apakah musimnya yang berbeda, lalu cocokkan dengan citranya.
+- `disturbance` dengan `history` untuk banjir bandang dan longsor.
+- **Batas yang harus diingat:** kosong di peta berarti "tidak terdeteksi" atau "tidak
+  terlihat", bukan "kering".
+:::
+
+Air meninggalkan jejak dalam hitungan hari. Kota lebih sabar: ia meninggalkannya dalam
+hitungan tahun, dan jejak itu jauh lebih mudah disalahbaca.

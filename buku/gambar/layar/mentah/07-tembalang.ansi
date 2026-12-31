@@ -1,0 +1,77 @@
+[0m[27m[24m[J(base) nama@komputer belajar-earthchange % [K[?2004hcconda activate earthchange[?2004l
+[0m[27m[24m[J(earthchange) nama@komputer belajar-earthchange % [K[?2004heearthchange kota "Tembalang, Semarang" [K  2019 2025 --keluar kota-tembalang[?2004l
+Mencari wilayah 'Tembalang, Semarang'...
+Nama ini cocok dengan beberapa wilayah:
+  1. Tembalang, Kota Semarang, Jawa Tengah, Indonesia
+  2. Tembalang, Kota Semarang, Jawa Tengah, 50275, Indonesia
+Pilih nomor 1-2: 2
+  → batas wilayah OpenStreetMap: Tembalang, Kota Semarang, Jawa Tengah, 50275, Indonesia
+Pertambahan lahan terbangun · Tembalang · sebelum 2019-01-01–2019-12-31 · sesudah 2025-01-01–2025-12-31
+Hasil disimpan di: /private/tmp/ecbook/rumah/belajar-earthchange/kota-tembalang
+
+=== Change detection: urbanization ===
+Urbanisation — built-up gain (Sentinel-2 NDBI)
+Location: -7.05128, 110.43917  radius 1.31 km  [Tembalang]
+
+Output folder: /private/tmp/ecbook/rumah/belajar-earthchange/kota-tembalang
+
+Backend: Microsoft Planetary Computer (no Earth Engine)
+Writing dndbi PNG + GeoTIFF...
+Matplotlib is building the font cache; this may take a moment.
+Saved: /private/tmp/ecbook/rumah/belajar-earthchange/kota-tembalang/urbanization_dndbi_Tembalang.tif
+Map: /private/tmp/ecbook/rumah/belajar-earthchange/kota-tembalang/urbanization_dndbi_Tembalang_map.pdf
+Map: /private/tmp/ecbook/rumah/belajar-earthchange/kota-tembalang/urbanization_dndbi_Tembalang_map.png
+
+=== Results ===
+{
+  "metric": "dNDBI",
+  "direction": "gain",
+  "mean": -0.05213834345340729,
+  "pct_affected": 6.058055620220976,
+  "pct_strong": 1.2821660727396451,
+  "threshold": 0.1,
+  "scenes_pre": 12,
+  "scenes_post": 12,
+  "sensor": "Sentinel-2",
+  "water_masked": true
+}
+Hijau = indeks terbangun naik (urbanisasi baru).
+
+All outputs → kota-tembalang/
+  stats.json
+  urbanization_dndbi_Tembalang.meta.json
+  urbanization_dndbi_Tembalang.png
+  urbanization_dndbi_Tembalang.tif
+  urbanization_dndbi_Tembalang_map.pdf
+  urbanization_dndbi_Tembalang_map.png
+  wilayah.geojson
+
+# Pertambahan lahan terbangun — Tembalang
+
+- Wilayah: batas wilayah OpenStreetMap: Tembalang, Kota Semarang, Jawa Tengah, 50275, Indonesia
+- Sebelum: 2019-01-01 s.d. 2019-12-31
+- Sesudah: 2025-01-01 s.d. 2025-12-31
+- Satelit: Sentinel-2 (optik), median tahunan
+
+## Hasil
+
+- Luas lahan terbangun baru: **24 ha** (8,2% dari wilayah yang terpantau)
+- Di antaranya perubahan kuat: 6,5 ha
+- Luas wilayah: 299 ha; terpantau satelit: 297 ha
+
+## Batasan
+
+- Komposit tiap periode memakai paling banyak 12 hari citra yang paling sedikit awannya (menurut catatan awan per citra).
+- Tanah terbuka, lahan yang baru dibuka, dan tambang bisa terbaca sebagai bangunan.
+- Hasil belum dicek di lapangan.
+
+## File
+
+- `*_map.png` / `*_map.pdf`: peta siap cetak
+- `*.tif`: GeoTIFF untuk QGIS
+- `wilayah.geojson`: batas wilayah yang dipakai
+- `stats.json`, `ringkasan.json`: angka lengkap
+
+Dibuat dengan earthchange. Data: Copernicus Sentinel (ESA) via Microsoft Planetary Computer; batas wilayah © kontributor OpenStreetMap (ODbL).
+
+[0m[27m[24m[J(earthchange) nama@komputer belajar-earthchange % [K[?2004h

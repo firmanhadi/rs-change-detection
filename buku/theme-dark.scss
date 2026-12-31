@@ -1,0 +1,68 @@
+/*-- scss:defaults --*/
+// Palet mode gelap — kontras tinggi, tetap menjaga identitas hijau hutan
+
+$primary:       #44b88e !default;
+$secondary:     #8ea39a !default;
+$body-bg:       #141917 !default;
+$body-color:    #e5ece8 !default;
+$link-color:    #63d1a8 !default;
+$code-color:    #f2a679 !default;
+$code-bg:       #1f2724 !default;
+
+$border-color:  #2c3833 !default;
+$table-color:   #e5ece8 !default;
+$table-border-color: #2f3c37 !default;
+
+/*-- scss:rules --*/
+body.quarto-dark {
+  background-color: $body-bg;
+  color: $body-color;
+}
+
+body.quarto-dark #quarto-sidebar,
+body.quarto-dark .sidebar-navigation {
+  background-color: #101513;
+  border-right-color: #26312d;
+}
+
+body.quarto-dark pre.sourceCode,
+body.quarto-dark div.sourceCode {
+  background-color: #1b221f;
+  border-color: #2c3833;
+}
+
+body.quarto-dark .cell-output-stdout pre,
+body.quarto-dark .cell-output-display pre {
+  background-color: #171d1b;
+  border-color: #2a3631;
+  color: #d6e2dc;
+}
+
+// Kotak pencarian sidebar & breadcrumb agar tidak menyilaukan di mode gelap
+body.quarto-dark #quarto-search .aa-DetachedSearchButton,
+body.quarto-dark .sidebar-search .aa-DetachedSearchButton,
+body.quarto-dark .quarto-search .aa-DetachedSearchButton,
+body.quarto-dark #quarto-search .aa-Form,
+body.quarto-dark .sidebar-search .aa-Form,
+body.quarto-dark #quarto-search button.aa-DetachedSearchButton {
+  background-color: #1b2420 !important;
+  border-color: #32423b !important;
+  color: #b5c6be !important;
+}
+
+body.quarto-dark #quarto-search .aa-DetachedSearchButtonIcon,
+body.quarto-dark #quarto-search .aa-DetachedSearchButtonPlaceholder {
+  color: #9cb0a7 !important;
+}
+
+body.quarto-dark .quarto-page-breadcrumbs .breadcrumb,
+body.quarto-dark nav.quarto-page-breadcrumbs {
+  background-color: transparent;
+}
+
+body.quarto-dark .quarto-page-breadcrumbs .breadcrumb-item,
+body.quarto-dark .quarto-page-breadcrumbs .breadcrumb-item.active,
+body.quarto-dark .quarto-page-breadcrumbs .breadcrumb-item + .breadcrumb-item::before {
+  color: #9cb0a7;
+}
+

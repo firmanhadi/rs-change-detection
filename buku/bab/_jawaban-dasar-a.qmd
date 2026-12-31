@@ -1,0 +1,50 @@
+## Menyiapkan komputer (@sec-instalasi)
+
+1. ★ Terminal menjawab `command not found: earthchange` (macOS) atau
+   `'earthchange' is not recognized` (Windows). Paketnya tidak hilang; Anda hanya
+   berdiri di luar ruangannya. Satu perintah yang memperbaikinya:
+   `conda activate earthchange`.
+2. ★★ Satuannya kilometer. Bantuannya berbunyi `AOI radius in km`. AOI singkatan dari
+   *area of interest*, wilayah yang Anda minati.
+3. ★★★ Contoh jawaban: "Tanda kutip satu tidak dianggap tanda kutip oleh terminal
+   Windows, jadi ikut terbaca sebagai bagian dari nama paketnya. Ganti dengan tanda
+   kutip dua: `pip install "earthchange[all]"`."
+
+## Analisis pertama, tanpa akun (@sec-run-pertama)
+
+1. ★ Tidak ada aturan umum: persentase bisa naik atau turun, karena **pembaginya
+   ikut berubah**. Kotak yang lebih kecil memuat bercak yang berbeda pula. Tanpa
+   mengunduh lagi, jawabannya bisa diperkirakan dengan memotong bagian tengah raster
+   yang sudah ada:
+
+```{python}
+import earthchange as ec
+import numpy as np
+import rasterio
+
+run = ec.Run("konawe-mpc", [])       # buka folder lama, tanpa mengunduh
+
+with rasterio.open(run.tif()) as f:
+    d = f.read(1)
+
+n = d.shape[0]
+a, z = int(n * 0.3), int(n * 0.7)      # 4 dari 10 km di tengah
+for nama, bagian in [("10 x 10 km", d), ("4 x 4 km", d[a:z, a:z])]:
+    sah = np.isfinite(bagian)
+    persen = 100 * (bagian[sah] < -0.15).mean()
+    print(f"{nama:<11} terdampak {persen:.1f} %")
+```
+
+   Hasil run `radius=2` Anda akan mendekati baris kedua, tidak harus sama persis.
+   Pelajarannya: persentase tanpa menyebut wilayahnya tidak bisa dibandingkan.
+
+2. ★★ Jawabannya milik Anda. Yang perlu diperiksa: apakah koordinatnya tidak tertukar
+   (di Indonesia, lintang antara −11 dan 6, bujur antara 95 dan 141), apakah
+   nama foldernya baru, dan apakah bercak merah yang Anda pilih sesuai dengan yang
+   Anda ketahui di lapangan. Kalau tidak sesuai, itu juga temuan: catat apa
+   penjelasan lainnya, misalnya panen, kemarau, atau sisa awan.
+3. ★★★ Dua alasan di antaranya: yang diukur adalah kehijauan, bukan hutan, sehingga
+   kebun, sawah, dan semak ikut terhitung; dan sebagian merah bisa berasal dari sisa awan
+   atau bayangan yang lolos. Data tambahan yang membantu: peta
+   tutupan hutan pada tahun awal, citra asli sebelum dan sesudahnya, atau kunjungan
+   lapangan. Cara memisahkan hutan dari yang bukan dibahas di @sec-vegetasi.

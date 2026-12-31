@@ -1,167 +1,512 @@
+---
+jupyter: python3
+---
+
 # Pemecahan masalah {#sec-masalah}
 
-Bab ini disusun menurut **pesan yang Anda lihat**. Cari baris terakhir keluaran
-yang gagal di halaman ini (Ctrl+F atau ⌘F), lalu baca penyebab dan jalan keluarnya.
-Hampir semua kegagalan pertama berasal dari tiga hal: environment yang salah aktif,
-ekstra yang belum terpasang, atau Earth Engine yang belum disiapkan.
+::: {.tujuan}
+**Setelah membaca bab ini Anda bisa:**
 
-Sebelum mencari lebih jauh, jalankan tiga perintah ini. Jawabannya menyelesaikan
-separuh kasus:
+- menemukan baris pesan yang benar-benar penting di antara puluhan baris merah;
+- mencocokkannya dengan sebab dan perbaikannya;
+- melaporkan masalah yang tidak ada di sini, tanpa ikut membocorkan akun Anda.
+
+**Yang Anda perlukan:** pesan galatnya, masih terbuka di layar. **Waktu:** lima menit untuk
+satu masalah.
+:::
+
+Kalau Anda sampai di bab ini, mungkin ada yang sedang macet. Tenang, itu terjadi pada semua
+orang. Bab ini tidak untuk dibaca urut; cari saja bagian yang Anda perlukan. Isinya disusun
+menurut **kapan** masalahnya muncul: saat memasang, saat menyalakan Jupyter, saat run pertama, saat
+memakai Earth Engine, saat membaca hasil, lalu saat di QGIS.
+
+## Mulai dari sini {#sec-masalah-mulai}
+
+1. **Gulir ke baris paling bawah** pesan itu. Di Python, sebab sebenarnya hampir selalu ada
+   di baris terakhir. Baris-baris di atasnya hanya jejak perjalanan ke sana.
+2. **Salin potongan yang khas**, misalnya `no project found`. Jangan salin nama folder atau
+   angka, karena bagian itu berbeda di tiap komputer.
+3. **Cari potongan itu di bab ini** dengan {{< kbd Ctrl-F >}} (Windows, Linux) atau
+   {{< kbd Command-F >}} (macOS).
+4. Belum ketemu? Jalankan tiga perintah ini di terminal:
+
+   ```bash
+   conda activate earthchange
+   pip show earthchange
+   earthchange --list
+   ```
+
+Ketiganya berjalan tanpa kata `Error`? Berarti pemasangan Anda sehat, dan masalahnya ada di
+langkah sesudahnya. Bila salah satunya gagal, mulailah dari bagian pertama di bawah.
+
+::: {.callout-note}
+## Tulisan merah belum tentu galat
+JupyterLab memberi latar merah muda pada semua catatan pustaka, termasuk yang tidak
+berbahaya. Kata `Warning` berarti peringatan, dan hasilnya tetap ada. Yang menghentikan run
+adalah baris terakhir yang memuat `Error` atau `SystemExit`.
+:::
+
+## Saat memasang {#sec-masalah-memasang}
+
+### `command not found: conda` atau `'conda' is not recognized`
+
+Terminal belum mengenal Miniforge.
+
+- **macOS dan Linux:** tutup jendelanya, buka yang baru. Bila tetap sama, ketik
+  `~/miniforge3/bin/conda init zsh`, lalu buka jendela baru sekali lagi.
+- **Windows:** Anda berada di Command Prompt biasa. Buka **miniforge3 Prompt** dari menu
+  **Start**.
+
+### `no matches found: earthchange[all]`
+
+zsh, terminal bawaan macOS, membaca kurung siku sebagai pola nama berkas. Beri tanda kutip
+**dua**, yang berlaku di semua sistem operasi:
 
 ```bash
-which earthchange      # dari environment mana perintahnya diambil?
-pip show earthchange   # versi berapa?
-earthchange --list     # paketnya bisa jalan?
+pip install "earthchange[all]"
 ```
 
-## Saat memasang
+### `Invalid requirement`
 
-### `zsh: no matches found: earthchange[all]`
-
-zsh, terminal bawaan macOS, membaca kurung siku sebagai pola nama berkas. Beri
-tanda kutip: `pip install 'earthchange[all]'`.
+Kebalikannya, dan biasanya di Windows: tanda kutipnya tunggal, atau melengkung karena
+disalin dari dokumen. Ketik ulang tanda kutip duanya dengan tangan.
 
 ### `command not found: earthchange`
 
-Di Windows: `'earthchange' is not recognized as an internal or external command`.
+Di Windows bunyinya `'earthchange' is not recognized as an internal or external command`.
 
-Paketnya tidak terpasang di environment yang sedang aktif. Biasanya karena
-terminal baru dibuka dan environment-nya belum diaktifkan. Jalankan
-`conda activate earthchange` (atau aktifkan venv Anda), lalu coba lagi. Bila
-masih gagal, pasang di environment itu: `pip install 'earthchange[all]'`.
+Paketnya tidak ada di *environment* yang sedang aktif. Biasanya terminalnya baru dibuka.
+Jalankan `conda activate earthchange`, lalu coba lagi. Bila masih gagal, pasang di sana
+dengan `pip install "earthchange[all]"`.
 
-Di komputer dengan beberapa environment, perintah `earthchange` bisa saja ada di
-lebih dari satu tempat, dengan versi berbeda. `which earthchange` menunjukkan mana
-yang sedang dipakai.
+Kalau Anda punya beberapa *environment*, periksa dari mana perintahnya diambil:
 
-### `pip install` gagal saat membangun `rasterio` atau `GDAL`
+::: {.panel-tabset group="os"}
+## macOS / Linux
+```bash
+which earthchange
+```
 
-Pip mencoba mengompilasi pustaka geospasial karena tidak menemukan paket jadi
-untuk versi Python Anda. Pakai Python 3.11 atau 3.12, atau pasang pustaka beratnya
-lewat conda-forge dulu, lalu ulangi:
+## Windows
+```bash
+where earthchange
+```
+:::
+
+Alamat yang tercetak harus memuat `envs`, lalu `earthchange`.
+
+### Gagal saat membangun `rasterio` atau `GDAL`
+
+Pip tidak menemukan paket jadi untuk versi Python Anda, lalu mencoba merakitnya sendiri.
+Pakai Python 3.11 atau 3.12 seperti di @sec-instalasi. Atau ambil pustaka beratnya dari
+conda-forge dulu:
 
 ```bash
 conda install -c conda-forge rasterio geopandas
-pip install 'earthchange[all]'
+pip install "earthchange[all]"
 ```
 
-## Saat menjalankan
+Di laptop Windows bercip ARM ada satu kemungkinan lagi: yang terpasang Miniforge versi
+arm64. Pakai versi x86_64, seperti dijelaskan di @sec-instalasi-unduh.
 
-### `invalid choice: '...'`
+### `Read timed out`
 
-Lengkapnya `earthchange: error: argument -s/--scenario: invalid choice: '...'`.
+Internet terputus di tengah unduhan. Jalankan perintah yang sama sekali lagi. Berkas yang
+sudah selesai tidak diunduh ulang.
 
-Nama skenarionya salah ketik, atau versi yang terpasang terlalu lama untuk
-mengenal skenario itu. `earthchange --list` menampilkan nama yang dikenal versi
-Anda. Bila skenario yang Anda cari tidak ada di sana, perbarui:
-`pip install -U 'earthchange[all]'`.
+## Saat menyalakan Jupyter {#sec-masalah-jupyter}
 
-### `AttributeError: module 'earthchange' has no attribute 'run'`
+### `command not found: jupyter`
 
-`ec.run` hadir mulai versi 0.3.2. Bila `pip show earthchange` masih 0.3.1 atau
-lebih lama, perbarui: `pip install -U 'earthchange[all]'`.
+*Environment* belum aktif. Jalankan `conda activate earthchange`, lalu `jupyter lab`.
 
-### `The GEE backend needs earthengine-api`
+### Peramban tidak terbuka
 
-Pesan lengkapnya:
-`The GEE backend needs earthengine-api: pip install 'earthchange[gee]' (or use --backend mpc)`.
+Cari baris yang diawali `http://localhost:8888/lab` di terminal. Salin seluruhnya, termasuk
+bagian `token=`, ke kolom alamat peramban. Token itu kunci masuk; jangan dibagikan. Bila
+alamatnya 8889, ada JupyterLab lain yang masih menyala, dan itu tidak apa-apa.
 
-`earthchange` terpasang tanpa ekstra Earth Engine. Ada dua jalan:
+### `ModuleNotFoundError: No module named 'earthchange'`
 
-- pasang ekstranya: `pip install 'earthchange[gee]'` (atau `[all]`), lalu siapkan
-  akun Earth Engine seperti di @sec-instalasi; atau
-- tambahkan `--backend mpc` (Python: `backend="mpc"`) untuk memakai Planetary
-  Computer tanpa akun. Ini hanya berlaku untuk skenario yang tidak memakai dataset
-  khusus Earth Engine.
+Terminal mengenal paketnya, notebook tidak. Artinya notebook memakai Python yang lain.
+Jalankan sel ini:
 
-### `... needs matplotlib: pip install 'earthchange[maps]'`
+```python
+import sys
+print(sys.executable)
+```
 
-Pesan serupa juga muncul untuk `scikit-image`, `scipy`, atau `geopandas`. Skenario
-itu menggambar peta atau grafik, dan pustaka gambarnya belum terpasang. Jalankan
-perintah `pip install` yang tercetak di pesan itu.
-
-### Di Jupyter: `ModuleNotFoundError: No module named 'earthchange'`
-
-Terminal Anda bisa menjalankan `earthchange`, tetapi *notebook* tidak menemukannya.
-Kernel Jupyter-nya berasal dari environment lain. Daftarkan environment Anda
-sebagai kernel, lalu pilih kernel itu di *notebook*:
+Bila alamatnya tidak memuat `envs` lalu `earthchange`, matikan JupyterLab, aktifkan
+*environment*, dan nyalakan lagi. Bila Anda memang ingin memakai JupyterLab dari
+*environment* lain, daftarkan kernelnya:
 
 ```bash
 conda activate earthchange
 python -m ipykernel install --user --name earthchange
 ```
 
-Di dokumen Quarto, tulis `jupyter: earthchange` di *front matter*.
+Lalu pilih kernel **earthchange** lewat **Kernel → Change Kernel**.
 
-## Earth Engine
+### `NameError: name 'ec' is not defined`
 
-### `Earth Engine could not start: ...`
+Notebook yang baru dibuka tidak ingat apa pun, walaupun hasil lama masih tampak di
+layar. Jalankan lagi sel `import earthchange as ec`, lalu sel-sel di bawahnya, berurutan.
 
-Teks setelah titik dua adalah alasan dari Earth Engine sendiri. Yang paling sering:
+## Saat run pertama {#sec-masalah-run}
 
-- **Belum pernah login.** Jalankan `earthengine authenticate`.
-- **Proyek belum ditetapkan** (pesannya menyebut *project*). Login saja tidak
-  cukup; Earth Engine juga perlu tahu proyek Google Cloud mana yang dipakai:
-  `earthengine set_project ID-PROYEK-ANDA`.
-- **Proyek belum terdaftar untuk Earth Engine.** Daftarkan di
-  <https://code.earthengine.google.com/register>, pilih penggunaan nonkomersial
-  bila memenuhi syarat.
+### `RuntimeError: earthchange … stopped: …`
 
-Untuk server atau penjadwal, pakai kunci *service account* dan tunjuk lokasinya
-dengan `--ee-key` atau variabel `EARTHCHANGE_EE_KEY` (@sec-instalasi).
+Ini hanya bungkusnya. Sebabnya tertulis **setelah kata `stopped:`**. Cari potongan itu di
+judul-judul berikut. Bila yang tertulis hanya angka `2`, sebabnya ada beberapa baris di
+atasnya, di baris yang diawali `earthchange: error:`.
+
+### `Provide a location`
+
+Lokasinya belum disebut. Tambahkan `lat=` dan `lon=`, atau `city=`.
+
+### `invalid choice` dan `unrecognized arguments`
+
+Yang pertama berarti nama skenarionya keliru: `deforestasi`, padahal seharusnya
+`deforestation`. Yang kedua berarti nama argumennya keliru: `radus`, seharusnya `radius`.
+Bila ejaannya sudah benar, versi Anda mungkin terlalu lama untuk mengenalnya:
+
+```bash
+pip install -U "earthchange[all]"
+```
+
+### `AttributeError: … has no attribute 'run'`
+
+Lengkapnya `module 'earthchange' has no attribute 'run'`. Versi Anda lebih lama dari 0.3.2. Perbarui dengan perintah yang sama. Nama berkas juga bisa
+menjadi sebab: notebook atau skrip Anda tidak boleh bernama `earthchange.py`.
+
+### `Bad date window '2023'. Use START:END`
+
+Periode harus berupa rentang: `pre="2023-01-01:2023-12-31"`.
+
+### `Scenario 'burn' needs explicit windows`
+
+Kebakaran terjadi pada tanggal tertentu, jadi program tidak mau menebaknya. Isi `pre` dan
+`post` sendiri.
+
+### `TypeError: must be real number, not NoneType` {#sec-masalah-admin}
+
+Anda memberi `admin=` kepada skenario optik biasa seperti `deforestation`. Argumen itu
+diterima, tetapi tidak dipakai, sehingga koordinatnya kosong. Pakai `lat=` dan `lon=`, atau
+perintah singkat di @sec-singkat yang memang bekerja dengan batas wilayah.
+
+### `--admin '...' not found in FAO GAUL`
+
+Skenarionya benar, ejaannya tidak cocok. Untuk provinsi dan kabupaten di basis data itu,
+kata *Kabupaten* tidak ikut ditulis: `Kubu Raya`, `Kalimantan Tengah`. Pemekaran
+baru juga bisa belum ada di sana.
+
+### `No place found for '...'`
+
+Nama kotanya tidak ditemukan. Tulis bersama negaranya, misalnya `Semarang, Indonesia`, atau
+langsung pakai koordinat.
+
+### `Wilayah '...' tidak ditemukan`
+
+Lanjutannya: `sebagai batas wilayah atau permukiman`. Ini pesan dari perintah singkat. Tambahkan nama kabupatennya: `"Pining, Gayo Lues"`. Bila tetap tidak
+ditemukan, pakai berkas batas wilayah (`.geojson`, `.gpkg`, atau `.shp`).
+
+### `batas wilayah '...' tidak ada di OpenStreetMap`
+
+Pesannya diawali `PERHATIAN`. Run tetap berjalan, tetapi memakai **lingkaran** di sekitar titik pusatnya. Luas dan
+persentasenya bukan milik wilayah administrasi itu. Sebutkan ini di laporan, atau ganti
+dengan berkas batas.
+
+### `Wilayah ini sangat luas`
+
+Perlindungan supaya laptop Anda tidak bekerja berjam-jam. Pilih kecamatan, bukan provinsi.
+Kalau Anda memang siap menunggu, pakai `force=True` (di terminal: `--paksa`).
+
+### `Perintah singkat memakai Sentinel-2`
+
+Lanjutannya: `yang tersedia sejak 2017`. Untuk tahun yang lebih lama, pakai `ec.run` dengan `sensor="landsat"`.
+
+### `Failed to resolve`, `Max retries exceeded`, atau `Koneksi ke server data satelit terputus`
+
+Komputer tidak bisa menjangkau servernya. Periksa internet, lalu jalankan sel yang sama.
+Jaringan kantor kadang memblokirnya; coba dari jaringan lain untuk memastikan.
+
+### `[*]` menyala lebih dari 30 menit
+
+Hentikan lewat **Kernel → Interrupt Kernel**, lalu coba area lebih kecil, misalnya
+`radius=2`. Kalau yang kecil selesai, masalahnya ukuran, bukan pemasangan.
+
+### `DLL load failed … An Application Control policy has blocked this file` {#sec-masalah-sac}
+
+Hanya terjadi di Windows 11. Baris terakhir pesannya seperti ini (@fig-layar-89-01):
+
+```
+ImportError: DLL load failed while importing shutil: An Application Control policy has blocked this file.
+```
+
+Kata sesudah `importing` bisa lain, misalnya `_base`. Di pojok layar biasanya ikut muncul
+pemberitahuan dari **Windows Security**: *Part of this app has been blocked*.
+
+![Akhir pesan galat di JupyterLab. Yang perlu dibaca hanya baris terakhirnya.](../gambar/layar/89-01-win-diblokir.png){#fig-layar-89-01 .layar fig-alt="Keluaran sel JupyterLab berisi jejak galat Python yang berakhir dengan ImportError: DLL load failed while importing shutil: An Application Control policy has blocked this file."}
+
+Salah ketik? Bukan. Pemasangannya rusak? Juga bukan. Penyebabnya **Smart App Control**,
+fitur keamanan Windows 11 yang menolak berkas program yang belum dikenalnya. Beberapa
+pustaka Python ikut kena, termasuk `rasterio` yang bertugas membaca citra satelit. Saat
+buku ini diuji, yang ditolak hanya empat dari 383 berkas pustaka, tetapi itu cukup untuk
+menghentikan run pertama. Memasang `rasterio` yang lebih lama tidak menolong: versi 1.5.1,
+1.5.0, dan 1.4.4 dicoba, ketiganya tetap ditolak.
+
+Yang terbukti berhasil adalah mematikan Smart App Control:
+
+1. Tekan tombol {{< kbd Windows >}}, ketik `smart app control`, lalu buka
+   **Smart App Control** (di bawahnya tertulis *System settings*).
+2. Pilih **Off** (@fig-layar-89-02).
+3. Windows meminta persetujuan lewat jendela **User Account Control**. Klik **Yes**. Bila
+   akun Anda akun biasa, isi dulu PIN atau kata sandi administratornya.
+4. Kembali ke JupyterLab. Pilih **Kernel → Restart Kernel…**, lalu jalankan lagi
+   sel-selnya dari atas. Komputer tidak perlu dinyalakan ulang.
+
+![Halaman Smart App Control di Windows Security, sebelum diubah. **1** pilihan Off.](../gambar/layar/89-02-win-sac.png){#fig-layar-89-02 .layar width="75%" fig-alt="Jendela Windows Security, halaman Smart App Control, dengan tiga pilihan: On yang sedang terpilih, Evaluation yang tidak bisa dipilih, dan Off."}
+
+Di komputer uji, sesudah langkah itu run pertama selesai dalam kira-kira tiga menit, dengan
+angka yang sama persis dengan @sec-run-pertama.
+
+::: {.callout-warning}
+## Timbang dulu sebelum mematikannya
+Dengan Smart App Control mati, Windows tidak lagi menolak aplikasi yang belum dikenalnya.
+Antivirus bawaan Windows tetap bekerja seperti biasa.
+
+Di Windows 11 yang rutin diperbarui, pilihan **On** tetap tersedia di halaman yang sama,
+jadi bisa dinyalakan lagi; begitu juga di komputer uji buku ini. Di Windows 11 yang lama
+tidak diperbarui, Smart App Control yang telanjur dimatikan baru bisa dinyalakan lagi
+dengan memasang ulang Windows. Ragu? Perbarui dulu lewat **Settings → Windows Update**.
+
+Laptop milik kantor atau kampus? Tanyakan dulu ke pengelolanya.
+:::
+
+Halaman itu sudah menunjukkan **Off**? Berarti bukan Smart App Control penyebabnya. Salin
+baris terakhir pesan galatnya, lalu cari di bab ini.
+
+## Saat memakai Earth Engine {#sec-masalah-ee}
+
+Bagian ini hanya untuk Anda yang memakai akun. Semua langkah pembuatannya ada di
+@sec-earth-engine.
+
+### `The GEE backend needs earthengine-api`
+
+Ekstranya belum terpasang. Ada dua jalan:
+
+- pasang dengan `pip install "earthchange[gee]"`, lalu siapkan akun; atau
+- tambahkan `backend="mpc"` untuk bekerja tanpa akun, bila skenarionya mendukung.
+
+Pesan `fire-history currently needs --backend gee`, dan pesan serupa untuk `haze` dan
+`island-heat`, berarti jalan kedua tidak tersedia untuk skenario itu.
+
+### `Earth Engine could not start: …`
+
+Seperti `stopped:` tadi, ini hanya bungkusnya. Bacalah **yang tertulis setelah titik dua**:
+
+| Setelah titik dua ada tulisan… | Artinya | Perbaikan |
+|:---|:---|:---|
+| `Please authorize access` | komputer ini belum masuk | `earthengine authenticate` |
+| `no project found` | proyek belum disebut | `earthengine set_project ID-PROYEK-ANDA` |
+| `requires a quota project` | sama: proyek belum disebut | sama |
+| `has not been used in project … before or it is disabled` | API belum aktif, atau ID proyek salah ketik | cocokkan ID-nya, lalu aktifkan API-nya |
+
+: Empat penyebab `Earth Engine could not start` {#tbl-masalah-ee tbl-colwidths="[38,27,35]"}
+
+Anda belum punya akun, dan memang tidak ingin? Kemungkinan `backend="mpc"` tertinggal di sel
+Anda. Tanpa bagian itu, `earthchange` selalu mencari Earth Engine.
+
+### `Earth Engine API has not been used in project`
+
+Lanjutannya: `… before or it is disabled`. Ada dua sebab yang mirip. Bandingkan ID di dalam pesan dengan **Project ID** di catatan Anda.
+
+- **Berbeda:** `earthengine set_project` tadi menyimpan salah ketik. Ulangi langkah
+  di @sec-earth-engine-set dengan ID yang benar.
+- **Sama:** API-nya belum diaktifkan untuk proyek itu. Ulangi pendaftaran di
+  @sec-earth-engine, lalu tunggu beberapa menit.
+
+### `Permission denied` {#sec-masalah-izin}
+
+Biasanya Anda masuk dengan akun Google yang lain: pribadi, padahal proyeknya milik akun
+kampus, atau sebaliknya. Lihat akun di pojok kanan atas halaman Google Cloud, lalu masuk ulang
+dari terminal:
+
+```bash
+earthengine authenticate --force
+```
+
+Pilih akun pemilik proyek. Kalau akunnya sudah benar, pengelola TI lembaga Anda mungkin
+membatasinya.
+
+### `Credentials already exist. Use --force to refresh.`
+
+Bukan galat. Komputer ini sudah pernah masuk, jadi lanjut saja. Pakai `--force` hanya bila
+Anda ingin berganti akun.
+
+### `earthengine authenticate` terus menunggu
+
+Terminal menunggu jawaban dari peramban yang tidak pernah datang. Tekan {{< kbd Ctrl-C >}},
+ulangi, dan selesaikan persetujuannya di peramban **pada komputer yang sama**. Jangan
+menjalankannya dari sel notebook dengan `!earthengine`.
 
 ### `Too many concurrent aggregations`
 
-Earth Engine membatasi berapa hitungan berat yang boleh berjalan bersamaan untuk
-satu akun. Ini terjadi bila Anda menjalankan beberapa analisis besar sekaligus,
-misalnya dua *notebook* atau dua terminal. Jalankan satu per satu, tunggu sebentar,
-lalu ulangi.
+Terlalu banyak hitungan berat berjalan bersamaan untuk satu akun, misalnya dari dua notebook.
+Jalankan satu per satu.
 
-### `User memory limit exceeded`
+### `User memory limit exceeded` atau `Computation timed out`
 
-Wilayah atau rentang waktunya terlalu besar untuk satu permintaan. Perkecil
-`radius`, persempit `bbox`, atau perpendek periodenya. Di beberapa kota padat
-pesan ini bisa muncul bahkan untuk area kecil; coba titik pusat atau tanggal lain.
+Permintaannya terlalu besar untuk sekali jalan. Perkecil `radius`, persempit wilayahnya, atau
+perpendek periodenya.
 
-### Unduhan GeoTIFF ditolak karena terlalu besar
+### `Drive export needs your PERSONAL Google account`
 
-Pesannya menyebut *request size* yang melewati batas. Unduhan langsung Earth Engine
-punya batas ukuran. Perkecil `radius`, atau tambahkan `--drive` (Python:
-`drive=True`) untuk mengekspor resolusi penuh ke Google Drive. Ekspor Drive
-memakai akun Google pribadi, jadi jalankan `earthengine authenticate` dulu.
+`drive=True` menulis ke Google Drive milik akun yang masuk. Akun layanan tidak punya Drive yang bisa
+Anda buka. Jalankan `earthengine authenticate` dengan akun pribadi.
 
-## Data dan hasil
+## Saat mencari data {#sec-masalah-data}
 
-### `No Sentinel-2 scenes in pre/post window`
+### `No Sentinel-2 scenes over this AOI for …`
 
-Tidak ada citra yang cukup bersih pada jendela tanggal itu. Perlebar `pre`/`post`
-atau perbesar `radius`. Di daerah tropis yang sangat berawan, jendela beberapa
-bulan sering diperlukan.
+Satelit tidak lewat pada rentang itu, atau citranya belum tersedia. Pesannya biasanya
+menyebut tanggal terdekat yang ada (`Nearby usable acquisitions`). Perlebar `pre` atau
+`post` sampai mencakupnya.
 
-### `No orbit covers all periods`
+### `… but none is under the 60% cloud limit`
 
-Cakupan Sentinel-1 tidak sama di semua tahun dan tempat. Perbesar radius atau
-geser tanggal periodenya.
+Citranya ada, tetapi semuanya terlalu berawan. Perlebar jendelanya. Di daerah basah, setahun
+penuh lebih aman daripada satu bulan. Bila tetap gagal, pertimbangkan radar.
 
-### Galat HTTP 504 dari Overpass (`transit-access`)
+### `No Sentinel-1 orbit covers both windows`
 
-Server OpenStreetMap sedang penuh. `earthchange` sudah mencoba beberapa server
-cermin sebelum menyerah. Tunggu beberapa jam lalu ulangi.
+Tidak ada satu lintasan radar yang mencakup kedua periode, padahal membandingkan lintasan
+berbeda akan menyesatkan. Geser atau perlebar tanggalnya. Untuk banjir yang baru terjadi,
+tunggu dua atau tiga hari.
 
-### Peta tanpa *basemap*, atau `EPSG code unknown`
+### `No usable Sentinel-2 dates in the --pre window`
 
-Ada basis data PROJ lain yang usang (misalnya dari instalasi OTB atau QGIS lama)
-yang menutupi milik environment Anda. `earthchange` sudah mengosongkan `PROJ_LIB`;
-bila masih terjadi, jalankan `unset PROJ_LIB` sebelum `earthchange`.
+Pesan `new-openings` (@sec-bukaan): semua citra di jendela itu berawan atau tidak ada.
+Bila yang disebut `--post`, jendela sesudahnyalah yang perlu diperlebar.
 
-## Bila tetap buntu
+### `All Overpass mirrors failed after …`
 
-Buka *issue* di <https://github.com/firmanhadi/rs-change-detection/issues>
-dan sertakan:
+Server OpenStreetMap sedang penuh, dan beberapa server cadangannya sudah dicoba. Tunggu
+sebentar, lalu ulangi.
 
-- perintah atau kode yang Anda jalankan,
-- 20 baris terakhir keluarannya,
-- hasil `pip show earthchange` dan sistem operasi Anda.
+## Saat membaca hasil {#sec-masalah-hasil}
 
-Hapus dulu path pribadi, nama akun, atau isi berkas kunci dari teks yang Anda
-tempel. Kunci *service account* jangan pernah ikut ditempel.
+### `KeyError: 'results'`
+
+`ec.Run` tidak mengeluh bila `stats.json` tidak ditemukan. Ia hanya memberi isi kosong, dan
+galatnya baru muncul di baris berikutnya. Anda bisa membuktikannya:
+
+```{python}
+import earthchange as ec
+
+salah = ec.Run("folder-yang-salah", [])
+print(salah.stats)
+```
+
+Kurung kurawal kosong berarti nama foldernya keliru, atau run-nya berhenti sebelum
+selesai. `stats.json` ditulis paling akhir. Cocokkan namanya dengan panel berkas.
+
+### `FileNotFoundError`
+
+Sebabnya sama: folder itu tidak ada di tempat notebook Anda berada. Cetak
+`os.path.abspath("nama-folder")` untuk melihat di mana Python mencarinya.
+
+### Berkas `.tif` hanya menampilkan ikon gambar rusak
+
+Di JupyterLab, itu wajar. Berkasnya tidak rusak; peramban memang tidak bisa menggambar
+GeoTIFF. Buka di QGIS (@sec-membaca-hasil-qgis), atau klik `.png` di folder yang sama.
+
+### `… needs matplotlib: pip install 'earthchange[maps]'`
+
+Skenarionya perlu menggambar, dan pustakanya belum ada. Jalankan perintah yang tercetak,
+dengan kutip dua di Windows.
+
+### `(coarsened to … m to fit)` dan `GeoTIFF download failed`
+
+Unduhan langsung dari Earth Engine punya batas ukuran. Bila wilayahnya terlalu besar,
+`earthchange` mencoba resolusi yang lebih kasar. Tulisan pertama berarti berhasil dengan
+piksel lebih besar, dan **ukuran piksel itu harus disebut di laporan**. Tulisan kedua berarti
+tetap gagal. Perkecil `radius`, atau pakai `drive=True`.
+
+### `(basemap skipped: …)`
+
+Hanya peta latarnya yang gagal diunduh. Angka dan GeoTIFF tidak terpengaruh. Jalankan ulang
+saat internetnya lebih baik bila Anda memerlukan latarnya.
+
+### `The EPSG code is unknown`
+
+Ada basis data proyeksi lama dari program lain, misalnya OTB, yang menutupi milik Anda.
+`earthchange` sudah mengabaikannya untuk dirinya sendiri. Bila muncul di kode Anda sendiri,
+kosongkan variabel `PROJ_LIB` di terminal sebelum menyalakan JupyterLab:
+
+::: {.panel-tabset group="os"}
+## macOS / Linux
+```bash
+unset PROJ_LIB
+```
+
+## Windows
+```bash
+set PROJ_LIB=
+```
+:::
+
+### Angkanya berbeda dari buku ini
+
+Belum tentu salah. Periksa tanggal, `backend`, `radius`, dan versinya dulu. Penjelasannya ada
+di @sec-reproduksibilitas.
+
+## Saat di QGIS {#sec-masalah-qgis}
+
+### Rasternya abu-abu
+
+Itu tampilan awal, bukan kerusakan. Beri warna seperti di @sec-membaca-hasil.
+
+### Seluruh peta satu warna
+
+Kotak **Min** dan **Max** di **Symbology** terisi angka yang tidak cocok. Untuk perubahan
+indeks, mulailah dari −0,6 dan 0,6.
+
+### Peta jalan menutupi rasternya
+
+Urutan di panel **Layers** adalah urutan tumpukan. Seret peta jalan ke **paling bawah**.
+
+### Rasternya tidak tampak sama sekali
+
+Kanvas sedang melihat tempat lain. Klik kanan nama lapisannya, lalu pilih
+**Zoom to Layer(s)**.
+
+### Raster muncul, tetapi tidak di tempat yang benar
+
+Mungkin yang Anda buka berkas `.png`. Gambar itu tidak membawa koordinat. Buka yang
+berakhiran `.tif`.
+
+## Bila tetap buntu {#sec-masalah-lapor}
+
+Buka *issue* di <https://github.com/firmanhadi/rs-change-detection/issues>. Sertakan:
+
+1. perintah atau sel yang Anda jalankan, lengkap;
+2. dua puluh baris terakhir pesannya, sebagai **teks**, bukan foto layar;
+3. hasil `pip show earthchange` dan sistem operasi Anda;
+4. apa yang Anda harapkan muncul.
+
+::: {.callout-important}
+## Bersihkan dulu
+Hapus nama akun, alamat surel, ID proyek, dan alamat folder pribadi dari teks yang Anda
+tempel. Isi berkas kunci atau token **tidak pernah** ikut, kepada siapa pun, termasuk
+kepada saya.
+:::
+
+::: {.ringkasan}
+- Sebabnya ada di baris terakhir. `stopped:` dan `Earth Engine could not start:` hanya
+  bungkus; baca yang tertulis sesudahnya.
+- Tiga perintah di @sec-masalah-mulai memisahkan masalah pemasangan dari masalah analisis.
+- `KeyError: 'results'` hampir selalu berarti nama folder yang keliru.
+- Ikon rusak pada `.tif` dan raster abu-abu di QGIS adalah keadaan normal.
+- Laporkan dengan teks yang sudah bersih dari akun dan kunci.
+:::

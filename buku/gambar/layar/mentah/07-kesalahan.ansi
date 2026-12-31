@@ -1,0 +1,14 @@
+[0m[27m[24m[J(base) nama@komputer belajar-earthchange % [K[?2004hcconda activate earthchange[?2004l
+[0m[27m[24m[J(earthchange) nama@komputer belajar-earthchange % [K[?2004heearthchange hutan "Tembalangg, Semaran [Kgg" 2019 2025[?2004l
+Mencari wilayah 'Tembalangg, Semarang'...
+
+Gagal: Wilayah 'Tembalangg, Semarang' tidak ditemukan sebagai batas wilayah atau permukiman. Periksa ejaan, tambahkan nama kabupatennya (mis. "Pining, Gayo Lues"), atau pakai file batas wilayah (.geojson/.gpkg/.shp).
+[0m[27m[24m[J(earthchange) nama@komputer belajar-earthchange % [K[?2004heearthchange banjir "Tembalang, Semaran [Kgg" 15-01-2026[?2004l
+
+Gagal: Tanggal '15-01-2026' tidak dikenali. Tulis seperti 2026-11-08 (tahun-bulan-tanggal).
+[0m[27m[24m[J(earthchange) nama@komputer belajar-earthchange % [K[?2004heearthchange hutan "Ketapang, Kalimanta [Knn Barat" 2019 2025[?2004l
+Mencari wilayah 'Ketapang, Kalimantan Barat'...
+  → batas wilayah OpenStreetMap: Ketapang, Kalimantan Barat, Indonesia
+
+Gagal: Wilayah ini sangat luas (kotak analisis sekitar 309 km, termasuk laut di antara pulau-pulaunya). Di laptop kantor bisa butuh berjam-jam. Pilih wilayah yang lebih kecil (kecamatan), pakai file batas bagian yang diperlukan, atau tambahkan --paksa untuk tetap menjalankan.
+[0m[27m[24m[J(earthchange) nama@komputer belajar-earthchange % [K[?2004h

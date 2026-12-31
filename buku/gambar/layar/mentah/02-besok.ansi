@@ -1,0 +1,29 @@
+[0m[27m[24m[J(base) nama@komputer ~ % [K[?2004hcconda activate earthchange[?2004l
+[0m[27m[24m[J(earthchange) nama@komputer ~ % [K[?2004hccd belajar-earthchange[?2004l
+[0m[27m[24m[J(earthchange) nama@komputer belajar-earthchange % [K[?2004hjjupyter lab[?2004l
+[32m[I 2026-12-30 22:38:34.385 ServerApp](B[m jupyter_lsp | extension was successfully linked.
+[32m[I 2026-12-30 22:38:34.386 ServerApp](B[m jupyter_server_terminals | extension was successfully linked.
+[32m[I 2026-12-30 22:38:34.387 ServerApp](B[m jupyterlab | extension was successfully linked.
+[32m[I 2026-12-30 22:38:34.399 ServerApp](B[m notebook_shim | extension was successfully linked.
+[32m[I 2026-12-30 22:38:34.410 ServerApp](B[m notebook_shim | extension was successfully loaded.
+[32m[I 2026-12-30 22:38:34.411 ServerApp](B[m jupyter_lsp | extension was successfully loaded.
+[32m[I 2026-12-30 22:38:34.411 ServerApp](B[m jupyter_server_terminals | extension was successfully loaded.
+[32m[I 2026-12-30 22:38:34.412 LabApp](B[m JupyterLab extension loaded from /private/tmp/ecbook/rumah/miniforge3/envs/earthchange/lib/python3.12/site-packages/jupyterlab
+[32m[I 2026-12-30 22:38:34.412 LabApp](B[m JupyterLab application directory is /private/tmp/ecbook/rumah/miniforge3/envs/earthchange/share/jupyter/lab
+[32m[I 2026-12-30 22:38:34.412 LabApp](B[m Extension Manager is 'pypi'.
+[32m[I 2026-12-30 22:38:34.424 ServerApp](B[m jupyterlab | extension was successfully loaded.
+[32m[I 2026-12-30 22:38:34.425 ServerApp](B[m Serving notebooks from local directory: /private/tmp/ecbook/rumah/belajar-earthchange
+[32m[I 2026-12-30 22:38:34.425 ServerApp](B[m Jupyter Server 2.21.3 is running at:
+[32m[I 2026-12-30 22:38:34.425 ServerApp](B[m http://localhost:8888/lab?token=...
+[32m[I 2026-12-30 22:38:34.425 ServerApp](B[m     http://127.0.0.1:8888/lab?token=...
+[32m[I 2026-12-30 22:38:34.425 ServerApp](B[m Use Control-C to stop this server and shut down all kernels (twice to skip confirmation).
+^C[32m[I 2026-12-30 22:38:36.733 ServerApp](B[m interrupted
+[32m[I 2026-12-30 22:38:36.734 ServerApp](B[m Serving notebooks from local directory: /private/tmp/ecbook/rumah/belajar-earthchange
+    0 active kernels
+    Jupyter Server 2.21.3 is running at:
+    http://localhost:8888/lab?token=...
+        http://127.0.0.1:8888/lab?token=...
+Shut down this Jupyter server (y/[n])? y
+[35m[C 2026-12-30 22:38:37.193 ServerApp](B[m Shutdown confirmed
+[32m[I 2026-12-30 22:38:37.195 ServerApp](B[m Shutting down 4 extensions
+[0m[27m[24m[J(earthchange) nama@komputer belajar-earthchange % [K[?2004h

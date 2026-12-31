@@ -1,5 +1,18 @@
 # Pengantar: apa itu deteksi perubahan {#sec-pengantar}
 
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- menjelaskan deteksi perubahan dengan satu kalimat kepada orang yang belum kenal;
+- menghitung median satu piksel dengan pensil, dan menjelaskan mengapa cara itu
+  mengalahkan awan;
+- memilih antara jendela waktu panjang dan citra tunggal untuk sebuah pertanyaan;
+- menulis tiga hal yang harus diputuskan sebelum analisis apa pun dimulai.
+
+**Yang Anda perlukan:** pensil dan kertas. Belum ada yang perlu dipasang.
+**Waktu:** kira-kira 30 menit.
+:::
+
 Waktu kecil saya sering diajak pulang kampung lewat jalan yang sama, tiap tahun.
 Jalannya membosankan, jaraknya jauh, dan tidak ada yang bisa dikerjakan di dalam
 mobil. Maka lahirlah permainan kecil di kepala: mana yang berubah sejak tahun lalu?
@@ -29,7 +42,7 @@ Pertanyaan yang wajar: kenapa tidak ke lapangan saja? Untuk banyak hal, memang
 lapangan yang benar. Tidak ada satelit yang bisa menggantikan orang yang berjalan
 di bawah tegakan dan tahu itu hutan apa.
 
-Tapi coba ambil pertanyaan seperti "berapa hektar hutan hilang di kabupaten ini
+Tapi coba ambil pertanyaan seperti "berapa hektare hutan hilang di kabupaten ini
 sejak 2015?", "apakah tambak di pesisir utara meluas?", atau "seberapa sering lahan
 ini terbakar dalam dua puluh tahun terakhir?". Untuk pertanyaan semacam itu, survei
 lapangan mahal, lambat, dan — ini yang sering dilupakan — **tidak bisa mundur ke
@@ -80,9 +93,23 @@ peka terhadapnya, jadi tiap skenario memakai indeks yang sesuai.
 | Banjir & longsor | **SAR** (Sentinel-1) | Radar menembus awan dan asap |
 | Panas permukaan | **LST** (termal) | Band termal Landsat/MODIS |
 
+: Fenomena, indeks, dan alasannya {tbl-colwidths="[24,24,52]"}
+
 Anda tidak perlu menghafal tabel ini. `earthchange` sudah memilihkan indeks yang
 tepat untuk tiap skenario. Tapi ada gunanya tahu alasannya — supaya waktu hasilnya
 aneh, Anda punya bayangan di mana letak persoalannya.
+
+Semua indeks berawalan "ND" di tabel itu dihitung dengan cara yang sama: selisih dua
+band dibagi jumlahnya. Untuk NDVI:
+
+$$
+\text{NDVI} = \frac{\text{NIR} - \text{Merah}}{\text{NIR} + \text{Merah}}
+$$ {#eq-ndvi}
+
+Hasilnya selalu di antara −1 dan 1. Daun rimbun mendekati 1, tanah terbuka dekat 0, dan
+air biasanya negatif. **Perubahan** NDVI, yang akan sering Anda lihat ditulis ΔNDVI,
+adalah nilai sesudah dikurangi nilai sebelum. Jadi ΔNDVI negatif berarti kehijauan
+berkurang. Ingat arah tanda ini; ia dipakai terus sampai halaman terakhir.
 
 ::: {.callout-note}
 ## Kenapa radar penting di Indonesia
@@ -115,7 +142,13 @@ disebut **komposit median**.
 
 Hasilnya hampir ajaib: dari dua puluh citra berawan bisa lahir satu citra yang
 praktis bebas awan. Awan di citra A ditambal piksel bersih dari citra F, begitu
-seterusnya, per piksel, otomatis.
+seterusnya, per piksel, otomatis. @fig-pengantar-median menunjukkan prosesnya untuk satu
+piksel.
+
+![Komposit median untuk satu piksel. Pandangan yang tertutup awan dibuang, lalu diambil nilai tengah dari yang tersisa. Hal yang sama diulang untuk setiap piksel. (Diagram, bukan citra sungguhan.)](../gambar/diagram/02-komposit-median.png){#fig-pengantar-median fig-alt="Diagram lima citra kecil dengan awan di tempat berbeda. Satu piksel ditandai; dua pandangan yang berawan disingkirkan, tiga yang bersih dipakai, dan nilai tengahnya menjadi satu piksel di citra komposit yang bersih."}
+
+Kenapa nilai **tengah**, bukan rata-rata? Coba sendiri di latihan nomor 1 di akhir bab
+ini. Butuh dua menit, dan setelah itu Anda tidak akan lupa.
 
 Tapi — dan ini yang sering terlewat — ada harga yang dibayar, dan harganya ada di
 penafsiran. Nilai yang Anda lihat bukan nilai satu tanggal, melainkan nilai
@@ -126,7 +159,18 @@ Untuk kejadian sesaat, cara itu keliru total. Genangan yang bertahan tiga hari a
 tenggelam tanpa bekas di median tiga bulan — secara harfiah, mediannya adalah
 "kering", karena memang mayoritas harinya kering. Makanya skenario `flood` sengaja
 tidak memakai komposit, melainkan **satu scene** per periode. Alat yang sama,
-keputusan yang berlawanan, karena pertanyaannya berbeda.
+keputusan yang berlawanan, karena pertanyaannya berbeda (@fig-pengantar-jendela).
+
+![Dua cara membandingkan waktu. Atas: perubahan yang menetap, seperti hutan yang ditebang, dilihat dengan dua jendela panjang. Bawah: kejadian sesaat, seperti banjir, dilihat dengan citra tunggal yang dekat dengan harinya. (Diagram.)](../gambar/diagram/03-jendela-waktu.png){#fig-pengantar-jendela fig-alt="Diagram dua garis waktu. Garis atas memuat dua jendela, pre dan post, masing-masing berisi banyak citra yang digabung menjadi komposit median. Garis bawah memuat garis putus-putus penanda banjir, dengan citra sebelum kejadian di kiri dan satu citra sesudah kejadian di kanan."}
+
+Di `earthchange`, kedua rentang tanggal itu bernama `pre` (sebelum) dan `post`
+(sesudah). Anda akan mengetiknya sendiri di @sec-konsep.
+
+::: {.periksa}
+Tutup bukunya sebentar, lalu jawab dengan kata-kata sendiri: mengapa median satu tahun
+bagus untuk mencari hutan yang hilang, tetapi buruk untuk mencari banjir? Kalau jawaban
+Anda menyebut *berapa lama perubahannya bertahan*, Anda sudah menangkap intinya.
+:::
 
 ## Tiga pertanyaan sebelum menganalisis
 
@@ -149,5 +193,50 @@ data. Begitu Anda sudah melihat hasilnya, sulit sekali menjawab pertanyaan-perta
 ini tanpa dipengaruhi hasil tadi. Kita cenderung menyesuaikan pertanyaan dengan
 jawaban yang sudah telanjur muncul di layar.
 
-Sudah dijawab? Bagus. Bab @sec-konsep membahas cara kerja umum alat ini, dan
-Bagian II membahas tiap skenario satu per satu.
+Kalau ketiganya sudah terjawab, sisanya mengikuti alur yang sama setiap kali
+(@fig-pengantar-alur): pertanyaan menentukan skenario, skenario dijalankan dengan satu
+baris `ec.run(...)`, hasilnya masuk ke satu folder, lalu **diperiksa** sebelum dilaporkan.
+
+![Alur satu analisis. Garis putus-putus dari "Periksa" kembali ke "Skenario" adalah bagian yang paling sering dilewati orang. (Diagram.)](../gambar/diagram/01-alur-analisis.png){#fig-pengantar-alur fig-alt="Diagram enam kotak berurutan: pertanyaan, skenario, ec.run, folder hasil berisi PNG, GeoTIFF dan stats.json, periksa, dan laporan. Panah putus-putus dari kotak periksa kembali ke kotak skenario bertuliskan ubah parameter bila perlu."}
+
+Perhatikan kotak nomor 5. Komputer mengerjakan nomor 3 dan 4 untuk Anda. Nomor 5 tidak
+bisa ia kerjakan.
+
+::: {.coba}
+1. ★ **Median dengan pensil.** Satu piksel hutan dilihat satelit lima kali. Nilai
+   NDVI-nya: 0,78; *awan*; 0,74; 0,21; 0,80. Pandangan kedua dibuang karena ditandai
+   awan. Yang keempat sebenarnya bayangan awan, tetapi lolos dari penandaan. Hitung
+   rata-rata dan median dari empat nilai yang tersisa. Mana yang lebih mirip hutan?
+   (Angka-angka ini karangan untuk latihan, bukan hasil run.)
+
+2. ★★ **Jendela yang mana?** Untuk tiap pertanyaan, pilih jendela panjang atau citra
+   tunggal, lalu sebutkan alasannya: (a) sawah yang berubah jadi perumahan sejak 2019;
+   (b) genangan setelah hujan besar minggu lalu; (c) tambak baru di pesisir dalam lima
+   tahun; (d) tanah longsor dua hari yang lalu.
+
+3. ★★ **Indeks yang mana?** Pakai tabel sidik jari spektral di atas. Indeks atau metode
+   apa yang Anda pilih untuk (a) bekas kebakaran lahan; (b) waduk yang menyusut;
+   (c) banjir saat langit tertutup awan? Untuk yang ketiga, mengapa NDWI bukan pilihan
+   yang baik?
+
+4. ★★★ **Tiga pertanyaan untuk tempat Anda.** Ambil pertanyaan tentang kabupaten Anda
+   yang Anda tulis di prakata. Jawab tertulis: perubahan apa, antara kapan dan kapan,
+   seberapa besar wilayahnya. Lalu tambahkan satu kalimat keempat: *hasil seperti apa
+   yang akan membuat saya mengakui bahwa dugaan saya keliru?* Simpan. Anda
+   memerlukannya di @sec-proyek.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- Deteksi perubahan adalah membandingkan tempat yang sama pada dua waktu atau lebih.
+- Tiap fenomena punya indeks yang paling peka terhadapnya; ΔNDVI negatif berarti
+  kehijauan berkurang.
+- Komposit median mengalahkan awan dengan memakai banyak citra, tetapi menghapus
+  kejadian yang hanya sebentar.
+- Tentukan apa, kapan, dan seberapa luas **sebelum** melihat hasilnya.
+- Batasan yang harus diingat: satelit melihat *perubahan*, bukan *siapa* yang melakukannya
+  atau *mengapa*.
+:::
+
+Cukup teorinya. Di @sec-instalasi kita menyiapkan komputer Anda.

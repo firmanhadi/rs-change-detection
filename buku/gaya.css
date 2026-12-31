@@ -1,31 +1,566 @@
-/* Book styling — readable line length, calm palette, clear callouts. */
+/* ==========================================================================
+   Deteksi Perubahan dengan Citra Satelit — Gaya HTML (mode terang & gelap)
+   ========================================================================== */
 
 :root {
-  --ec-accent: #1a7f5a;
-  --ec-fire: #b30000;
+  --ec-hijau: #1a5e47;
+  --ec-hijau-lembut: #e9f4ef;
+  --ec-tinta: #1d2420;
+  --ec-redup: #54635c;
+  --ec-garis: #d5ded9;
+  --ec-permukaan: #f7f9f8;
+  --ec-output-bg: #f6f8f7;
+  --ec-output-garis: #cfd9d4;
+
+  /* Callout kejujuran data (Quarto bawaan) */
+  --ec-note: #35679b;
+  --ec-warn: #c47314;
+  --ec-fire: #b31b1b;
+
+  /* Lima kotak pedagogis */
+  --ec-tujuan: #1a5e47;
+  --ec-tujuan-bg: #f1f7f4;
+  --ec-tujuan-head: #e2f0e9;
+
+  --ec-periksa: #0e6b74;
+  --ec-periksa-bg: #eff7f8;
+  --ec-periksa-garis: #b7dce0;
+
+  --ec-macet: #a6461b;
+  --ec-macet-bg: #fdf4ef;
+  --ec-macet-garis: #ecc5b3;
+
+  --ec-coba: #493f84;
+  --ec-coba-bg: #f5f4fb;
+  --ec-coba-garis: #cfcbe8;
+
+  --ec-ringkasan: #2f4858;
+  --ec-ringkasan-bg: #f3f6f7;
+  --ec-ringkasan-garis: #c5d1d8;
+
+  /* Tombol keyboard (<kbd>) dan tangkapan layar */
+  --ec-kbd-bg: #f3f5f4;
+  --ec-kbd-border: #bfc9c4;
+  --ec-kbd-shadow: #a5b2ac;
+  --ec-layar-border: #cdd6d1;
+  --ec-layar-shadow: rgba(16, 30, 24, 0.10);
 }
 
-.sidebar-title { font-weight: 700; }
+body.quarto-dark {
+  --ec-hijau: #4cc098;
+  --ec-hijau-lembut: #162b23;
+  --ec-tinta: #e5ece8;
+  --ec-redup: #9fb0a8;
+  --ec-garis: #2c3833;
+  --ec-permukaan: #1a211e;
+  --ec-output-bg: #171d1b;
+  --ec-output-garis: #2c3833;
 
-/* Readable measure for body text */
-main p, main li { max-width: 40rem; line-height: 1.65; }
+  --ec-note: #6ba5e0;
+  --ec-warn: #e59a3a;
+  --ec-fire: #e55b5b;
 
-/* Tables: numbers should line up and read quickly */
-main table { font-size: 0.94rem; }
-main table td, main table th { padding: 0.35rem 0.6rem; }
-main thead th { border-bottom: 2px solid rgba(128, 128, 128, 0.45); }
+  --ec-tujuan: #56c9a0;
+  --ec-tujuan-bg: #13231d;
+  --ec-tujuan-head: #183027;
 
-/* Figures sit centred with a little breathing room */
-figure { margin: 1.6rem auto; }
-figure img { border-radius: 4px; }
-figcaption { font-size: 0.88rem; opacity: 0.82; margin-top: 0.5rem; }
+  --ec-periksa: #4ec4cf;
+  --ec-periksa-bg: #112225;
+  --ec-periksa-garis: #23494f;
 
-/* Code blocks */
-pre.sourceCode { border-radius: 5px; font-size: 0.88rem; }
+  --ec-macet: #e8895e;
+  --ec-macet-bg: #261913;
+  --ec-macet-garis: #543223;
 
-/* Make the "honesty" callouts visually distinct — they carry the caveats */
-div.callout-important { border-left-color: var(--ec-fire) !important; }
-div.callout-warning { border-left-color: #d98324 !important; }
+  --ec-coba: #a198e6;
+  --ec-coba-bg: #1a1829;
+  --ec-coba-garis: #38335c;
 
-/* Part dividers in the sidebar */
-.sidebar-item-section > .sidebar-item-container { font-weight: 600; }
+  --ec-ringkasan: #8db3c7;
+  --ec-ringkasan-bg: #172025;
+  --ec-ringkasan-garis: #30434e;
+
+  --ec-kbd-bg: #222b27;
+  --ec-kbd-border: #43524b;
+  --ec-kbd-shadow: #0b0f0d;
+  --ec-layar-border: #33423c;
+  --ec-layar-shadow: rgba(0, 0, 0, 0.42);
+}
+
+/* --------------------------------------------------------------------------
+   1. Ukuran baca, ritme paragraf, dan sidebar
+   -------------------------------------------------------------------------- */
+.sidebar-title {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.sidebar-item-section > .sidebar-item-container {
+  font-weight: 600;
+  font-size: 0.86rem;
+  letter-spacing: 0.01em;
+  margin-top: 0.6rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--ec-garis);
+}
+
+.sidebar-item-section:first-of-type > .sidebar-item-container {
+  border-top: none;
+  margin-top: 0.2rem;
+}
+
+main p,
+main li {
+  max-width: 42rem;
+  line-height: 1.7;
+  overflow-wrap: break-word;
+}
+
+/* Cegah kode inline panjang, tautan DOI/URL, dan rujukan silang mendorong layar ponsel ke samping */
+main h1, main h2, main h3, main h4,
+#quarto-document-content,
+.ec-kotak-isi,
+div.callout,
+.csl-entry {
+  overflow-wrap: break-word;
+}
+
+main code:not(pre code),
+.ec-kotak code:not(pre code),
+div.callout code:not(pre code) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+main a,
+a.uri,
+a.quarto-xref,
+a.quarto-xref > span,
+.nav-page a {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+main p {
+  margin-bottom: 1rem;
+}
+
+/* Daftar langkah bernomor di luar kotak — jelas, lapang, mudah diikuti mata */
+main section > ol {
+  padding-left: 1.55rem;
+  margin: 0.9rem 0 1.25rem;
+}
+
+main section > ol > li {
+  margin-bottom: 0.65rem;
+  padding-left: 0.25rem;
+}
+
+main section > ol > li::marker {
+  font-family: "IBM Plex Sans", sans-serif;
+  font-weight: 700;
+  color: var(--ec-hijau);
+}
+
+/* Heading "## Langkah N — ..." yang ditandai filter kotak.lua.
+   Memakai display: block (BUKAN flex) agar kode inline (`...`) dan
+   bungkus baris mengalir wajar tanpa pecah atau berubah urutan. */
+h2.ec-langkah,
+section.ec-langkah > h2 {
+  display: block;
+  padding-top: 1.05rem;
+  padding-bottom: 0.42rem;
+  margin-top: 2.3rem;
+  margin-bottom: 1rem;
+  border-top: 2px solid var(--ec-garis);
+  border-bottom: 1px solid var(--ec-garis);
+  color: var(--ec-tinta);
+}
+
+h2.ec-langkah .header-section-number,
+section.ec-langkah > h2 .header-section-number {
+  color: var(--ec-hijau);
+  font-weight: 700;
+  margin-right: 0.45rem;
+}
+
+h2.ec-langkah code,
+section.ec-langkah > h2 code {
+  font-size: 0.88em;
+}
+
+/* --------------------------------------------------------------------------
+   2. Tombol keyboard ({{< kbd >}}) dan jalur menu
+   -------------------------------------------------------------------------- */
+kbd {
+  display: inline-block;
+  padding: 0.12rem 0.42rem;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.82em;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--ec-tinta);
+  background-color: var(--ec-kbd-bg);
+  border: 1px solid var(--ec-kbd-border);
+  border-radius: 4px;
+  box-shadow: 0 2px 0 var(--ec-kbd-shadow);
+  vertical-align: 0.05em;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   3. Lima kotak pedagogis (.tujuan, .periksa, .macet, .coba, .ringkasan)
+   Berbeda warna, ikon, lencana, DAN bentuk bingkai dari callout Quarto.
+   -------------------------------------------------------------------------- */
+.ec-kotak {
+  margin: 1.5rem 0;
+  max-width: 44rem;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.ec-kotak-kepala {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.62rem 1rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ec-kotak-ikon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ec-kotak-judul {
+  flex: 1 1 auto;
+}
+
+.ec-kotak-lencana {
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  opacity: 0.82;
+  white-space: nowrap;
+}
+
+.ec-kotak-isi {
+  padding: 0.85rem 1.05rem 0.9rem;
+}
+
+.ec-kotak-isi > :first-child {
+  margin-top: 0;
+}
+
+.ec-kotak-isi > :last-child {
+  margin-bottom: 0;
+}
+
+.ec-kotak-isi p,
+.ec-kotak-isi li {
+  font-size: 0.96rem;
+  line-height: 1.62;
+  max-width: none;
+}
+
+.ec-kotak-isi ul,
+.ec-kotak-isi ol {
+  margin-bottom: 0.65rem;
+}
+
+/* (1) .tujuan — Kartu pembuka bab dengan kepala berwarna lembut */
+.ec-kotak-tujuan {
+  background-color: var(--ec-tujuan-bg);
+  border: 1.5px solid var(--ec-tujuan);
+}
+.ec-kotak-tujuan .ec-kotak-kepala {
+  background-color: var(--ec-tujuan-head);
+  color: var(--ec-tujuan);
+  border-bottom: 1px solid var(--ec-garis);
+}
+
+/* (2) .periksa — Bilah kiri pejal warna teal + ikon centang */
+.ec-kotak-periksa {
+  background-color: var(--ec-periksa-bg);
+  border: 1px solid var(--ec-periksa-garis);
+  border-left: 5px solid var(--ec-periksa);
+}
+.ec-kotak-periksa .ec-kotak-kepala {
+  color: var(--ec-periksa);
+  padding-bottom: 0.35rem;
+}
+.ec-kotak-periksa .ec-kotak-isi {
+  padding-top: 0.25rem;
+}
+
+/* (3) .macet — Bilah kiri ganda / terputus terakota + ikon kunci pas */
+.ec-kotak-macet {
+  background-color: var(--ec-macet-bg);
+  border: 1px dashed var(--ec-macet-garis);
+  border-left: 5px solid var(--ec-macet);
+}
+.ec-kotak-macet .ec-kotak-kepala {
+  color: var(--ec-macet);
+  padding-bottom: 0.35rem;
+}
+.ec-kotak-macet .ec-kotak-isi {
+  padding-top: 0.25rem;
+}
+
+/* (4) .coba — Kartu latihan dengan pita atas 4px nila + ikon terminal */
+.ec-kotak-coba {
+  background-color: var(--ec-coba-bg);
+  border: 1px solid var(--ec-coba-garis);
+  border-top: 4px solid var(--ec-coba);
+}
+.ec-kotak-coba .ec-kotak-kepala {
+  color: var(--ec-coba);
+  border-bottom: 1px solid var(--ec-coba-garis);
+}
+
+/* (5) .ringkasan — Pita penutup editorial dengan garis atas-bawah */
+.ec-kotak-ringkasan {
+  background-color: var(--ec-ringkasan-bg);
+  border-radius: 2px;
+  border-top: 2.5px solid var(--ec-ringkasan);
+  border-bottom: 2.5px solid var(--ec-ringkasan);
+}
+.ec-kotak-ringkasan .ec-kotak-kepala {
+  color: var(--ec-ringkasan);
+  padding-bottom: 0.35rem;
+}
+.ec-kotak-ringkasan .ec-kotak-isi {
+  padding-top: 0.25rem;
+}
+
+/* --------------------------------------------------------------------------
+   4. Callout kejujuran data Quarto (tetap berbobot dan terpisah)
+   -------------------------------------------------------------------------- */
+div.callout {
+  max-width: 44rem;
+  margin: 1.5rem 0;
+  border-radius: 4px;
+}
+
+div.callout-note {
+  border-left: 5px solid var(--ec-note) !important;
+}
+
+div.callout-warning {
+  border-left: 5px solid var(--ec-warn) !important;
+}
+
+div.callout-important {
+  border-left: 5px solid var(--ec-fire) !important;
+}
+
+div.callout-important .callout-header {
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   5. Blok kode dan keluaran sel
+   Kolom kode memakai seluruh lebar kolom isi (~76 karakter muat pada 1100 px).
+   -------------------------------------------------------------------------- */
+div.sourceCode {
+  max-width: 100%;
+  border: 1px solid var(--ec-garis);
+  border-radius: 6px;
+  margin: 1rem 0 0.85rem;
+  overflow-x: auto;
+}
+
+pre.sourceCode {
+  border-radius: 6px;
+  font-size: 0.77rem;
+  line-height: 1.48;
+  padding: 0.65rem 0.8rem;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.cell-output-stdout,
+.cell-output-stderr {
+  max-width: 100%;
+  margin-top: -0.35rem;
+  margin-bottom: 1.15rem;
+}
+
+.cell-output-stdout pre {
+  background-color: var(--ec-output-bg);
+  border: 1px solid var(--ec-output-garis);
+  border-left: 3px solid var(--ec-hijau);
+  border-radius: 4px;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.79rem;
+  line-height: 1.46;
+  overflow-x: auto;
+}
+
+/* --------------------------------------------------------------------------
+   6. Gambar, diagram, dan tangkapan layar (.layar)
+   -------------------------------------------------------------------------- */
+figure {
+  margin: 1.65rem auto;
+  text-align: center;
+}
+
+figure img {
+  border-radius: 4px;
+  max-width: 100%;
+  height: auto;
+}
+
+img.layar {
+  border: 1px solid var(--ec-layar-border);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px var(--ec-layar-shadow);
+  max-width: min(100%, 740px);
+  height: auto;
+  background-color: #ffffff;
+}
+
+figcaption,
+p.caption,
+.figure-caption {
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 0.87rem;
+  line-height: 1.5;
+  color: var(--ec-redup);
+  margin-top: 0.55rem;
+  text-align: center;
+  max-width: 42rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* --------------------------------------------------------------------------
+   7. Tabel responsif (menggulir horizontal pada layar kecil)
+   -------------------------------------------------------------------------- */
+main table {
+  font-size: 0.9rem;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+main table td,
+main table th {
+  padding: 0.42rem 0.7rem;
+  vertical-align: top;
+}
+
+main thead th {
+  border-bottom: 2px solid var(--ec-hijau);
+  font-weight: 600;
+}
+
+main tbody tr {
+  border-bottom: 1px solid var(--ec-garis);
+}
+
+/* Bungkus gulir horizontal aman di layar ponsel */
+.quarto-figure,
+.cell-output-display {
+  max-width: 100%;
+}
+
+@media (max-width: 767.98px) {
+  #quarto-document-content table,
+  main table,
+  .cell-output-display table {
+    display: block;
+    max-width: 100%;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  div.sourceCode pre,
+  pre.sourceCode {
+    white-space: pre;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .quarto-secondary-nav .quarto-page-breadcrumbs,
+  .quarto-secondary-nav {
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+
+  main p,
+  main li {
+    line-height: 1.65;
+  }
+
+  h1 { font-size: 1.65rem; }
+  h2 { font-size: 1.28rem; }
+
+  .ec-kotak-kepala {
+    padding: 0.55rem 0.8rem;
+    font-size: 0.9rem;
+  }
+
+  .ec-kotak-isi {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .ec-kotak-lencana {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Tabset OS (.panel-tabset)
+   -------------------------------------------------------------------------- */
+.panel-tabset {
+  max-width: 46rem;
+  margin: 1.25rem 0;
+}
+
+.panel-tabset .nav-tabs {
+  border-bottom-color: var(--ec-garis);
+}
+
+.panel-tabset .nav-tabs .nav-link {
+  font-family: "IBM Plex Sans", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ec-redup);
+}
+
+.panel-tabset .nav-tabs .nav-link.active {
+  color: var(--ec-hijau);
+  font-weight: 600;
+  border-color: var(--ec-garis) var(--ec-garis) transparent;
+}
+
+.panel-tabset .tab-content {
+  border: 1px solid var(--ec-garis);
+  border-top: none;
+  border-radius: 0 0 6px 6px;
+  padding: 0.9rem 1rem;
+  background-color: var(--ec-permukaan);
+}
+
+/* --------------------------------------------------------------------------
+   9. Footer halaman
+   -------------------------------------------------------------------------- */
+.nav-footer {
+  font-size: 0.84rem;
+}
+.nav-footer a {
+  color: #dff5eb;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

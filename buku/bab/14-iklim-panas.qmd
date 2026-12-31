@@ -9,89 +9,273 @@ jupyter: python3
 import _siapkan
 ```
 
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- menghitung selisih suhu permukaan kota dan desa dengan `urban-heat`;
+- memeriksa apakah "desa" pembandingnya benar-benar desa;
+- membedakan angka potret (Landsat) dari angka tren (MODIS), dan tahu mana yang boleh
+  dikutip untuk apa;
+- membaca tiga deret suhu pulau kecil dari `island-heat`.
+
+**Yang Anda perlukan:** Earth Engine yang sudah berjalan (@sec-earth-engine).
+**Waktu:** kira-kira 60 menit.
+:::
+
+Jakarta panas, dan untuk tahu itu kita tidak perlu satelit. Yang perlu diukur adalah
+ini: **seberapa lebih panas Jakarta daripada pedesaan di sekitarnya, dan apakah
+selisihnya membesar?** Bagian pertamanya dijawab satu angka. Kelihatannya mudah, tetapi
+nanti kita lihat bahwa angka itu bisa meleset jauh hanya karena letak kotaknya.
+
+Panas yang mana? Yang diukur di sini adalah **suhu permukaan** (*land surface
+temperature*, LST): suhu atap, aspal, daun, dan tanah pada siang hari, sebagaimana
+dilihat satelit dari atas. Itu bukan suhu udara yang dilaporkan BMKG. Atap seng di siang
+terik bisa jauh lebih panas daripada udara di atasnya.
+
+## Langkah 1 — Jalankan urban-heat untuk Jakarta {#sec-panas-kota}
+
+1. Buat notebook baru di folder `belajar-earthchange`, simpan sebagai
+   `panas.ipynb`, lalu jalankan sel impornya:
+
 ```{python}
 import earthchange as ec
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import rasterio
 from IPython.display import Image
 ```
 
-## `urban-heat` — pulau panas perkotaan
-
-Menghitung **SUHII** (*Surface Urban Heat Island Intensity*) = suhu permukaan kota
-dikurangi desa, dengan kota/desa ditentukan dari **GHSL** dan dicocokkan
-ketinggiannya (SRTM) agar tidak membandingkan kota di dataran dengan desa di
-pegunungan.
+2. Jalankan analisisnya. Selesai dalam satu dua menit:
 
 ```{python}
 #| output: false
-panas = ec.run("urban-heat", out_dir="panas-jakarta", lat=-6.20, lon=106.83,
-               radius=18, name="Jakarta")
+panas = ec.run("urban-heat", out_dir="panas-jakarta",
+               lat=-6.20, lon=106.83, radius=18, name="Jakarta")
 ```
+
+3. Cetak tiga angka utamanya:
 
 ```{python}
 s = panas.stats
 print(f"Suhu permukaan kota : {s['snapshot_urban_lst_c']:.1f} °C")
 print(f"Suhu permukaan desa : {s['snapshot_rural_lst_c']:.1f} °C")
-print(f"SUHII (snapshot)    : {s['snapshot_suhii_c']:.1f} °C")
+print(f"Selisihnya (SUHII)  : {s['snapshot_suhii_c']:.1f} °C")
 ```
+
+**SUHII** (*Surface Urban Heat Island Intensity*) adalah suhu permukaan kota dikurangi
+desa. Namanya panjang, hitungannya cuma satu pengurangan. Lalu siapa yang menentukan
+mana "kota" dan mana "desa"? Bukan mata kita, melainkan data lahan terbangun **GHSL**:
+
+- **kota**: sel yang paling sedikit 20% luasnya terbangun;
+- **desa**: sel yang paling banyak 5% luasnya terbangun, **dan** ketinggiannya tidak
+  berbeda lebih dari 100 m dari kota (menurut SRTM).
+
+Syarat ketinggian itu mudah terlewat, padahal penting. Tanpa syarat itu, Jakarta akan
+dibandingkan dengan lereng Bogor, dan sebagian selisihnya hanyalah udara gunung.
+
+## Langkah 2 — Curigai desa yang terlalu sejuk {#sec-panas-periksa}
+
+Permukaan desa di dataran rendah tropis, siang hari, hanya
+`{python} f"{s['snapshot_rural_lst_c']:.1f}".replace(".", ",")` °C? Itu lebih mirip suhu
+laut daripada suhu sawah. Mari kita telusuri dari mana angkanya datang.
+
+4. Buka petanya:
 
 ```{python}
 #| label: fig-uhi-jakarta
-#| fig-cap: "Suhu permukaan dan titik panas perkotaan Jakarta (Landsat), dengan kota/desa dari GHSL."
-Image(panas.find("*hotspot*.png") or panas.find("*_map.png") or panas.find("*.png"))
+#| fig-cap: "Suhu permukaan Jakarta (median Landsat 2022–2024). Garis biru pada skala warna menandai suhu rata-rata desa. Perhatikan warna Teluk Jakarta di utara."
+Image(panas.find("uhi_hotspot_map.png"))
 ```
 
-::: {.callout-important}
-## Dua angka SUHII, memang begitu
-**Snapshot** (Landsat 100 m) besar karena memisahkan atap dan aspal panas dari sawah
-sejuk. **Tren** (MODIS 1 km, sensor konsisten) lebih kecil karena piksel kasar
-mencampur kota dan desa dalam satu sel.
-
-Baca angka tren (@fig-uhi-tren) untuk **arah**, bukan nilai mutlak. Keduanya adalah suhu
-**permukaan** siang (LST), jauh lebih besar daripada UHI suhu udara yang biasa
-dikutip media.
-:::
+5. Tanyakan suhunya di beberapa tempat yang Anda kenal. Fungsi ini membaca median 5 × 5
+   piksel, kira-kira 500 m, di sekitar satu titik. Nilai 0 di raster ini berarti **kosong**,
+   bukan nol derajat, jadi piksel seperti itu dilewati:
 
 ```{python}
-#| label: fig-uhi-tren
-#| fig-cap: "Tren SUHII Jakarta dari MODIS 1 km."
-Image(panas.find("uhi_trend.png"))
+def suhu_di(run, tempat):
+    with rasterio.open(run.tif("uhi_lst.tif")) as src:
+        a = src.read(1)
+        hasil = {}
+        for nama, (lat, lon) in tempat.items():
+            b, k = src.index(lon, lat)
+            petak = a[b - 2:b + 3, k - 2:k + 3]
+            hasil[nama] = np.median(petak[petak > 0])
+    return pd.Series(hasil, name="°C").round(1)
+
+tempat = {"Kawasan industri Pulogadung": (-6.195, 106.915),
+          "Monas": (-6.175, 106.827),
+          "Kebun binatang Ragunan": (-6.3125, 106.820),
+          "Hutan kota UI, Depok": (-6.356, 106.827),
+          "Teluk Jakarta": (-6.060, 106.830)}
+suhu_di(panas, tempat)
 ```
 
-Batasi ke musim kemarau (`months="6-9"`) untuk sinyal terbersih.
+Empat baris pertama masuk akal: kawasan industri paling panas, taman dan hutan kota
+beberapa derajat lebih sejuk. Baris terakhir tidak. Permukaan Teluk Jakarta tidak pernah
+mendekati titik beku (kalau pernah, nelayannya pasti sudah ribut).
 
-## `island-heat` — pulau kecil
+6. Hitung seberapa banyak piksel yang mustahil seperti itu, terpisah dari yang kosong:
 
-Ancaman iklim pulau kecil bukan hanya naiknya muka laut, melainkan naiknya panas
-**dan** kelembapan. Skenario ini membangun tiga deret **observasi**:
+```{python}
+with rasterio.open(panas.tif("uhi_lst.tif")) as src:
+    a = src.read(1)
+kosong = a == 0
+dingin = (a > 0) & (a < 20)
+print(f"Kosong, tanpa nilai     : {100 * kosong.mean():.1f}% piksel")
+print(f"Terisi, di bawah 20 °C  : {100 * dingin.mean():.1f}% piksel")
+```
 
-- **SST** laut sekitar (NOAA OISST, sejak 1981)
-- **LST** darat pulau (Landsat 100 m di-mask NDVI, atau MODIS 1 km)
-- **wet-bulb** (ERA5: suhu + titik embun, rumus Stull)
+Hampir semuanya, dari kedua kelompok, ada di sisi utara, di teluk. Piksel yang kosong
+tidak mengganggu: skenario ini memang membuang air, dan yang dibuang tidak ikut
+dihitung. Yang mengganggu adalah kelompok kedua, piksel laut yang lolos dari penyaringan
+itu. Coba cocokkan dengan syarat "desa" di atas. Laut tidak terbangun. Ketinggiannya nol
+meter. Jadi piksel yang lolos memenuhi keduanya, dan menyeret suhu desanya turun. Itu
+baru dugaan kita. Langkah berikutnya mengujinya.
 
-Pilih sensor LST dengan `lst_source`:
+## Langkah 3 — Geser kotaknya ke darat {#sec-panas-geser}
 
-| Nilai | Resolusi | Cocok untuk |
-|-------|----------|-------------|
-| `"landsat"` (bawaan) | 100 m, di-mask NDVI | Pulau kecil/tersebar, dekat daratan utama |
-| `"modis"` | 1 km | Pulau besar yang jauh dari pantai |
-
-### Mengapa wet-bulb penting
-
-Suhu wet-bulb menggabungkan panas dan kelembapan. Di atas **28 °C** tubuh manusia
-mulai kesulitan mendinginkan diri; **31 °C** tergolong ekstrem. Di iklim lembap
-seperti Indonesia, wet-bulb lebih relevan daripada suhu udara biasa.
-
-### Poster cerita
-
-`infographic=True` menambah poster satu halaman: tren utama, deret suhu, dan puncak
-wet-bulb terhadap ambang bahaya. `lang` menerima `"id"` (bawaan), `"en"`, atau
-`"both"`.
+7. Ulangi dengan pusat yang digeser 13 km ke selatan. Radiusnya sama, dan pusat kota
+   masih di dalamnya, tetapi teluknya tidak ikut:
 
 ```{python}
 #| output: false
-pulau = ec.run("island-heat", out_dir="panas-raja-ampat", lat=-0.66, lon=130.23,
-               radius=40, name="Raja Ampat", lst_source="modis",
-               infographic=True, lang="id")
+darat = ec.run("urban-heat", out_dir="panas-jakarta-darat",
+               lat=-6.32, lon=106.83, radius=18, name="Jakarta")
+```
+
+```{python}
+def tiga(run):
+    s = run.stats
+    return {"kota (°C)": s["snapshot_urban_lst_c"],
+            "desa (°C)": s["snapshot_rural_lst_c"],
+            "SUHII (°C)": s["snapshot_suhii_c"]}
+
+pd.DataFrame({"dengan teluk": tiga(panas),
+              "tanpa teluk": tiga(darat)}).T
+```
+
+Suhu kotanya hampir tidak berubah, tetapi suhu "desa" naik sekitar
+`{python} f"{darat.stats['snapshot_rural_lst_c'] - panas.stats['snapshot_rural_lst_c']:.0f}"`
+°C. Padahal bagian selatan yang baru masuk justru lebih hijau dan lebih sejuk daripada
+pusat kota. Lalu apa yang hilang? Teluk dan jalur tipis pesisir utara. Jadi lebih dari
+separuh SUHII yang pertama kemungkinan besar berasal dari sisa piksel **laut** yang
+terhitung sebagai desa, bukan dari selisih kota dan desa.
+
+8. Lihat petanya sekali lagi. Tanpa laut, skala warnanya dipakai seluruhnya untuk
+   daratan, sehingga pola di dalam kota baru terlihat:
+
+```{python}
+#| label: fig-uhi-darat
+#| fig-cap: "Suhu permukaan Jakarta, Depok, dan sekitarnya tanpa Teluk Jakarta (median Landsat 2022–2024). Skala warnanya berbeda dari gambar sebelumnya."
+Image(darat.find("uhi_hotspot_map.png"))
+```
+
+Dua petak gelap di @fig-uhi-darat sudah Anda kenal: Ragunan dan hutan kota UI, yang tadi
+Anda tanyakan suhunya. Bagian kota yang padat berwarna kuning dan jingga, sedangkan
+pinggiran selatan yang lebih hijau berwarna ungu. Ada juga bercak kuning bertepi
+patah-patah di sisi barat, dengan titik hitam di antaranya. Ia tidak menyerupai bentuk
+kota mana pun; perlakukan itu sebagai sisa penyaringan awan, bukan titik panas.
+
+::: {.callout-important}
+## Untuk kota pesisir, periksa dulu lautnya
+Skenario ini membuang air dari hitungannya, tetapi penyaringannya bocor: sisa piksel laut
+yang dingin bisa tetap masuk pembanding "desa". Semarang, Surabaya, Makassar,
+dan kebanyakan kota besar Indonesia ada di pantai, jadi masalah ini bukan kekhususan
+Jakarta. Geser kotaknya ke darat, lalu laporkan letak kotak itu bersama angkanya.
+:::
+
+::: {.periksa}
+- Folder run berisi `uhi_hotspot_map.png`, `uhi_lst.tif`, `uhi_trend.png`, dan
+  `stats.json`.
+- Suhu permukaan siang di daratan rendah Indonesia umumnya 30–50 °C. Di `uhi_lst.tif`,
+  nilai 0 berarti kosong. Bila banyak nilai terisi yang di bawah 20 °C, ada laut atau awan
+  yang lolos penyaringan dan ikut terhitung.
+- Tempat yang teduh lebih sejuk daripada tempat yang beratap. Bila terbalik, periksa
+  koordinatnya.
+- Suhu "desa" pada run Anda masuk akal untuk daratan. Untuk Jakarta, kedua run di atas
+  memperlihatkan bedanya.
+:::
+
+## Langkah 4 — Baca trennya, terpisah dari potretnya {#sec-panas-tren}
+
+9. Buka grafik trennya:
+
+```{python}
+#| label: fig-uhi-tren
+#| fig-cap: "Tren SUHII Jakarta dari MODIS 1 km, kotak tanpa teluk."
+Image(darat.find("uhi_trend.png"))
+```
+
+10. Uraikan selisih itu menjadi dua bagiannya:
+
+```{python}
+t = pd.DataFrame(darat.stats["trend"]).set_index("year")
+t = t[["urban_lst_c", "rural_lst_c", "suhii_c", "scenes"]]
+t.columns = ["kota (°C)", "desa (°C)", "SUHII (°C)", "citra"]
+t
+```
+
+Tiap baris adalah median tiga tahun: 2000–2002, 2013–2015, dan 2022–2024.
+
+Selisihnya mengecil. Karena kotanya mendingin? Bukan. Dibanding 2000–2002, kota menjadi
+`{python} f"{t.iloc[-1, 0] - t.iloc[0, 0]:.1f}".replace(".", ",")` °C lebih panas.
+Desanya memanas **lebih banyak**,
+`{python} f"{t.iloc[-1, 1] - t.iloc[0, 1]:.1f}".replace(".", ",")` °C, dan itulah yang
+membuat selisihnya turun. Ingat juga bahwa hanya ada tiga titik, dan bahwa peta "kota"
+yang dipakai ikut diperbarui di tiap periode: sel yang masih desa pada 2000 bisa sudah
+menjadi kota pada 2020. Tiga titik cukup untuk membicarakan arah, tidak untuk menyebut
+laju per dekade.
+
+::: {.callout-important}
+## Dua angka SUHII, memang begitu
+**Potret** (Landsat 100 m) besar karena memisahkan atap dan aspal panas dari sawah
+sejuk. **Tren** (MODIS 1 km, sensor konsisten) lebih kecil karena piksel kasar mencampur
+kota dan desa dalam satu sel.
+
+Baca angka tren (@fig-uhi-tren) untuk **arah**, bukan nilai mutlak. Keduanya adalah suhu
+**permukaan** siang (LST), jauh lebih besar daripada UHI suhu udara yang biasa dikutip
+media.
+:::
+
+Selisih adalah hasil pengurangan, jadi ia bisa mengecil lewat dua jalan: kotanya
+mendingin, atau desanya memanas. Angka selisihnya bisa sama. Untuk orang yang tinggal di
+sana, keduanya sangat berbeda. Karena itu jangan pernah melaporkan SUHII tanpa kedua
+suhu pembentuknya.
+
+::: {.callout-note}
+## Mengubah periode dan musim
+`epochs=["2022-01-01:2024-12-31"]` mengganti periodenya; periode **terakhir** dalam
+daftar dipakai untuk potret. `months="6-9"` membatasi citra ke musim kemarau, ketika
+awan lebih sedikit dan sinyalnya paling bersih. Pakai bulan yang sama untuk semua
+periode yang Anda bandingkan.
+:::
+
+## `island-heat` — pulau kecil {#sec-panas-pulau}
+
+Apa ancaman iklim bagi pulau kecil? Bukan hanya naiknya muka laut, melainkan naiknya
+panas **dan** kelembapan. Skenario ini membangun tiga deret **observasi**:
+
+- **SST** laut sekitar (NOAA OISST, sejak 1981);
+- **LST** darat pulau (Landsat 100 m yang disaring dengan NDVI, atau MODIS 1 km);
+- **wet-bulb** (ERA5: suhu dan titik embun, rumus Stull).
+
+### Mengapa wet-bulb penting
+
+Suhu wet-bulb menggabungkan panas dan kelembapan. Di atas **28 °C** tubuh manusia mulai
+kesulitan mendinginkan diri; **31 °C** tergolong ekstrem. Di iklim lembap seperti
+Indonesia, wet-bulb lebih relevan daripada suhu udara biasa.
+
+### Menjalankannya
+
+11. Jalankan untuk Raja Ampat, sekalian dengan poster satu halaman (sekitar dua menit).
+    `lang` menerima `"id"` (bawaan), `"en"`, atau `"both"`:
+
+```{python}
+#| output: false
+pulau = ec.run("island-heat", out_dir="panas-raja-ampat",
+               lat=-0.66, lon=130.23, radius=40, name="Raja Ampat",
+               lst_source="modis", infographic=True, lang="id")
 ```
 
 ```{python}
@@ -100,12 +284,174 @@ pulau = ec.run("island-heat", out_dir="panas-raja-ampat", lat=-0.66, lon=130.23,
 Image(pulau.find("*story_id*.png") or pulau.find("*story*.png"))
 ```
 
+12. Sebelum membandingkan ketiga trennya, periksa rentang tahun masing-masing:
+
+```{python}
+s = pulau.stats
+baris = []
+for nama, k in [("SST laut", "sst"), ("LST darat", "lst"),
+                ("wet-bulb rata-rata", "wetbulb")]:
+    thn = [y for y, v in s[f"{k}_series"].items() if v is not None]
+    baris.append((nama, f"{thn[0]}–{thn[-1]}",
+                  s[f"{k}_trend_c_per_decade"]))
+pd.DataFrame(baris, columns=["deret", "tahun", "°C per dekade"]
+             ).set_index("deret")
+```
+
+Rentangnya tidak sama, jadi ketiga angka itu tidak bisa dijajarkan begitu saja. Lalu
+tren mana yang layak dilaporkan? Sabar, @sec-pulau mengerjakan kasus ini sampai tuntas.
+
 ::: {.callout-warning}
 ## Ini observasi, bukan proyeksi
-Data ini **observasi** (satelit + reanalisis ERA5), **bukan** proyeksi model CMIP6
-hingga 2100. SST dan wet-bulb adalah sinyal andal; tren LST untuk pulau di bawah
-1 km bersifat indikatif saja karena piksel bercampur air. Deret wet-bulb memakai
-ERA5 global dan berakhir sekitar 2020.
+Data ini **observasi** (satelit + reanalisis ERA5), **bukan** proyeksi model CMIP6 hingga
+2100. SST dan wet-bulb adalah sinyal andal; tren LST untuk pulau di bawah 1 km bersifat
+indikatif saja karena piksel bercampur air. Deret wet-bulb memakai ERA5 global dan
+berakhir sekitar 2020.
 :::
 
-Studi kasus lengkapnya di @sec-pulau.
+Pilih sensor LST menurut ukuran pulaunya:
+
+| `lst_source` | Resolusi | Cocok untuk |
+|-------|----------|-------------|
+| `"landsat"` (bawaan) | 100 m, disaring NDVI | Pulau kecil/tersebar, dekat daratan utama |
+| `"modis"` | 1 km | Pulau besar yang jauh dari daratan utama |
+
+## Skenario lain di tema ini
+
+Masih ada tiga skenario, semuanya tentang kekeringan, dan semuanya memerlukan Earth
+Engine.
+
+### `drought` — apakah hujannya memang kurang
+
+Cara kerjanya mirip membandingkan tagihan listrik bulan ini dengan bulan yang sama pada
+tahun-tahun lalu. Ia menjumlahkan hujan beberapa bulan terakhir (`spi_months`, bawaan
+3), lalu membandingkannya dengan jendela kalender yang sama pada 1991–2020. Contohnya
+Indramayu, Agustus sampai Oktober 2023, dan selesai sekitar satu menit:
+
+```{python}
+#| output: false
+kering = ec.run("drought", out_dir="kering-indramayu",
+                lat=-6.45, lon=108.15, radius=40,
+                name="Indramayu", drought_end="2023-10-31")
+```
+
+```{python}
+h = kering.stats["rainfall"]
+print(f"Hujan 3 bulan   : {h['current_mm']:.0f} mm")
+print(f"Normalnya       : {h['normal_mm']:.0f} mm")
+print(f"Persen normal   : {h['pct_of_normal']:.0f}%")
+print(f"Skor z          : {h['z']:.2f}  ({h['class']})")
+print(f"Urutan terkering: {kering.stats['rank_driest_of_record']} "
+      f"dari {kering.stats['years_in_record']} tahun")
+```
+
+```{python}
+#| label: fig-kering-hujan
+#| fig-cap: "Hujan Agustus–Oktober 2023 di sekitar Indramayu, dalam persen dari normal 1991–2020 (CHIRPS). Seluruh daratannya cokelat: tidak ada bagian yang mendekati normal."
+Image(kering.find("Indramayu_peta_hujan.png"))
+```
+
+Hujannya hanya sekitar sepertiga dari biasanya, tetapi kelasnya "Normal". Loh, mana yang
+benar? Dua-duanya. Skor z membagi kekurangan hujan dengan simpangan bakunya, dan di
+musim kemarau simpangan itu besar: beberapa tahun yang sangat basah melebarkannya. Coba
+hitung skor yang keluar seandainya tidak turun hujan **sama sekali**:
+
+```{python}
+terkecil = (0 - h["normal_mm"]) / h["sd_mm"]
+print(f"Skor z bila hujan 0 mm: {terkecil:.2f}")
+```
+
+Kelas "kering" baru dimulai di −1, dan kelas berikutnya di −1,5. Untuk jendela ini kelas
+yang lebih parah dari "Kering sedang" mustahil tercapai, sekering apa pun tahunnya. Di
+musim kemarau, laporkan persen dari normal dan urutannya, jangan hanya kelasnya.
+
+::: {.callout-warning}
+## `drought_end` hanya menggeser hujannya
+Run ini juga membuat peta kesehatan vegetasi (`Indramayu_peta_kekeringan.png`) dan panel
+yang menggabungkan hujan, vegetasi, El Niño, dan IOD (`Indramayu_kekeringan.png`). Selain
+hujan, semuanya **selalu** memakai data terbaru, apa pun `drought_end` yang Anda minta. Pada run ini hujannya berakhir
+`{python} kering.stats["window"]["rain_end"]`, vegetasinya
+`{python} kering.stats["window"]["vegetation_end"]`, dan El Niño-nya
+`{python} kering.stats["window"]["enso_end"]`. Untuk peristiwa lampau, pakai bagian
+hujannya saja, dan periksa `stats["window"]` sebelum mengutip apa pun.
+:::
+
+::: {.callout-note}
+## Untuk musim yang sedang berjalan
+Hujan bawaannya CHIRPS, yang terlambat sekitar lima minggu. `rain_source="imerg"` atau
+`"gsmap"` terlambat sekitar satu hari, tetapi arsipnya lebih pendek dan angkanya berbeda;
+jangan campur dua sumber dalam satu perbandingan. Skor z di sini juga **bukan** SPI gamma
+yang lazim di laporan kekeringan, dan keduanya bisa berbeda di musim kemarau.
+:::
+
+### `drought-paddy` — sawah yang mana, bukan kabupaten yang mana
+
+Menjawab tiga hal untuk tiap petak: sudahkah ditanam dan mundur berapa hari (Sentinel-1),
+cukupkah airnya dibanding musim-musim sebelumnya (WaPOR), dan bagaimana dua pekan ke depan
+bila hanya mengandalkan hujan (prakiraan GFS).
+
+```python
+ec.run("drought-paddy", out_dir="sawah-klambu",
+       lat=-6.95, lon=110.85, radius=8,
+       as_of="2026-09-27", paddy_file="lahan_sawah.tif")
+```
+
+`paddy_file` adalah raster sebaran sawah, misalnya Lahan Baku Sawah. Tanpa berkas itu,
+skenario mendeteksi sawah sendiri dari radar, dengan hasil yang lebih kasar. Peta utamanya
+`anomaly_class`: air musim ini dibanding biasanya **di petak yang sama**.
+
+::: {.callout-warning}
+## Tanam dua bulan terakhir belum pasti
+Radar mengenali tanam dari genangan yang diikuti tumbuhnya tajuk. Untuk tanam sekitar 60
+hari terakhir tajuknya belum sempat tumbuh, sehingga dilaporkan **sementara**. Kandidat
+puso di keluarannya adalah daftar untuk dicek ke lapangan, bukan vonis.
+:::
+
+### `drought-paddy-island` — satu pulau atau provinsi
+
+Pertanyaannya sama, untuk wilayah yang terlalu besar bagi satu permintaan. Wilayahnya
+dipotong menjadi ubin 0,125° dan dikerjakan dari yang paling padat sawah:
+
+```python
+ec.run("drought-paddy-island", out_dir="sawah-jateng",
+       province="Jawa Tengah", paddy_file="lahan_sawah.tif",
+       coverage=0.9)
+```
+
+Di sini `paddy_file` wajib. Siapkan waktu berjam-jam (dan pengisi daya). Kalau terhenti
+di tengah jalan, lanjutkan saja dengan perintah yang sama; ubin yang sudah selesai tidak
+diunduh ulang.
+
+::: {.callout-note}
+## Dua contoh terakhir tidak dijalankan untuk buku
+Keduanya memerlukan raster sawah yang tidak bisa disertakan di buku ini, jadi dicetak tanpa hasil.
+Metode, uji, dan batasnya ditulis lengkap di `docs/paddy_drought.md` di repositori.
+:::
+
+::: {.coba}
+1. ★ Pakai `suhu_di` untuk tiga tempat pilihan Anda di dalam kotak `darat`: satu
+   perumahan padat, satu lapangan terbuka, satu tempat berpohon. Tebak urutannya sebelum
+   menjalankan selnya.
+2. ★★ Sebuah siaran pers menulis "pulau panas Jakarta melemah sejak tahun 2000, bukti
+   penghijauan berhasil", dengan rujukan @fig-uhi-tren. Periksa tabel di Langkah 4, lalu
+   tulis dua kalimat koreksi.
+3. ★★★ Jalankan `urban-heat` untuk kota pesisir lain. Cari letak kotak yang tidak memuat
+   laut, dan jelaskan bagaimana Anda memastikannya dari `uhi_lst.tif`.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- SUHII adalah **selisih**. Selalu laporkan suhu kota dan suhu desanya juga.
+- Periksa pembandingnya. Di kota pesisir, laut bisa menyamar sebagai desa.
+- Potret Landsat untuk **pola** di dalam kota, tren MODIS untuk **arah**. Jangan campur
+  angkanya.
+- `island-heat` berisi observasi, bukan proyeksi, dan tiap deretnya punya rentang tahun
+  sendiri.
+- **Batas yang harus diingat:** semua suhu kota di bab ini adalah suhu permukaan siang
+  hari, bukan suhu udara yang dirasakan orang.
+:::
+
+Sejauh ini pertanyaannya selalu sudah dipilihkan untuk Anda, bab demi bab. Di bagian
+berikutnya alatnya masih sama, tetapi kasusnya harus dipertanggungjawabkan sampai
+selesai.

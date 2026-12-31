@@ -1,0 +1,127 @@
+## Air, banjir, dan pesisir (@sec-air)
+
+1. ★ Jendela `pre` pada Langkah 2 (1–13 Maret) terletak **sesudah** banjir Februari,
+   jadi bukan lagi "sebelum". Contoh yang benar: `pre="2024-01-15:2024-02-08"` dan
+   `post="2024-02-08:2024-02-15"`. Jendela sesudahnya sengaja pendek. Kalau diperpanjang
+   sampai akhir Februari, yang terpilih adalah lintasan terbaru, dan airnya sudah surut.
+2. ★★ Bagi luas pasangan kontrol dengan luas pasangan kejadian:
+
+```{python}
+import earthchange as ec
+import numpy as np
+import rasterio
+
+kejadian = ec.Run("banjir-demak", [])
+kontrol = ec.Run("banjir-demak-kontrol", [])
+
+def piksel_biru(run):
+    with rasterio.open(run.tif()) as src:
+        return (src.read(1) == 1).sum()
+
+palsu = 100 * piksel_biru(kontrol) / piksel_biru(kejadian)
+print(f"Mungkin alarm palsu: sekitar {palsu:.0f}% dari yang biru")
+```
+
+   Anggapannya: kegiatan di sawah selama dua minggu itu sama banyaknya dengan selama dua
+   minggu kejadian. Anggapan ini gagal bila musim tanam serempak dimulai tepat di antara
+   kedua pasangan, atau bila hujan yang menjebol tanggul juga menggenangi sawah di luar
+   jangkauan luapan sungai.
+
+3. ★★★ Jawabannya milik Anda. Contoh kalimat yang jujur: "Pada citra 19 Maret, genangan
+   baru membentang di kedua sisi sungai. Permukiman yang terendam tidak dapat dinilai dari
+   citra ini, karena bangunan membuat air tampak terang di radar."
+
+## Kota, penduduk, dan aksesibilitas (@sec-kota)
+
+1. ★ Naikkan ukuran bidang terkecil, dan lihat apa yang terjadi pada perbandingannya:
+
+```{python}
+import pandas as pd
+from scipy import ndimage
+
+def baca(run):
+    with rasterio.open(run.find("*_dndbi_*.tif")) as src:
+        d = src.read(1, masked=True).filled(np.nan)
+        t = src.transform
+        lat = (src.bounds.top + src.bounds.bottom) / 2
+    ha = t.a * -t.e * 111_320**2 * np.cos(np.radians(lat)) / 1e4
+    return d, ha
+
+def total_bidang(topeng, min_ha, ha_piksel):
+    label, _ = ndimage.label(topeng, structure=np.ones((3, 3)))
+    ha = np.bincount(label.ravel())[1:] * ha_piksel
+    return ha[ha >= min_ha].sum()
+
+bekasi = ec.Run("kota-bekasi", [])
+d, px = baca(bekasi)
+tabel = pd.DataFrame(
+    {m: {"naik (ha)": total_bidang(d > 0.20, m, px),
+         "turun (ha)": total_bidang(d < -0.20, m, px)}
+     for m in (0.25, 0.5, 1.0)}).T
+tabel.index.name = "bidang terkecil (ha)"
+tabel["naik / turun"] = tabel["naik (ha)"] / tabel["turun (ha)"]
+tabel.round(1)
+```
+
+   Makin besar bidang terkecilnya, makin sedikit luas yang tersisa. Tidak ada pilihan yang
+   "benar". Yang penting, ukurannya ditetapkan **sebelum** melihat hasil dan disebutkan di
+   laporan. Untuk perumahan dan pabrik, setengah sampai satu hektare masuk akal; untuk
+   rumah satuan, cara ini memang tidak cocok.
+
+2. ★★ Ulangi uji naik-turun untuk kedua kota. Cikarang adalah run baru:
+
+```{python}
+#| output: false
+cikarang = ec.run("urbanization", out_dir="kota-cikarang",
+                  lat=-6.30, lon=107.15, radius=6, map=True)
+```
+
+```{python}
+for nama, run in [("Bekasi", bekasi), ("Cikarang", cikarang)]:
+    d, _ = baca(run)
+    sah = np.isfinite(d)
+    naik = 100 * (d[sah] > 0.1).mean()
+    turun = 100 * (d[sah] < -0.1).mean()
+    print(f"{nama:<9} naik {naik:5.1f}%  turun {turun:5.1f}%  "
+          f"selisih {naik - turun:+5.1f}")
+```
+
+   Tidak. Di Cikarang bagian yang naik hampir sama dengan di Bekasi, tetapi yang turun
+   malah jauh **lebih banyak**. Itu tidak berarti bangunan di Cikarang dibongkar. Buka
+   `preview_pre` dan `preview_post`, lalu lihat sudut tenggaranya: lahan kosong yang pucat
+   pada 2020 menjadi hijau terang pada 2025. Di tengah hamparan yang menghijau itu bahkan
+   berdiri bangunan baru. Satu angka untuk seluruh kota menyembunyikan keduanya, jadi di
+   sini pun Anda harus turun ke bidangnya, seperti pada Langkah 4 dan 5.
+
+3. ★★★ Dua penjelasan yang sama-sama cocok, misalnya untuk Kebumen: (a) orang memang
+   merantau, sehingga penduduk pusat kotanya berkurang; (b) jumlah orangnya tetap, tetapi
+   bangunan baru muncul di pinggir, sehingga model membagi sensus yang sama ke lebih banyak
+   sel. Yang bisa memilih di antara keduanya adalah data yang **dicacah**, bukan dimodelkan:
+   jumlah penduduk per kecamatan dari Sensus Penduduk 1990 dan 2020 (BPS).
+
+## Panas dan iklim (@sec-panas)
+
+1. ★ Urutan yang lazim, dari yang paling panas: perumahan padat, lapangan terbuka, tempat
+   berpohon. Lapangan bisa menyalip perumahan bila rumputnya kering atau tanahnya terbuka.
+   Kalau hasil Anda di bawah 20 °C, titiknya jatuh di sisa laut atau awan, bukan di tempat
+   yang sejuk. Kalau tertulis `NaN`, semua piksel di sekitar titik itu kosong.
+2. ★★ Mulailah dari kedua suhu pembentuknya:
+
+```{python}
+darat = ec.Run("panas-jakarta-darat", [])
+t = pd.DataFrame(darat.stats["trend"]).set_index("year")
+ubah = t.loc[t.index[-1]] - t.loc[t.index[0]]
+print(f"Kota : {ubah.urban_lst_c:+.1f} °C")
+print(f"Desa : {ubah.rural_lst_c:+.1f} °C")
+print(f"SUHII: {ubah.suhii_c:+.1f} °C")
+```
+
+   Contoh koreksi: "Selisih suhu permukaan Jakarta dan sekitarnya memang mengecil sejak
+   2000, tetapi keduanya sama-sama lebih panas; selisihnya mengecil karena daerah
+   pembandingnya memanas lebih banyak. Data ini tidak mengukur penghijauan dan tidak
+   menunjukkan sebabnya."
+
+3. ★★★ Cara memastikannya: buka `uhi_lst.tif`, abaikan nilai 0 (kosong), hitung persentase
+   piksel terisi yang di bawah 20 °C, dan ulangi dengan kotak yang digeser ke darat sampai persentasenya mendekati nol. Lalu lihat
+   petanya. Persentase kecil yang tersebar biasanya sisa awan; yang menggumpal di satu tepi
+   adalah laut.

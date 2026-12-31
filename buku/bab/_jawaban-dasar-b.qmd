@@ -1,0 +1,110 @@
+## Membaca hasil (@sec-membaca-hasil)
+
+```{python}
+#| include: false
+import os
+import numpy as np
+import rasterio
+import earthchange as ec
+
+def _koma(x, n=1):
+    return f"{x:,.{n}f}".replace(",", "_").replace(".", ",").replace("_", ".")
+
+_asal = os.getcwd()
+os.chdir(_siapkan.HASIL)
+```
+
+**1. Ambang −0,30.** Cukup ganti syaratnya. Sel ini berdiri sendiri, jadi bisa dijalankan
+di notebook baru:
+
+```{python}
+import numpy as np
+import rasterio
+import earthchange as ec
+
+run = ec.Run("konawe-mpc", [])
+with rasterio.open(run.tif()) as src:
+    dndvi = src.read(1).astype(float)
+    dx, dy = src.res
+    baris, kolom = np.indices(dndvi.shape)
+    bujur = src.bounds.left + (kolom + 0.5) * dx
+    lintang = src.bounds.top - (baris + 0.5) * dy
+
+luas = (dy * 110_574) * (dx * 111_320 * np.cos(np.radians(lintang)))
+luas = luas / 10_000                       # hektar per piksel
+terpantau = np.isfinite(dndvi)
+parah = dndvi < -0.30
+
+print(f"{luas[parah].sum():,.0f} ha")
+print(f"{100 * luas[parah].sum() / luas[terpantau].sum():.1f}%")
+print(f"pct_severe: {run.stats['results']['pct_severe']:.1f}%")
+```
+
+Yang cocok adalah `pct_severe`. Artinya, "parah" di `stats.json` hanyalah hitungan yang sama
+dengan ambang yang lebih ketat.
+
+**2. Empat perempat.** Lanjutkan dari sel di atas:
+
+```{python}
+hilang = dndvi < -0.15
+utara, timur = lintang >= -3.333, bujur >= 122.25
+
+for nama, di in [("barat laut", utara & ~timur), ("timur laut", utara & timur),
+                 ("barat daya", ~utara & ~timur), ("tenggara", ~utara & timur)]:
+    p = 100 * luas[hilang & di].sum() / luas[terpantau & di].sum()
+    print(f"{nama:<11} {p:.1f}%")
+```
+
+Kotaknya satu, tetapi perempat tertinggi beberapa kali lipat perempat terendah. Angka
+utama hanyalah rata-ratanya. Karena itu persentase selalu dikutip bersama batas wilayahnya, dan
+kotak tidak boleh digeser sampai angkanya cocok dengan harapan.
+
+**3. Satu bercak, tiga kalimat.** Tidak ada satu jawaban. Contoh susunannya: "NDVI di bidang ini
+turun lebih dari 0,3 antara komposit 2023 dan 2025, dan tepinya rapi. Saya menduga vegetasinya
+dibuka, karena bidang itu bersambung dengan jalan di peta. Untuk memastikannya saya perlu
+citra resolusi tinggi dari kedua tahun, atau keterangan dari orang yang mengenal tempat itu."
+Periksa kalimat Anda: kalimat pertama hanya data, kalimat kedua terang-terangan menyebut
+dugaan, dan tidak ada yang menuduh siapa pun.
+
+## Menyiapkan Google Earth Engine (@sec-earth-engine)
+
+**1. Citra 2023 yang paling jernih.** Daftarnya bisa dicari dengan `min`:
+
+```{python}
+gee = ec.Run("deforestasi-contoh", [])
+citra = gee.stats["results"]["images_used"]["pre"]["scenes"]
+terjernih = min(citra, key=lambda c: c["cloud_pct"])
+print(terjernih["date"], terjernih["cloud_pct"], "% awan")
+```
+
+Ingat bahwa persentase itu berlaku untuk seluruh lembar citra, yang jauh lebih luas daripada
+kotak Anda. Lembar yang "jernih" bisa saja berawan tepat di atas lokasi Anda.
+
+**2. Dua backend di tempat Anda.** Jalankan sekali dengan `backend="mpc"` dan sekali tanpa, dengan
+dua `out_dir` yang berbeda. Lalu pakai sel di @sec-earth-engine-banding, dan ganti isi `mpc` serta
+`gee` dengan kedua run Anda. Perhatikan **bentuk** ketidaksepakatannya. Taburan titik biasanya
+derau. Tepi tipis di sekeliling bercak biasanya akibat ukuran piksel yang berlainan. Kalau
+sebuah bidang yang padu hanya muncul di satu backend, buka pratinjau citranya dan jangan melaporkannya
+sebelum jelas.
+
+**3. Ralat untuk atasan.** Contohnya:
+
+```{python}
+#| include: false
+_a = ec.Run("konawe-mpc", []).stats["results"]["pct_affected"]
+_b = gee.stats["results"]["pct_affected"]
+```
+
+> "Angka 4,5% yang saya kirim bulan lalu saya ralat menjadi sekitar `{python} _koma(_a)`%:
+> versi lama perangkat lunaknya meloloskan sebagian tepi awan, dan yang berubah adalah
+> cara menghitungnya, bukan keadaan di lapangan. Angka barunya cocok dengan hitungan terpisah
+> lewat Google Earth Engine (`{python} _koma(_b)`%), dan penyebab penurunan kehijauannya tetap belum
+> diperiksa di lapangan."
+
+Ralat yang baik menyebut angka lama, angka baru, sebabnya, dan apa yang **tidak** berubah.
+Yang tidak boleh dilakukan adalah mengganti angkanya diam-diam.
+
+```{python}
+#| include: false
+os.chdir(_asal)
+```

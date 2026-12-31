@@ -1,0 +1,402 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="544.68pt" height="291.816pt" viewBox="0 0 544.68 291.816" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-30T22:48:10.238317</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.1, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 291.816 
+L 544.68 291.816 
+L 544.68 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 25.74275 128.109848 
+L 152.866 128.109848 
+Q 159.4225 128.109848 159.4225 121.365286 
+L 159.4225 65.535294 
+Q 159.4225 58.790731 152.866 58.790731 
+L 25.74275 58.790731 
+Q 19.18625 58.790731 19.18625 65.535294 
+L 19.18625 121.365286 
+Q 19.18625 128.109848 25.74275 128.109848 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #e8f3ee; stroke: #1a5e47; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 207.86775 128.109848 
+L 334.991 128.109848 
+Q 341.5475 128.109848 341.5475 121.365286 
+L 341.5475 65.535294 
+Q 341.5475 58.790731 334.991 58.790731 
+L 207.86775 58.790731 
+Q 201.31125 58.790731 201.31125 65.535294 
+L 201.31125 121.365286 
+Q 201.31125 128.109848 207.86775 128.109848 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #eaf5f6; stroke: #0e6b74; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 389.99275 128.109848 
+L 518.93725 128.109848 
+Q 525.49375 128.109848 525.49375 121.365286 
+L 525.49375 65.535294 
+Q 525.49375 58.790731 518.93725 58.790731 
+L 389.99275 58.790731 
+Q 383.43625 58.790731 383.43625 65.535294 
+L 383.43625 121.365286 
+Q 383.43625 128.109848 389.99275 128.109848 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #e8f3ee; stroke: #1a5e47; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 25.74275 257.380634 
+L 196.576 257.380634 
+Q 203.1325 257.380634 203.1325 250.636072 
+L 203.1325 184.689236 
+Q 203.1325 177.944673 196.576 177.944673 
+L 25.74275 177.944673 
+Q 19.18625 177.944673 19.18625 184.689236 
+L 19.18625 250.636072 
+Q 19.18625 257.380634 25.74275 257.380634 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #eff3f5; stroke: #2f4858; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 235.1865 257.380634 
+L 355.02475 257.380634 
+Q 361.58125 257.380634 361.58125 250.636072 
+L 361.58125 184.689236 
+Q 361.58125 177.944673 355.02475 177.944673 
+L 235.1865 177.944673 
+Q 228.63 177.944673 228.63 184.689236 
+L 228.63 250.636072 
+Q 228.63 257.380634 235.1865 257.380634 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #fcf1eb; stroke: #a6461b; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 393.63525 257.380634 
+L 518.93725 257.380634 
+Q 525.49375 257.380634 525.49375 250.636072 
+L 525.49375 184.689236 
+Q 525.49375 177.944673 518.93725 177.944673 
+L 393.63525 177.944673 
+Q 387.07875 177.944673 387.07875 184.689236 
+L 387.07875 250.636072 
+Q 387.07875 257.380634 393.63525 257.380634 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #f1effa; stroke: #493f84; stroke-width: 1.6; stroke-linejoin: miter"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 12.5px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #1d2420" x="15.54375" y="26.694428" transform="rotate(-0 15.54375 26.694428)">Alur satu analisis di earthchange</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9.2px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #53625b" x="15.54375" y="42.631834" transform="rotate(-0 15.54375 42.631834)">Dari pertanyaan spasial hingga laporan yang dapat diperiksa ulang</text>
+   </g>
+   <g id="line2d_1">
+    <path d="M 454.465 128.109848 
+L 454.465 153.589308 
+L 106.60625 153.589308 
+L 106.60625 171.574808 
+" clip-path="url(#p4bc6fda7c5)" style="fill: none; stroke: #1a5e47; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 34.48475 83.520794 
+C 36.803156 83.520794 39.026917 82.573262 40.666277 80.886879 
+C 42.305638 79.200496 43.22675 76.912949 43.22675 74.528044 
+C 43.22675 72.143139 42.305638 69.855592 40.666277 68.169209 
+C 39.026917 66.482827 36.803156 65.535294 34.48475 65.535294 
+C 32.166344 65.535294 29.942583 66.482827 28.303223 68.169209 
+C 26.663862 69.855592 25.74275 72.143139 25.74275 74.528044 
+C 25.74275 76.912949 26.663862 79.200496 28.303223 80.886879 
+C 29.942583 82.573262 32.166344 83.520794 34.48475 83.520794 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #1a5e47"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 216.60975 83.520794 
+C 218.928156 83.520794 221.151917 82.573262 222.791277 80.886879 
+C 224.430638 79.200496 225.35175 76.912949 225.35175 74.528044 
+C 225.35175 72.143139 224.430638 69.855592 222.791277 68.169209 
+C 221.151917 66.482827 218.928156 65.535294 216.60975 65.535294 
+C 214.291344 65.535294 212.067583 66.482827 210.428223 68.169209 
+C 208.788862 69.855592 207.86775 72.143139 207.86775 74.528044 
+C 207.86775 76.912949 208.788862 79.200496 210.428223 80.886879 
+C 212.067583 82.573262 214.291344 83.520794 216.60975 83.520794 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #0e6b74"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 398.73475 83.520794 
+C 401.053156 83.520794 403.276917 82.573262 404.916277 80.886879 
+C 406.555638 79.200496 407.47675 76.912949 407.47675 74.528044 
+C 407.47675 72.143139 406.555638 69.855592 404.916277 68.169209 
+C 403.276917 66.482827 401.053156 65.535294 398.73475 65.535294 
+C 396.416344 65.535294 394.192583 66.482827 392.553223 68.169209 
+C 390.913862 69.855592 389.99275 72.143139 389.99275 74.528044 
+C 389.99275 76.912949 390.913862 79.200496 392.553223 80.886879 
+C 394.192583 82.573262 396.416344 83.520794 398.73475 83.520794 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #1a5e47"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 163.606439 93.637639 
+Q 180.001694 93.637639 194.67971 93.637639 
+" clip-path="url(#p4bc6fda7c5)" style="fill: none; stroke: #1a5e47; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 188.17971 89.637639 
+L 194.67971 93.637639 
+L 188.17971 97.637639 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #1a5e47; stroke: #1a5e47; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 345.731439 93.637639 
+Q 362.126694 93.637639 376.80471 93.637639 
+" clip-path="url(#p4bc6fda7c5)" style="fill: none; stroke: #1a5e47; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 370.30471 89.637639 
+L 376.80471 93.637639 
+L 370.30471 97.637639 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #1a5e47; stroke: #1a5e47; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 106.60625 167.580104 
+Q 106.60625 170.824376 106.60625 172.351411 
+" clip-path="url(#p4bc6fda7c5)" style="fill: none; stroke: #1a5e47; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 110.60625 165.851411 
+L 106.60625 172.351411 
+L 102.60625 165.851411 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #1a5e47; stroke: #1a5e47; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 34.48475 202.300039 
+C 36.803156 202.300039 39.026917 201.352506 40.666277 199.666123 
+C 42.305638 197.97974 43.22675 195.692194 43.22675 193.307288 
+C 43.22675 190.922383 42.305638 188.634836 40.666277 186.948454 
+C 39.026917 185.262071 36.803156 184.314538 34.48475 184.314538 
+C 32.166344 184.314538 29.942583 185.262071 28.303223 186.948454 
+C 26.663862 188.634836 25.74275 190.922383 25.74275 193.307288 
+C 25.74275 195.692194 26.663862 197.97974 28.303223 199.666123 
+C 29.942583 201.352506 32.166344 202.300039 34.48475 202.300039 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #2f4858"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 30.11375 249.886676 
+L 70.90975 249.886676 
+Q 74.55225 249.886676 74.55225 246.139697 
+L 74.55225 211.667487 
+Q 74.55225 207.920508 70.90975 207.920508 
+L 30.11375 207.920508 
+Q 26.47125 207.920508 26.47125 211.667487 
+L 26.47125 246.139697 
+Q 26.47125 249.886676 30.11375 249.886676 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #ffffff; stroke: #c3cfc9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 83.6585 249.886676 
+L 130.2825 249.886676 
+Q 133.925 249.886676 133.925 246.139697 
+L 133.925 211.667487 
+Q 133.925 207.920508 130.2825 207.920508 
+L 83.6585 207.920508 
+Q 80.016 207.920508 80.016 211.667487 
+L 80.016 246.139697 
+Q 80.016 249.886676 83.6585 249.886676 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #ffffff; stroke: #c3cfc9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 143.03125 249.886676 
+L 192.56925 249.886676 
+Q 196.21175 249.886676 196.21175 246.139697 
+L 196.21175 211.667487 
+Q 196.21175 207.920508 192.56925 207.920508 
+L 143.03125 207.920508 
+Q 139.38875 207.920508 139.38875 211.667487 
+L 139.38875 246.139697 
+Q 139.38875 249.886676 143.03125 249.886676 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #ffffff; stroke: #c3cfc9; stroke-width: 1.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_18">
+    <path d="M 243.9285 202.300039 
+C 246.246906 202.300039 248.470667 201.352506 250.110027 199.666123 
+C 251.749388 197.97974 252.6705 195.692194 252.6705 193.307288 
+C 252.6705 190.922383 251.749388 188.634836 250.110027 186.948454 
+C 248.470667 185.262071 246.246906 184.314538 243.9285 184.314538 
+C 241.610094 184.314538 239.386333 185.262071 237.746973 186.948454 
+C 236.107612 188.634836 235.1865 190.922383 235.1865 193.307288 
+C 235.1865 195.692194 236.107612 197.97974 237.746973 199.666123 
+C 239.386333 201.352506 241.610094 202.300039 243.9285 202.300039 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #a6461b"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 402.37725 202.300039 
+C 404.695656 202.300039 406.919417 201.352506 408.558777 199.666123 
+C 410.198138 197.97974 411.11925 195.692194 411.11925 193.307288 
+C 411.11925 190.922383 410.198138 188.634836 408.558777 186.948454 
+C 406.919417 185.262071 404.695656 184.314538 402.37725 184.314538 
+C 400.058844 184.314538 397.835083 185.262071 396.195723 186.948454 
+C 394.556362 188.634836 393.63525 190.922383 393.63525 193.307288 
+C 393.63525 195.692194 394.556362 197.97974 396.195723 199.666123 
+C 397.835083 201.352506 400.058844 202.300039 402.37725 202.300039 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #493f84"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 207.314972 217.662654 
+Q 215.515919 217.662654 221.999627 217.662654 
+" clip-path="url(#p4bc6fda7c5)" style="fill: none; stroke: #2f4858; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 215.499627 213.662654 
+L 221.999627 217.662654 
+L 215.499627 221.662654 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #2f4858; stroke: #2f4858; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 365.763722 217.662654 
+Q 373.964669 217.662654 380.448377 217.662654 
+" clip-path="url(#p4bc6fda7c5)" style="fill: none; stroke: #493f84; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 373.948377 213.662654 
+L 380.448377 217.662654 
+L 373.948377 221.662654 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #493f84; stroke: #493f84; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 274.16125 156.586891 
+L 274.16125 150.591724 
+" clip-path="url(#p4bc6fda7c5)" style="fill: none; stroke: #ffffff; stroke-width: 5.5; stroke-linecap: square"/>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #ffffff" x="34.48475" y="77.188044" transform="rotate(-0 34.48475 77.188044)">1</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #1a5e47" x="48.32625" y="77.608044" transform="rotate(-0 48.32625 77.608044)">Pertanyaan</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 8.8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(30.11375 99.917545)">Apa yang berubah,</text>
+    <text style="font-size: 8.8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(30.11375 112.290483)">di mana, dan kapan?</text>
+   </g>
+   <g id="text_6">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #ffffff" x="216.60975" y="77.188044" transform="rotate(-0 216.60975 77.188044)">2</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #0e6b74" x="230.45125" y="77.608044" transform="rotate(-0 230.45125 77.608044)">Skenario</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 8.8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(212.23875 99.917545)">Pilih skenario yang cocok</text>
+    <text style="font-size: 8.8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(212.23875 112.655545)">(mis. deforestation)</text>
+   </g>
+   <g id="text_9">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #ffffff" x="398.73475" y="77.188044" transform="rotate(-0 398.73475 77.188044)">3</text>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'IBM Plex Mono'; text-anchor: start; fill: #1a5e47" x="412.57625" y="77.608044" transform="rotate(-0 412.57625 77.608044)">ec.run(...)</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 8.8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(394.36375 99.917545)">Ambil citra &amp; hitung perubahan</text>
+    <text style="font-size: 8.8px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(394.36375 112.325545)">(MPC atau Earth Engine)</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #ffffff" x="34.48475" y="195.967288" transform="rotate(-0 34.48475 195.967288)">4</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #2f4858" x="47.59775" y="196.387288" transform="rotate(-0 47.59775 196.387288)">Folder hasil</text>
+   </g>
+   <g id="text_14">
+    <text style="font-weight: 700; font-size: 7.9px; font-family: 'IBM Plex Mono'; text-anchor: middle; fill: #1a5e47" x="50.51175" y="220.998748" transform="rotate(-0 50.51175 220.998748)">PNG</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 7.6px; font-family: 'IBM Plex Sans'; fill: #53625b" transform="translate(39.30175 234.299832)">Peta &amp;</text>
+    <text style="font-size: 7.6px; font-family: 'IBM Plex Sans'; fill: #53625b" transform="translate(35.319469 243.19955)">pratinjau</text>
+   </g>
+   <g id="text_16">
+    <text style="font-weight: 700; font-size: 7.9px; font-family: 'IBM Plex Mono'; text-anchor: middle; fill: #1a5e47" x="106.9705" y="220.998748" transform="rotate(-0 106.9705 220.998748)">GeoTIFF</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 7.6px; font-family: 'IBM Plex Sans'; fill: #53625b" transform="translate(94.267219 234.413832)">Buka di</text>
+    <text style="font-size: 7.6px; font-family: 'IBM Plex Sans'; fill: #53625b" transform="translate(97.911656 243.222113)">QGIS</text>
+   </g>
+   <g id="text_18">
+    <text style="font-weight: 700; font-size: 7.9px; font-family: 'IBM Plex Mono'; text-anchor: middle; fill: #1a5e47" x="167.80025" y="220.998748" transform="rotate(-0 167.80025 220.998748)">stats.json</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 7.6px; font-family: 'IBM Plex Sans'; fill: #53625b" transform="translate(153.652969 233.653832)">Angka &amp;</text>
+    <text style="font-size: 7.6px; font-family: 'IBM Plex Sans'; fill: #53625b" transform="translate(154.788813 243.913832)">sumber</text>
+   </g>
+   <g id="text_20">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #ffffff" x="243.9285" y="195.967288" transform="rotate(-0 243.9285 195.967288)">5</text>
+   </g>
+   <g id="text_21">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #a6461b" x="257.0415" y="196.387288" transform="rotate(-0 257.0415 196.387288)">Periksa</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(238.829 219.73229)">Cek tutupan awan, jumlah</text>
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(238.829 231.548555)">citra, ambang, dan batasan</text>
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(238.829 243.416555)">data sebelum percaya angka</text>
+   </g>
+   <g id="text_23">
+    <text style="font-weight: 700; font-size: 9.5px; font-family: 'IBM Plex Sans'; text-anchor: middle; fill: #ffffff" x="402.37725" y="195.967288" transform="rotate(-0 402.37725 195.967288)">6</text>
+   </g>
+   <g id="text_24">
+    <text style="font-weight: 700; font-size: 11px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #493f84" x="415.49025" y="196.387288" transform="rotate(-0 415.49025 196.387288)">Laporan</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(397.27775 219.680555)">Sajikan peta &amp; angka</text>
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(397.27775 231.60029)">bersama periode, sensor,</text>
+    <text style="font-size: 8.6px; font-family: 'IBM Plex Sans'; fill: #1d2420" transform="translate(397.27775 244.276555)">dan catatan keterbatasan</text>
+   </g>
+   <g id="patch_22">
+    <path d="M 274.16125 174.070675 
+Q 274.16125 153.213524 274.16125 133.787405 
+" clip-path="url(#p4bc6fda7c5)" style="fill: none; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #a6461b; stroke-width: 1.5; stroke-linecap: round"/>
+    <path d="M 270.16125 140.287405 
+L 274.16125 133.787405 
+L 278.16125 140.287405 
+z
+" clip-path="url(#p4bc6fda7c5)" style="fill: #a6461b; stroke-dasharray: 5.55,2.4; stroke-dashoffset: 0; stroke: #a6461b; stroke-width: 1.5; stroke-linecap: round"/>
+   </g>
+   <g id="text_26">
+    <g id="patch_23">
+     <path d="M 281.4505 147.365974 
+L 377.363906 147.365974 
+L 377.363906 135.831974 
+L 281.4505 135.831974 
+z
+" style="fill: #ffffff"/>
+    </g>
+    <text style="font-style: italic; font-size: 7.9px; font-family: 'IBM Plex Sans'; text-anchor: start; fill: #a6461b" x="283.2675" y="143.810974" transform="rotate(-0 283.2675 143.810974)">Ubah parameter bila perlu</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p4bc6fda7c5">
+   <rect x="10.08" y="10.08" width="524.52" height="271.656"/>
+  </clipPath>
+ </defs>
+</svg>

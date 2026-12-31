@@ -49,6 +49,13 @@ jobs:
         with:
           tinytex: true
 
+      - name: Install the book's fonts (IBM Plex)
+        # buku/_gaya-pdf.tex falls back to other fonts without an error when
+        # Plex is missing, so stop here rather than publish a different PDF.
+        run: |
+          tlmgr install plex
+          kpsewhich IBMPlexSerif-Regular.otf IBMPlexSans-Regular.otf IBMPlexMono-Regular.otf
+
       # The book's Python cells are NOT executed here: buku/_freeze/ holds
       # their computed outputs, committed after a local render with Earth
       # Engine access. Output goes to docs/buku/ (HTML + linked PDF).

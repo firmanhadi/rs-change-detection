@@ -32,14 +32,19 @@ Ada satu hal yang ingin saya tekankan sejak halaman pertama, sebelum Anda membac
 lebih jauh: **semua angka dan gambar di buku ini berasal dari run sungguhan**.
 Bukan ilustrasi. Bukan contoh yang saya karang supaya rapi. Di Bagian I dan II,
 setiap angka, tabel, dan peta keluar dari sel Python yang tercetak tepat di atasnya,
-dijalankan saat buku ini dirender.
+dijalankan saat buku ini dirender. Hasil run-nya dibaca kembali dari folder run
+sungguhan itu, tidak diunduh ulang setiap kali buku dirender, dan beberapa angka
+pembanding yang dibawa dari edisi sebelumnya ditandai di tempatnya muncul.
 
 Ini terdengar sepele, tapi buat saya penting. Buku teknis gampang sekali jatuh ke
 kebiasaan memberi contoh yang "seharusnya begini" — yang tidak pernah benar-benar
 dijalankan penulisnya, dan karena itu diam-diam sudah tidak jalan sejak dua versi
 yang lalu. Saya ingin Anda bisa menyalin, menempel, dan melihatnya bekerja. Kalau
-hasil Anda berbeda sedikit dari yang tercetak di sini, ada penjelasannya di Bab
-@sec-reproduksibilitas — dan percayalah, itu belum tentu salah Anda.
+hasil Anda berbeda sedikit dari yang tercetak di sini, ada penjelasannya di @sec-reproduksibilitas — dan percayalah, itu belum tentu salah Anda.
+
+Dan satu hal lagi: ini buku **praktikum**. Ia ditulis untuk dikerjakan di depan
+komputer, langkah demi langkah, dengan tangkapan layar di tempat-tempat yang biasanya
+membuat orang berhenti dan bertanya, "sebentar, punya saya kok beda?"
 
 ## Untuk siapa buku ini {.unnumbered}
 
@@ -85,7 +90,7 @@ untuk bisa ditarik pulang.
 Padahal angka yang rapi bisa keliru. Atau — ini yang lebih sering dan lebih
 menjebak — benar, tapi tidak berarti seperti yang kita kira.
 
-Di Bab @sec-gambut nanti Anda akan lihat contoh yang membuat saya berhenti agak
+Di @sec-gambut nanti Anda akan lihat contoh yang membuat saya berhenti agak
 lama. Data kebakaran yang **sama persis**, di wilayah yang **sama persis**, dengan
 perintah yang **sama persis**, bisa menghasilkan "16% terbakar di gambut" atau "65%
 terbakar di gambut". Yang berbeda hanya satu: lapisan peta gambut mana yang dipakai
@@ -107,29 +112,126 @@ terlihat rapi. Setiap keluaran `earthchange` mencatat sumber datanya di
 `stats.json` dan di subjudul grafik. Yuk mari kita biasakan mengutip dari sana.
 :::
 
+## Yang Anda perlukan {.unnumbered}
+
+Daftarnya pendek:
+
+- **Sebuah komputer** dengan macOS, Windows, atau Linux. Laptop kerja biasa cukup.
+- **Internet.** Citra satelitnya diambil saat analisis berjalan.
+- **Kesabaran untuk mengetik persis.** Satu tanda kutip yang hilang bisa menggagalkan
+  satu baris. Ini terjadi pada semua orang.
+
+Yang **tidak** Anda perlukan: pengalaman memrogram, dan akun apa pun. Analisis pertama
+Anda di @sec-run-pertama berjalan tanpa mendaftar ke mana-mana. Akun Google Earth
+Engine baru diperlukan mulai @sec-earth-engine, dan bab itu menuntun pendaftarannya
+dari awal.
+
 ## Cara membaca {.unnumbered}
 
-Buku ini terbagi empat bagian, dan tidak harus dibaca urut.
+Buku ini terbagi lima bagian, ditambah tiga lampiran.
 
-| Bagian | Isi |
-|--------|-----|
-| **I · Dasar** | Konsep, instalasi, pola pemanggilan, perintah singkat. Mulai dari sini kalau baru kenal. |
-| **II · Skenario** | Skenario per tema, masing-masing dengan run sungguhan. Ini bagian rujukan, tidak perlu urut. |
-| **III · Studi Kasus** | Investigasi nyata: karhutla, asap, populasi, pulau kecil. |
-| **IV · Kejujuran Data** | Keterbatasan, pilihan lapisan gambut, reproduksibilitas. |
+| Bagian | Isi | Cara memakainya |
+|:-----|:-------------|:-----------|
+| **I · Mulai dari Nol** | Instalasi, analisis pertama, membaca hasil, Earth Engine, pola pemanggilan, perintah singkat | Berurutan, di depan komputer |
+| **II · Praktikum per Tema** | Hutan, bukaan baru, api, air, kota, panas | Pilih tema Anda |
+| **III · Studi Kasus** | Karhutla, asap, populasi, pulau kecil | Dibaca pelan-pelan |
+| **IV · Kejujuran Data** | Keterbatasan, lapisan gambut, reproduksibilitas | Sebelum mengutip angka |
+| **V · Giliran Anda** | Proyek akhir untuk kabupaten Anda sendiri | Dikerjakan |
 
-Bagian I dan II ditulis dengan nada yang berbeda dari Bagian III dan IV, dan itu
-disengaja. Dua bagian pertama untuk di-*scan* — Anda mencari satu perintah, satu
-parameter, satu tabel, lalu menutup lagi bukunya. Dua bagian terakhir untuk dibaca
-pelan-pelan, karena isinya penalaran, bukan sintaks.
+: Lima bagian buku dan cara memakainya {tbl-colwidths="[27,45,28]"}
 
-Kalau Anda tipe yang suka langsung praktik — dan saya termasuk yang begitu — lompat
-saja ke Bab @sec-instalasi, jalankan satu skenario apa pun sampai keluar gambarnya,
-baru kembali ke sini. Rasanya beda kalau sudah pernah melihat alatnya bekerja.
-Bagian I bisa dibaca belakangan sambil menunggu unduhan selesai. Persis seperti
+@fig-peta-buku menunjukkan bagaimana kelimanya bersambung.
+
+![Peta buku: lima bagian, dan satu kasus yang dipakai berulang di Konawe Utara, Sulawesi Tenggara. (Diagram.)](gambar/diagram/04-peta-buku.png){#fig-peta-buku fig-alt="Diagram lima bagian buku, dari Mulai dari Nol hingga Giliran Anda, dengan pita kasus berlanjut Konawe Utara yang menghubungkan bab-bab di Bagian I, bab bukaan baru, dan proyek akhir."}
+
+**Bagian I dikerjakan urut.** Tiap bab memakai hasil bab sebelumnya, jadi melompat di
+sini justru memperlambat. Setelah Bagian I selesai, Anda bebas: buka tema yang Anda
+perlukan di Bagian II, kerjakan, lalu kembali lagi lain waktu untuk tema lain.
+
+Bagian III dan IV ditulis dengan nada yang berbeda, dan itu disengaja. Isinya
+penalaran, bukan langkah-langkah, jadi bacalah pelan-pelan.
+
+Ada tiga lampiran untuk dibuka sewaktu-waktu: lembar contekan (@sec-contekan), petunjuk
+dan jawaban latihan (@sec-jawaban), dan daftar semua skenario (@sec-daftar-skenario).
+Kalau ada yang macet, lihat juga @sec-masalah.
+
+Kalau Anda tipe yang suka langsung praktik — dan saya termasuk yang begitu — lewati
+dulu @sec-pengantar, mulai dari @sec-instalasi, dan jalankan analisis pertama
+sampai keluar gambarnya. Rasanya beda kalau sudah pernah melihat alatnya bekerja.
+Pengantarnya bisa dibaca belakangan sambil menunggu unduhan selesai. Persis seperti
 buku ini ditulis.
 
-Tersedia dalam format HTML dan PDF. Kode sumbernya terbuka di
+### Satu tempat, dipakai berulang {.unnumbered}
+
+Supaya Anda tidak harus mengenal tempat baru di tiap bab, Bagian I memakai satu lokasi
+yang sama dari awal sampai akhir: **sebuah titik di Konawe Utara, Sulawesi Tenggara**
+(3,333° LS, 122,25° BT). Pertanyaannya juga sama: *di mana vegetasi hilang di sekitar
+titik itu antara 2023 dan 2025, berapa luasnya, dan seberapa yakin kita?*
+
+Lokasi ini muncul lagi di @sec-bukaan. Di @sec-proyek Anda menempuh rute yang
+sama sekali lagi, tetapi untuk kabupaten pilihan Anda sendiri.
+
+### Kotak-kotak di tiap bab {.unnumbered}
+
+Bab praktik disusun dengan pola yang sama, dan ada lima macam kotak yang akan terus
+Anda temui. Inilah contoh masing-masing.
+
+Kotak pertama membuka bab: apa yang bisa Anda lakukan sesudahnya, dan berapa lama.
+
+::: {.tujuan}
+**Setelah membaca bagian ini Anda bisa:**
+
+- mengenali kelima kotak yang dipakai di buku ini;
+- tahu kotak mana yang harus dibuka saat layar Anda tidak sama dengan buku.
+
+**Yang Anda perlukan:** halaman ini saja. **Waktu:** dua menit, tanpa menunggu unduhan.
+:::
+
+Setelah sebuah langkah penting, ada kotak untuk memastikan Anda masih di jalur:
+
+::: {.periksa}
+Anda berada di prakata, dan belum memasang apa pun. Kalau itu benar, semuanya sesuai
+rencana.
+:::
+
+Kalau yang muncul di layar Anda berbeda, cari kotak ini. Isinya selalu sebab dan jalan
+keluarnya:
+
+::: {.macet}
+**Kotak-kotak ini tampak seperti paragraf biasa.** Halaman mungkin belum termuat penuh:
+muat ulang, atau buka versi PDF-nya.
+:::
+
+Di ujung bab ada latihan, dari yang paling ringan (★) sampai yang menuntut penafsiran
+(★★★):
+
+::: {.coba}
+1. ★ Tulis satu pertanyaan tentang kabupaten Anda yang ingin Anda jawab dengan citra
+   satelit. Simpan kertasnya; Anda membutuhkannya lagi di @sec-pengantar.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+Dan bab ditutup dengan yang perlu diingat:
+
+::: {.ringkasan}
+- Kerjakan Bagian I berurutan.
+- Kalau layar Anda berbeda, cari kotak "Kalau tidak muncul" lebih dulu.
+- Tidak ada akun yang diperlukan sampai @sec-earth-engine.
+:::
+
+### Tentang gambar layar {.unnumbered}
+
+Tangkapan layar di buku ini diambil dari perangkat lunak yang sungguhan, sedang
+menjalankan contoh dari buku ini. Pengecualiannya satu: gambar **terminal** dibuat dari
+teks keluaran sesi yang sungguh dijalankan, lalu dicetak ulang sebagai gambar supaya
+hurufnya terbaca di kertas. Isinya tidak diubah; kalau ada bagian yang dipotong,
+keterangan gambarnya menyebutkan itu.
+
+Tampilan perangkat lunak berganti dari waktu ke waktu. Kalau sebuah tombol di komputer
+Anda bergeser atau berganti warna, ikuti **teks langkahnya**, bukan gambarnya.
+
+Buku ini tersedia dalam format HTML dan PDF. Kode sumbernya terbuka di
 [GitHub](https://github.com/firmanhadi/rs-change-detection).
 
 ## Sitasi {.unnumbered}
@@ -141,7 +243,8 @@ Tersedia dalam format HTML dan PDF. Kode sumbernya terbuka di
 Perangkat lunaknya disitasi terpisah:
 
 > Hadi, F., Wahyuddin, Y., & Sabri, L. M. (2026). *earthchange: Multipurpose
-> satellite change detection* [Perangkat lunak]. Universitas Diponegoro.
+> satellite environmental monitoring and change detection* \[Perangkat lunak\].
+> Universitas Diponegoro.
 > <https://doi.org/10.5281/zenodo.21370696>
 
 Lisensi perangkat lunaknya MIT. Silakan pakai, ubah, sebarkan, bongkar isinya, ambil

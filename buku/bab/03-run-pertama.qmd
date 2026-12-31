@@ -1,0 +1,407 @@
+---
+jupyter: python3
+---
+
+# Analisis pertama, tanpa akun {#sec-run-pertama}
+
+```{python}
+#| include: false
+import _siapkan
+
+def koma(x, n=1):
+    """Angka gaya Indonesia: 4,5"""
+    return f"{x:.{n}f}".replace(".", ",")
+```
+
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- membuat notebook, memberinya nama, dan menjalankan sel di dalamnya;
+- menjalankan satu analisis perubahan vegetasi dari citra Sentinel-2;
+- menjelaskan arti setiap bagian dari perintah `ec.run(...)`;
+- menampilkan peta hasilnya di notebook dan menyebut arti warna merahnya;
+- mengenali galat yang paling umum dan memperbaikinya sendiri.
+
+**Yang Anda perlukan:** komputer yang sudah disiapkan di @sec-instalasi dan koneksi
+internet. Tidak perlu akun.
+
+**Waktu:** kira-kira 40 menit (3 sampai 15 menit di antaranya menunggu).
+:::
+
+Kita mulai dari satu pertanyaan saja. Ia akan menemani kita sampai akhir Bagian I:
+
+> **Di mana vegetasi hilang di sekitar sebuah titik di Konawe Utara, Sulawesi
+> Tenggara, antara 2023 dan 2025? Berapa luasnya, dan seberapa yakin kita?**
+
+Titiknya ada di 3,333° Lintang Selatan dan 122,25° Bujur Timur. Kelihatannya satu
+pertanyaan, padahal isinya tiga. Di bab ini kita jawab yang pertama dulu, "di mana",
+dengan satu peta. Lalu "berapa" dan "seberapa yakin"? Sabar, keduanya mendapat giliran
+di @sec-membaca-hasil.
+
+Citranya dari mana? Dari **Microsoft Planetary Computer**, arsip citra satelit terbuka.
+Harus mendaftar dulu? Tidak. Langsung baca saja.
+
+## Langkah 1 — Buat notebook {#sec-run-pertama-notebook}
+
+1. Nyalakan JupyterLab seperti di @sec-instalasi-besok: buka terminal, lalu
+   `conda activate earthchange`, `cd belajar-earthchange`, `jupyter lab`.
+2. Di **Launcher**, di bawah tulisan **Notebook**, klik **Python 3 (ipykernel)**
+   (@fig-layar-03-01).
+
+![Klik kotak **Python 3 (ipykernel)** yang berada di bawah tulisan **Notebook**, bukan yang di bawah **Console**.](../gambar/layar/03-01-launcher.png){#fig-layar-03-01 .layar fig-alt="Launcher JupyterLab dengan kotak Python 3 (ipykernel) di bawah Notebook diberi sorotan."}
+
+Tab baru bernama `Untitled.ipynb` terbuka (@fig-layar-03-02). Isinya? Cuma satu kotak
+kosong. Istilah kerennya **sel**, dan di sanalah kode diketik.
+
+![Notebook baru. **1** nama sementaranya, **2** sel kosong yang siap diisi, **3** kernel: Python yang akan menjalankan sel Anda.](../gambar/layar/03-02-notebook-kosong.png){#fig-layar-03-02 .layar fig-alt="Notebook kosong bernama Untitled.ipynb dengan satu sel dan nama kernel Python 3 (ipykernel) di kanan atas."}
+
+Nah, `Untitled` itu nama yang mudah sekali dilupakan. Beri nama yang masih bisa
+dikenali minggu depan:
+
+1. **Klik kanan** pada tab `Untitled.ipynb`.
+2. Pilih **Rename Notebook…** (@fig-layar-03-03).
+
+![Menu klik kanan pada tab notebook.](../gambar/layar/03-03-menu-ganti-nama.png){#fig-layar-03-03 .layar fig-alt="Menu konteks tab notebook dengan pilihan Rename Notebook disorot."}
+
+3. Hapus nama lama, ketik `analisis-pertama.ipynb`.
+4. Klik **Rename** (@fig-layar-03-04).
+
+![Nama baru, tetap berakhiran `.ipynb`.](../gambar/layar/03-04-ganti-nama.png){#fig-layar-03-04 .layar fig-alt="Kotak dialog Rename File dengan nama analisis-pertama.ipynb."}
+
+::: {.periksa}
+Tab dan daftar berkas di kiri sama-sama menampilkan `analisis-pertama.ipynb`.
+:::
+
+::: {.macet}
+- **Launcher tidak terlihat.** Buka lewat **File → New Launcher**.
+- **Muncul kotak *Select Kernel*.** Pilih **Python 3 (ipykernel)**, klik **Select**.
+- **Akhiran `.ipynb` ikut terhapus.** Berkasnya tidak lagi dikenali sebagai
+  notebook. Klik kanan namanya di daftar berkas, **Rename**, lalu tambahkan lagi.
+:::
+
+## Langkah 2 — Jalankan sel pertama {#sec-run-pertama-sel}
+
+1. Klik di dalam sel kosong. Kursor berkedip di sana.
+2. Ketik:
+
+```{python}
+import earthchange as ec
+```
+
+3. Tekan {{< kbd Shift-Enter >}}: tahan {{< kbd Shift >}}, lalu tekan
+   {{< kbd Enter >}}.
+
+Sel dijalankan, dan sebuah sel kosong baru muncul di bawahnya (@fig-layar-03-06).
+Baris itu artinya "ambil paket `earthchange`, dan panggil ia `ec` saja". Loh, kok tidak
+ada jawabannya? Tenang, itu justru pertanda baik. Python memang pendiam: ia hanya bicara
+kalau diminta, atau kalau ada masalah.
+
+![Setelah Shift-Enter: angka `[1]` muncul di kiri sel, dan sel baru terbuka di bawahnya.](../gambar/layar/03-06-sel-selesai.png){#fig-layar-03-06 .layar fig-alt="Sel import earthchange as ec bertanda [1], diikuti sel kosong."}
+
+Tanda kecil di kiri sel itu akan sering (sangat sering) Anda lirik:
+
+| Tanda | Artinya |
+|:-----:|---------|
+| `[ ]` | belum dijalankan |
+| `[*]` | sedang berjalan atau mengantre, tunggu |
+| `[1]` | selesai; angkanya urutan pengerjaan |
+
+::: {.callout-note}
+## Enter dan Shift-Enter
+{{< kbd Enter >}} saja hanya membuat baris baru di dalam sel. Yang menjalankan sel
+adalah {{< kbd Shift-Enter >}}.
+:::
+
+::: {.macet judul="Kalau muncul `ModuleNotFoundError`"}
+Pesan `ModuleNotFoundError: No module named 'earthchange'` berarti notebook Anda
+memakai Python yang **bukan** tempat paketnya dipasang. Periksa dengan sel ini:
+
+```python
+import sys
+print(sys.executable)
+```
+
+Alamat yang tercetak harus memuat `envs`, lalu `earthchange`. Bila tidak, JupyterLab
+dinyalakan dari luar environment. Perbaikannya: simpan notebook, matikan JupyterLab
+(di terminal, tahan **Ctrl** dan tekan **C**), ketik `conda activate earthchange`, lalu nyalakan
+lagi dengan `jupyter lab`. Bila alamatnya sudah benar tetapi pesannya tetap sama,
+pemasangannya belum selesai: ulangi @sec-instalasi-paket.
+:::
+
+## Langkah 3 — Tulis perintah analisisnya {#sec-run-pertama-perintah}
+
+1. Klik di sel kosong yang baru.
+2. Ketik atau salin kode berikut. Di versi web buku ini, tombol salin muncul di pojok
+   kanan atas kotak kode.
+
+```{python}
+#| output: false
+run = ec.run("deforestation", out_dir="konawe-mpc",
+             lat=-3.333, lon=122.25, radius=5,
+             backend="mpc", map=True)
+```
+
+**Jangan dijalankan dulu.** Tahan sebentar. Kita baca dulu apa yang sebenarnya Anda
+minta:
+
+| Bagian | Artinya |
+|--------|---------|
+| `run =` | simpan hasilnya dengan nama `run` |
+| `"deforestation"` | skenarionya: vegetasi yang hilang |
+| `out_dir="konawe-mpc"` | nama folder untuk semua hasilnya |
+| `lat=-3.333` | lintang; minus berarti selatan |
+| `lon=122.25` | bujur timur |
+| `radius=5` | jarak 5 km dari titik tengah ke tiap sisi |
+| `backend="mpc"` | sumber data: Planetary Computer, tanpa akun |
+| `map=True` | buatkan juga lembar peta siap cetak |
+
+Tiga hal yang mudah terlewat:
+
+- **Titik, bukan koma.** Python menulis desimal dengan titik: `-3.333`. Koma dipakai
+  untuk memisahkan satu bagian dari bagian berikutnya.
+- **Areanya persegi, bukan lingkaran.** `radius=5` menghasilkan kotak 10 × 10 km.
+- **Tahunnya tidak ditulis, tetapi ada.** Tanpa diminta lain, skenario ini
+  membandingkan seluruh 2023 dengan seluruh 2025. Lihat @sec-konsep untuk
+  menggantinya.
+
+Lalu, apa yang dikerjakan `earthchange` di balik layar? Ia mengumpulkan semua citra
+Sentinel-2 dari tahun 2023 yang awannya di bawah 60 persen, membuang piksel yang tertutup
+awan, lalu mengambil nilai tengahnya. Untuk 2025? Sama persis. Setelah itu barulah
+keduanya dibandingkan. Yang dibandingkan adalah **NDVI**, ukuran kehijauan
+(@sec-pengantar). Kalau turun, artinya daun hijaunya berkurang.
+
+## Langkah 4 — Jalankan dan tunggu {#sec-run-pertama-jalan}
+
+1. Pastikan kursor masih di dalam sel tadi.
+2. Tekan {{< kbd Shift-Enter >}}.
+3. Lihat tanda di kiri sel. Ia berubah menjadi `[*]`, dan lingkaran di kanan atas
+   menjadi gelap (@fig-layar-03-08).
+
+![Sedang bekerja. **1** tanda `[*]`, **2** lingkaran kernel yang gelap, **3** laporan pertama. Setelah itu bisa tidak ada tulisan baru selama beberapa menit; itu normal. Kotak merah muda di bawahnya hanya catatan, bukan kegagalan.](../gambar/layar/03-08-sibuk.png){#fig-layar-03-08 .layar fig-alt="Sel ec.run bertanda bintang, lingkaran kernel terisi, keluaran sampai baris Backend: Microsoft Planetary Computer, lalu kotak merah muda berisi NotGeoreferencedWarning."}
+
+Sekarang bagian yang paling mudah (atau paling sulit, tergantung kesabaran Anda):
+menunggu. Mengapa lama? Karena potongan citranya sedang diunduh dan diolah **di komputer
+Anda**, jadi semuanya bergantung pada koneksi. Saat disiapkan untuk buku ini, run yang sama
+selesai dalam dua sampai tiga menit. Di koneksi rumah biasa, 5 sampai 15 menit pun wajar.
+
+Selama menunggu, **jangan** menekan {{< kbd Shift-Enter >}} lagi, jangan menutup
+terminal, dan jangan biarkan laptop tertidur.
+
+4. Selesai bila `[*]` berubah menjadi angka, misalnya `[2]`.
+5. Gulir ke akhir laporan. Urutannya: `=== Results ===` dengan ringkasan angka dalam
+   kurung kurawal, satu kalimat tafsir, lalu `All outputs → konawe-mpc/` diikuti nama
+   enam berkas (@fig-layar-03-09).
+
+![Akhir laporan. **1** ringkasan angka, **2** kalimat tafsir, **3** enam berkas yang ditulis, **4** lingkaran kernel kosong lagi: Python sudah selesai.](../gambar/layar/03-09-selesai.png){#fig-layar-03-09 .layar fig-pos="H" fig-alt="Akhir keluaran ec.run di JupyterLab: ringkasan angka dalam kurung kurawal, kalimat Merah = kehilangan vegetasi, dan daftar enam berkas di folder konawe-mpc."}
+
+::: {.callout-note}
+## Kotak merah muda bukan berarti gagal
+Kadang muncul tulisan berlatar merah muda yang memuat kata `Warning`, misalnya
+`NotGeoreferencedWarning`. Itu catatan dari pustaka di balik layar, dan hasilnya tetap
+sah. Yang berarti gagal adalah pesan yang baris terakhirnya memuat kata `Error`.
+:::
+
+::: {.macet judul="Kalau run berhenti atau tidak kunjung selesai"}
+- **`RuntimeError: earthchange … stopped: 2`.** Ada yang salah ketik. Gulir ke atas:
+  tepat di atas pesan itu ada baris yang diawali `earthchange: error:`.
+  `invalid choice: 'deforestasi'` berarti nama skenarionya keliru (yang benar
+  `deforestation`). `unrecognized arguments: --radus=5` berarti nama bagiannya
+  keliru (`radus`, seharusnya `radius`). Perbaiki selnya, jalankan lagi.
+- **`stopped: Provide a location`.** `lat` atau `lon` belum ditulis.
+- **`APIError` dengan `Failed to resolve` atau `Max retries exceeded`.** Komputer tidak
+  bisa menjangkau servernya. Periksa internet, lalu jalankan sel yang sama lagi.
+- **`Earth Engine could not start`.** Bagian `backend="mpc"` tertinggal, sehingga
+  `earthchange` mencari akun Earth Engine yang memang belum Anda punya.
+- **`NameError: name 'ec' is not defined`.** Sel pertama belum dijalankan sejak
+  notebook dibuka. Jalankan `import earthchange as ec` dulu.
+- **Windows: `DLL load failed … An Application Control policy has blocked this file`.**
+  Bukan salah ketik. Fitur keamanan Windows 11 bernama Smart App Control menolak
+  sebagian pustakanya. Jalan keluarnya ada di @sec-masalah-sac.
+- **`[*]` lebih dari 30 menit.** Hentikan lewat **Kernel → Interrupt Kernel**, periksa
+  koneksi, lalu coba dengan area yang lebih kecil, misalnya `radius=2`.
+:::
+
+## Langkah 5 — Lihat apa yang dihasilkan {#sec-run-pertama-berkas}
+
+Sudah selesai? Lalu di mana hasilnya? Semuanya ada di satu folder, tidak tercecer ke
+mana-mana. Minta daftarnya di sel berikutnya, lalu {{< kbd Shift-Enter >}}:
+
+```{python}
+run.files
+```
+
+Folder yang sama juga muncul di daftar berkas di kiri (@fig-layar-03-14). Klik dua
+kali untuk melihat isinya. Untuk kembali, klik ikon folder kecil di atas daftar.
+
+![Folder `konawe-mpc` dibuka di daftar berkas JupyterLab.](../gambar/layar/03-14-folder.png){#fig-layar-03-14 .layar width="55%" fig-alt="Daftar berkas JupyterLab menampilkan enam berkas di dalam folder konawe-mpc."}
+
+::: {.periksa}
+Ada **enam berkas**: dua `.png`, satu `.pdf`, satu `.tif`, satu `.meta.json`, dan
+`stats.json`. Bila `stats.json` ada, run Anda selesai dengan benar. Guna setiap berkas
+dibahas di @sec-membaca-hasil.
+:::
+
+## Langkah 6 — Tampilkan petanya {#sec-run-pertama-peta}
+
+Nah, ini yang kita tunggu-tunggu. Ketik di sel berikutnya, lalu
+{{< kbd Shift-Enter >}}:
+
+```{python}
+#| label: fig-run-pertama-peta
+#| fig-cap: "Peta pertama Anda: perubahan NDVI antara 2023 dan 2025 di kotak 10 × 10 km di Konawe Utara. Peta inset © Esri."
+#| fig-alt: "Peta perubahan NDVI. Sebagian besar kuning pucat, dengan bercak merah tersebar di tepi utara, timur, dan selatan. Laut di timur berwarna putih."
+from IPython.display import Image
+Image(run.find("*_map.png"))
+```
+
+`run.find("*_map.png")` mencari berkas yang namanya berakhir dengan `_map.png`;
+`Image(...)` menampilkannya.
+
+Itu dia, peta pertama Anda! Ia dibuat dari puluhan citra satelit, dan Anda sendiri yang
+menjalankannya. Cara membacanya bagaimana? Pelan-pelan saja, mulai dari yang paling mudah:
+
+- **Kuning pucat, sebagian besar peta.** Kehijauannya hampir sama pada kedua
+  tahun.
+- **Merah.** NDVI turun: tempat itu lebih hijau pada 2023 daripada pada 2025. Makin
+  gelap merahnya, makin besar penurunannya.
+- **Hijau.** Sebaliknya, NDVI naik.
+- **Putih.** Tidak dihitung. Di tepi kanan itu laut, yang memang sengaja disisihkan.
+
+Eh, jangan hanya lihat warnanya. Lihat juga bentuknya. Di tepi utara ada bercak dengan
+sisi-sisi lurus; di pojok **kiri bawah** merahnya berkelok seperti pita. Bidang atau jalur
+yang menyatu seperti itu lazim pada perubahan yang sungguh terjadi di darat. Lalu, yang
+perlu dicurigai yang mana? Merah dan hijau yang bercampur seperti pasir ditabur. Yang
+begitu lebih mirip sisa gangguan awan.
+
+::: {.callout-note}
+## Pojok kiri bawah Anda bertabur titik?
+Berarti `earthchange` Anda masih versi 0.4.0 atau lebih lama. Versi itu meloloskan sebagian
+tepi awan, dan angka "Terdampak"-nya menjadi sekitar 4,5%. Sejak 0.4.1 kesalahan
+itu sudah diperbaiki. Perbarui paketnya (@sec-instalasi-periksa), lalu jalankan lagi. Ceritanya ada di @sec-earth-engine-sebab.
+:::
+
+::: {.callout-warning}
+## Merah berarti "berkurang hijaunya", tidak lebih
+Skenarionya bernama *deforestation*, dan di peta tertulis "Merah = kehilangan vegetasi
+(deforestasi)". Tetapi yang diukur satelit hanyalah kehijauan. Merah bisa berarti hutan
+yang ditebang, dan bisa juga berarti kebun yang diremajakan, sawah yang baru dipanen,
+atau semak yang mengering. Peta ini tidak menunjukkan penyebabnya, siapa yang
+melakukannya, atau apakah ada izinnya.
+:::
+
+::: {.periksa}
+Peta Anda seharusnya mirip @fig-run-pertama-peta: dominan kuning pucat, merah
+tersebar di utara, timur, dan selatan, dan putih di sisi timur. Letak bercak besarnya
+harus sama. Perbedaan kecil di tepi bercak wajar: arsip citra bisa diperbarui,
+sehingga jumlah citra yang dipakai sedikit berbeda (@sec-reproduksibilitas).
+:::
+
+::: {.macet}
+- **Galat `ValueError: No image data found`.** Tidak ada peta yang bisa ditampilkan,
+  biasanya karena `map=True` tertinggal di Langkah 3. Tambahkan, lalu jalankan lagi
+  sel analisisnya.
+- **Petanya terlalu kecil untuk dibaca.** Klik dua kali berkas `_map.png` di daftar
+  berkas; ia terbuka di tab sendiri.
+:::
+
+## Langkah 7 — Baca angka pertamanya {#sec-run-pertama-angka}
+
+Peta sudah ada, tetapi "merahnya banyak" belum bisa ditulis di laporan. Kita perlu angka.
+Angkanya tersimpan di `run.stats["results"]`. Ambil empat dulu saja:
+
+```{python}
+hasil = run.stats["results"]
+print("Terdampak  :", round(hasil["pct_affected"], 1), "%")
+print("Parah      :", round(hasil["pct_severe"], 1), "%")
+print("Citra 2023 :", hasil["scenes_pre"])
+print("Citra 2025 :", hasil["scenes_post"])
+```
+
+Bacanya begini: dari semua piksel darat yang dihitung,
+`{python} koma(hasil["pct_affected"])` persen mengalami penurunan NDVI lebih dari
+`{python} koma(abs(hasil["threshold"]), 2)`. Itulah yang disebut **terdampak**. Lebih dari
+separuhnya, `{python} koma(hasil["pct_severe"])` persen, turun lebih dari 0,30, dan itu
+yang disebut **parah** (di kotak Statistik pada peta tertulis "berat").
+
+Mengapa batasnya segitu? Karena dipilih begitu. Kedua batas tadi, istilahnya **ambang**,
+adalah pilihan, bukan hukum alam. Tidak percaya? Di @sec-konsep Anda akan menggesernya
+sendiri dan melihat angkanya ikut bergerak.
+
+Dua baris terakhir adalah bahan bakunya: jumlah citra yang dipakai untuk tiap tahun.
+Makin banyak, makin tahan terhadap awan.
+
+::: {.periksa}
+Persentase Anda boleh berbeda sedikit di belakang koma, dan jumlah citranya bisa
+berselisih beberapa buah. Bila "Terdampak" berbeda jauh, misalnya dua kali lipat,
+periksa lagi `lat`, `lon`, dan `radius`.
+:::
+
+## Langkah 8 — Lihat padanannya di terminal {#sec-run-pertama-terminal}
+
+Semua yang Anda jalankan dari notebook punya padanan untuk terminal. Panjang? Tidak,
+cukup satu baris saja:
+
+```python
+print(run.command)
+```
+
+Jawabannya satu perintah yang sama, dalam bentuk terminal (@fig-layar-03-13).
+
+![Keluaran `run.command`. Baris yang panjang hanya dilipat oleh JupyterLab; aslinya satu baris.](../gambar/layar/03-13-perintah.png){#fig-layar-03-13 .layar fig-alt="Sel print(run.command) dan keluarannya: perintah earthchange dengan skenario deforestation, lintang, bujur, radius, backend mpc, map, dan out-dir konawe-mpc."}
+
+Harus dipakai sekarang? Belum perlu. Simpan saja dulu sebagai catatan. Kalau suatu hari
+ada yang bertanya "ini petanya dibuat bagaimana?", berikan satu baris itu, dan ia bisa
+mengulang analisis yang sama. Bila ditempel di terminal, jalankan dari folder
+`belajar-earthchange` dengan environment yang aktif.
+
+## Langkah 9 — Simpan pekerjaan Anda {#sec-run-pertama-simpan}
+
+1. Klik notebook Anda.
+2. Tekan {{< kbd Ctrl-S >}} (macOS: {{< kbd Command-S >}}), atau pilih
+   **File → Save Notebook**.
+3. Titik hitam di tab notebook hilang. Artinya semua perubahan sudah tersimpan.
+
+::: {.callout-important}
+## Besok, jangan jalankan ulang dari awal
+Kode dan gambarnya tersimpan di notebook, tetapi ingatan Python tidak. Setelah
+JupyterLab dimatikan, nama `run` hilang. Menjalankan sel `ec.run(...)` lagi berarti
+**mengunduh semuanya lagi** dan menimpa isi folder `konawe-mpc`. Cukup baca folder yang
+sudah ada:
+
+```python
+import earthchange as ec
+run = ec.Run("konawe-mpc", [])
+```
+
+Perhatikan huruf besarnya: `ec.Run` membaca hasil lama, `ec.run` membuat yang baru.
+Setelah itu `run.files`, `run.stats`, dan petanya bisa dipakai seperti biasa.
+:::
+
+::: {.coba}
+1. ★ Jalankan analisis yang sama dengan `radius=2` dan `out_dir="konawe-mpc-r2"`.
+   Sebelum melihat hasilnya, tebak: persentase terdampaknya naik, turun, atau tetap?
+2. ★★ Pilih tempat yang Anda kenal baik, misalnya sekitar rumah atau kampus. Ambil
+   koordinatnya (di Google Maps: klik kanan pada peta, angka pertama lintang, angka
+   kedua bujur), lalu jalankan dengan `radius=3` dan nama folder baru. Pilih satu
+   bercak merah. Apakah Anda tahu apa yang terjadi di sana?
+3. ★★★ Seorang teman melihat @fig-run-pertama-peta dan berkata, "Jadi segitu hutan
+   yang hilang." Sebutkan dua alasan mengapa kalimat itu belum boleh ditulis, dan satu
+   data tambahan yang akan membantu.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- {{< kbd Shift-Enter >}} menjalankan sel; `[*]` berarti tunggu, angka berarti selesai.
+- Satu perintah `ec.run(...)` memuat pertanyaan lengkap: apa, di mana, seluas apa,
+  dari sumber mana, dan ditulis ke folder apa.
+- `backend="mpc"` tidak butuh akun; citranya diolah di komputer Anda.
+- `run.files`, `run.stats`, dan `run.find(...)` adalah pintu ke hasilnya.
+  `ec.Run(folder, [])` membukanya lagi tanpa mengunduh.
+- **Batasnya:** merah berarti kehijauan turun. Penyebabnya harus dicari dari sumber
+  lain.
+:::
+
+Selesai? Untuk hari ini, ya. Anda sudah punya peta. Tetapi foldernya baru kita intip
+sedikit. Berikutnya kita bongkar isinya, membuka hasilnya di QGIS, dan mengubah persen
+menjadi hektare: @sec-membaca-hasil.

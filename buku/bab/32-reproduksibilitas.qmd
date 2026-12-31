@@ -1,4 +1,28 @@
+---
+jupyter: python3
+---
+
 # Reproduksibilitas {#sec-reproduksibilitas}
+
+```{python}
+#| include: false
+import _siapkan
+import os
+# "konawe-mpc" harus terbaca seperti di folder kerja pembaca.
+os.chdir(_siapkan.HASIL)
+```
+
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- mengambil perintah lengkap, tanggal, sensor, dan ambang dari hasil Anda sendiri;
+- menjelaskan mengapa run yang diulang boleh memberi angka yang sedikit berbeda;
+- menulis satu paragraf pelaporan yang bisa diulang orang lain;
+- menyitasi perangkat lunak dan datanya.
+
+**Yang Anda perlukan:** folder `konawe-mpc` dari @sec-run-pertama. **Waktu:** kira-kira 30
+menit.
+:::
 
 Ada pengalaman yang saya duga cukup umum. Anda sedang mencari sesuatu, lalu
 menemukan sebuah grafik yang **persis** menjawab pertanyaan Anda. Rapi, jelas,
@@ -27,51 +51,98 @@ adalah analisis yang mati bersama laptop Anda.
 
 ## Menjalankan ulang isi buku ini
 
-Bagian I dan II **dijalankan setiap kali buku dirender**: angka, tabel, dan peta
-di sana keluar dari sel Python yang tercetak di sebelahnya. Untuk merender ulang
-seluruh buku dengan run baru:
+Hampir semua angka, tabel, dan peta di buku ini **keluar dari sel Python yang tercetak di
+sebelahnya**: Bagian I dan II, bagian "Ulangi sendiri" di tiap studi kasus, proyek akhir di
+@sec-proyek, dan jawaban latihannya. Apakah selnya bekerja dari nol setiap kali buku
+dirender? Tidak. Ada tiga lapisan yang mengatur kapan ia benar-benar bekerja:
+
+| Lapisan | Tugasnya |
+|---------|----------|
+| `_siapkan.py` | Bila folder `hasil/<out_dir>/` sudah ada, isinya dibaca ulang; bila belum, run dijalankan |
+| `hasil/` | Folder keluaran semua run. Ada di komputer penulis, tidak ikut di GitHub |
+| `_freeze/` | Keluaran sel yang sudah jadi. Ikut di GitHub; dari sini situs web buku dibangun tanpa menjalankan kode |
+
+: Tiga lapisan yang menyimpan hasil {tbl-colwidths="[24,76]"}
+
+Untuk merender ulang satu bab di komputer Anda, pasang [Quarto](https://quarto.org) dan Git,
+aktifkan environment `earthchange`, lalu ketik satu per satu:
 
 ```bash
-pip install 'earthchange[all]' jupyter
-earthengine authenticate
 git clone https://github.com/firmanhadi/rs-change-detection
 cd rs-change-detection/buku
-EC_ULANG=1 quarto render
+quarto render bab/03-run-pertama.qmd --to html
 ```
 
-Tanpa `EC_ULANG=1`, run yang foldernya sudah ada di `buku/hasil/` dibaca ulang alih-alih
-dijalankan lagi, sehingga mengubah teks satu bab tidak mengunduh citra yang sama dua
-kali. Folder `_freeze/` menyimpan keluaran sel yang sudah dihitung; dari situlah
-situs web buku ini dibangun tanpa menjalankan kode apa pun.
+Folder `hasil/` Anda masih kosong, jadi kali ini run-nya sungguh dijalankan. Bab yang
+memakai Earth Engine butuh akun yang sudah siap (@sec-earth-engine). Sekali foldernya
+terisi, render berikutnya tinggal membacanya kembali. Masih ingin semua run di sebuah bab
+diulang? Bisa. Setel variabel `EC_ULANG`:
 
-Bagian III memakai run yang lebih berat, dibuat pada Juli 2026. Pemanggilannya:
+::: {.panel-tabset group="os"}
+
+## macOS / Linux
+
+```bash
+EC_ULANG=1 quarto render bab/03-run-pertama.qmd --to html
+```
+
+## Windows
+
+```bash
+set EC_ULANG=1
+quarto render bab/03-run-pertama.qmd --to html
+```
+
+:::
+
+::: {.callout-note}
+## Merender seluruh buku
+`quarto render` tanpa nama berkas memakai isi `_freeze/` untuk setiap bab yang teksnya tidak
+berubah, jadi `EC_ULANG=1` saja tidak berpengaruh di sana. Kalau Anda sungguh ingin
+menghitung semuanya dari nol, hapus dulu folder `_freeze/` di salinan Anda. Siapkan
+waktu berjam-jam.
+:::
+
+Ada pengecualiannya (selalu ada): bagian naratif keempat studi kasus. Gambar dan tabelnya
+berasal dari run yang lebih berat, dibuat pada Juli 2026 dan disimpan sebagai gambar jadi.
+Pemanggilannya begini:
 
 ```python
 import earthchange as ec
 
-# Bab 20 — karhutla lima provinsi
+# Karhutla lima provinsi: rekaman panjang
 ec.run("fire-history", out_dir="karhutla-5-provinsi",
        areas="Riau,Jambi,Sumatera Selatan,Kalimantan Tengah,Kalimantan Barat",
-       start_year=2001, end_year=2024, vs_baseline=True,
+       start_year=2001, end_year=2024,
        peat_file="TROP-SUBTROP_PeatV21_2016_CIFOR.tif")
 
-# Bab 21 — asap Palangka Raya
+# Karhutla lima provinsi: musim berjalan
+ec.run("fire-history", out_dir="karhutla-musim-berjalan",
+       areas="Riau,Jambi,Sumatera Selatan,Kalimantan Tengah,Kalimantan Barat",
+       start_year=2001, vs_baseline=True)
+
+# Asap: Palangka Raya, Kubu Raya, Ketapang
 ec.run("haze", out_dir="haze-palangka-raya", lat=-2.21, lon=113.92, radius=30,
        days=45, name="Palangka Raya")
+ec.run("haze", out_dir="haze-kubu-raya", bbox="108.95,-1.30,109.95,-0.05",
+       days=45, name="Kubu Raya")
+ec.run("haze", out_dir="haze-ketapang", admin="Ketapang", days=45)
 
-# Bab 22 — populasi
+# Perpindahan penduduk
 ec.run("population-change", out_dir="population-change-jawa",
        bbox="105,-8.9,114.6,-5.8", cell_km=1, name="Jawa")
 ec.run("population-change", out_dir="population-change-indonesia",
        country="Indonesia", regions="indonesia", cell_km=1)
 
-# Bab 23 — pulau kecil
+# Pulau kecil memanas
 ec.run("island-heat", out_dir="island-heat-raja-ampat", lat=-0.66, lon=130.23,
-       radius=40, name="Raja Ampat", lst_source="modis", infographic=True, lang="both")
+       radius=40, name="Raja Ampat", lst_source="modis", start_year=2000,
+       infographic=True, lang="both")
 ```
 
-Itu seluruh Bagian III, dalam enam pemanggilan. Tidak ada langkah tersembunyi, tidak
-ada berkas prapemrosesan yang harus Anda minta ke saya lewat surel.
+Tidak ada langkah tersembunyi, tidak ada berkas prapemrosesan yang harus Anda minta ke
+saya lewat surel. Satu-satunya berkas tambahan adalah peta gambut CIFOR, dan cara
+mengunduhnya ada di @sec-gambut.
 
 ::: {.callout-warning}
 ## Hasil Anda bisa berbeda — dan itu wajar
@@ -79,18 +150,20 @@ Ini bagian yang perlu saya jelaskan sebelum ada yang mengira alatnya rusak.
 
 Kalau Anda menjalankan perintah di atas hari ini, sebagian angkanya **tidak akan
 sama persis** dengan yang tercetak di buku ini. Itu bukan kesalahan Anda, dan bukan
-pula bug. Ada tiga penyebab yang semuanya sah:
+pula bug. Ada empat penyebab yang semuanya sah:
 
 - **Data bertambah.** FIRMS dan CAMS bekerja mendekati waktu nyata. `vs_baseline=True`
   dan `haze` pada dasarnya bertanya "bagaimana keadaan sampai hari ini", jadi
-  jawabannya memang berubah tiap hari. Semua angka Bab 21 dihitung pada **29 Juli
-  2026**.
+  jawabannya memang berubah tiap hari. Angka naratif di @sec-asap dihitung pada **29
+  Juli 2026**, dan bagian "Ulangi sendiri" di sana memperlihatkan pergeserannya.
 - **Arsip diperbarui.** Koleksi seperti MCD64A1 sesekali diproses ulang oleh
   penyedianya — algoritma diperbaiki, kalibrasi disesuaikan. Data "masa lalu" pun
   bisa berubah.
 - **Pengasaran otomatis.** Wilayah besar dapat turun resolusi kalau melebihi batas
   unduhan Earth Engine, dan batas itu sendiri bisa berbeda tergantung beban server.
   Presisi luasnya ikut sedikit bergeser.
+- **Perangkat lunaknya berubah.** Batas administrasi, misalnya, berganti dari GAUL 2015 ke
+  GAUL 2025 pada versi 0.2.0. Karena itu nomor versi ikut dilaporkan.
 
 Justru karena itu, **catat tanggal run**. Sudah tersimpan otomatis di nama folder
 keluaran dan di `run_id` dalam `stats.json` — jadi tidak perlu disiplin khusus,
@@ -108,27 +181,65 @@ Untuk tiap angka yang Anda publikasikan, sertakan minimal lima hal ini:
 
 | Unsur | Dari mana |
 |-------|-----------|
-| Versi `earthchange` | `pip show earthchange` |
+| Versi `earthchange` | `ec.__version__`, atau `pip show earthchange` |
 | Perintah lengkap | `run.command`, atau riwayat terminal Anda |
 | Tanggal run | `run_id` di `stats.json` |
-| Sumber data | `dataset` di `stats.json` |
-| Definisi khusus | mis. `peat_definition`, `sensor`, ambang |
+| Sumber data | `dataset`, `sources`, atau `results` → `sensor` di `stats.json` |
+| Definisi khusus | mis. `peat_definition`, `threshold` |
 
-Perhatikan bahwa empat dari lima baris itu bisa Anda salin langsung dari
-`stats.json`. Ini disengaja. Berkas itu tidak menyimpan angka saja, melainkan
-**angka bersama definisinya** — supaya satu berkas itu sudah cukup untuk
-direproduksi orang lain, tanpa harus mengingat-ingat apa yang Anda kerjakan tiga
-bulan lalu.
+: Lima unsur pelaporan {tbl-colwidths="[30,70]"}
 
-Dan pengalaman saya, "tiga bulan lalu" itu kunci persoalannya. Orang yang paling
-sering dirugikan oleh dokumentasi yang buruk bukan pembaca Anda — melainkan **Anda
-sendiri, beberapa bulan kemudian**, saat pembimbing atau reviewer bertanya "ini
-ambangnya berapa ya?" dan Anda tidak lagi ingat.
+Kelihatannya merepotkan, padahal sebagian besar baris itu tinggal disalin dari hasil run.
+Coba pada run pertama Anda. Foldernya cukup dibuka lagi dengan `ec.Run`, tanpa mengunduh.
+Hanya saja, `ec.Run` tidak tahu argumen lamanya, jadi argumen itu kita tulis ulang lewat
+`cli_args`. Sesudah `ec.run(...)` langkah ini tidak perlu: `run.command` sudah terisi
+sendiri.
+
+```{python}
+import earthchange as ec
+from earthchange.api import cli_args
+
+argumen = cli_args("deforestation", backend="mpc", lat=-3.333,
+                   lon=122.25, radius=5, map=True,
+                   out_dir="konawe-mpc")
+run = ec.Run("konawe-mpc", argumen)
+```
+
+```{python}
+import textwrap
+r = run.stats["results"]
+print("versi   :", ec.__version__)
+print("tanggal :", run.stats["run_id"][:8])
+print("sensor  :", r["sensor"])
+print("ambang  :", r["metric"], r["threshold"])
+print("perintah:")
+print(textwrap.fill(run.command, 60, subsequent_indent="    ",
+                    break_long_words=False, break_on_hyphens=False))
+```
+
+Lengkap? Belum. Perhatikan apa yang **tidak ada** di perintah itu: periodenya. Kita tidak
+menuliskan `pre` dan `post`, jadi yang dipakai adalah nilai bawaan skenario, dan nilai bawaan
+itu tidak ikut tercetak. Kalau suatu hari bawaannya berganti, perintah yang sama akan
+memberi periode yang lain, tanpa permisi.
+
+Obatnya sederhana (dan agak cerewet): untuk angka yang akan keluar dari laptop Anda, **tulis
+semua yang penting secara eksplisit**, meskipun sama dengan bawaannya.
+
+```python
+run = ec.run("deforestation", out_dir="konawe-lapor", backend="mpc",
+             lat=-3.333, lon=122.25, radius=5, map=True,
+             pre="2023-01-01:2023-12-31", post="2025-01-01:2025-12-31")
+```
+
+Cerewet begitu demi siapa? Pengalaman saya, orang yang paling sering dirugikan oleh
+dokumentasi yang buruk bukan pembaca Anda — melainkan **Anda sendiri, beberapa bulan
+kemudian**, saat pembimbing atau reviewer bertanya "ini ambangnya berapa ya?" dan Anda
+tidak lagi ingat.
 
 ## Contoh pelaporan yang baik
 
-Biar tidak abstrak, ini contoh bagaimana satu angka dari Bab 20 sebaiknya
-dilaporkan:
+Biar tidak abstrak, ini contoh bagaimana satu angka dari @sec-karhutla-provinsi
+sebaiknya dilaporkan:
 
 > Luas terbakar Kalimantan Tengah 2001–2024 sebesar **4.702.074 ha**, dengan **41%**
 > berada di gambut. Sumber: MODIS MCD64A1 (luas terbakar) dengan pemisahan gambut
@@ -156,19 +267,25 @@ mengakui keterbatasan, melainkan ketahuan tidak menyadarinya.
 ## Menyitasi perangkat lunaknya
 
 > Hadi, F., Wahyuddin, Y., & Sabri, L. M. (2026). *earthchange: Multipurpose
-> satellite change detection* [Perangkat lunak]. Universitas Diponegoro.
+> satellite environmental monitoring and change detection* (Versi 0.4.1)
+> \[Perangkat lunak\]. Universitas Diponegoro.
 > <https://doi.org/10.5281/zenodo.21370696>
 
 ```bibtex
 @software{earthchange,
   author    = {Hadi, Firman and Wahyuddin, Yasser and Sabri, L. M.},
-  title     = {earthchange: Multipurpose satellite change detection},
+  title     = {earthchange: Multipurpose satellite environmental
+               monitoring and change detection},
   year      = {2026},
+  version   = {0.4.1},
   publisher = {Universitas Diponegoro},
   doi       = {10.5281/zenodo.21370696},
   url       = {https://github.com/firmanhadi/rs-change-detection}
 }
 ```
+
+DOI itu adalah catatan proyek ini di Zenodo. Jangan disalin mentah-mentah: ganti nomor
+versinya dengan versi yang Anda pakai.
 
 Dan ini yang terakhir, tapi buat saya bukan yang paling ringan: **jangan lupa
 menyitasi dataset yang dipakai**. Gumbricht dkk. untuk gambut, GHSL untuk populasi,
@@ -184,5 +301,37 @@ GeoTIFF dan mendapat jawaban dalam sepuluh detik.
 Sitasi adalah satu-satunya cara kerja semacam itu terlihat, dan satu-satunya alasan
 kenapa pendanaannya diteruskan.
 
-Daftar lengkapnya sudah saya kumpulkan di Bab @sec-referensi — tinggal salin, jadi
+Daftar lengkapnya sudah saya kumpulkan di @sec-referensi — tinggal salin, jadi
 tidak ada alasan untuk melewatkannya. Yuk mari kita biasakan.
+
+::: {.periksa}
+Tutup notebook Anda. Buka folder hasil salah satu run yang sudah lama, lalu jawab hanya dari isi
+folder itu: tempat mana, periode mana, sensor apa, ambang berapa, tanggal run kapan? Apa pun
+yang tidak terjawab adalah sesuatu yang perlu Anda tulis lain kali.
+:::
+
+::: {.coba}
+1. ★ **Empat baris.** Untuk run Anda yang paling baru, cetak versi, tanggal, sensor, dan
+   perintah lengkapnya. Simpan sebagai sel terakhir di setiap notebook mulai sekarang.
+2. ★★ **Paragraf pelaporan.** Tulis satu paragraf seperti contoh Kalimantan Tengah di atas
+   untuk run `konawe-mpc`. Sertakan arah biasnya, atau katakan terus terang bahwa Anda tidak
+   mengetahuinya.
+3. ★★★ **Uji oleh orang lain.** Berikan paragraf itu, tanpa notebook, kepada teman yang sudah
+   memasang `earthchange`. Minta ia mengulangnya. Di mana ia berhenti dan bertanya? Perbaiki
+   paragrafnya di tempat itu.
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- Yang harus reproduksibel adalah jalannya; angkanya boleh bergeser karena data dan perangkat
+  lunaknya bergerak.
+- `run.command` dan `stats.json` memuat hampir semua yang diperlukan pelaporan.
+- Nilai bawaan tidak ikut tercatat di `run.command`. Tulis periodenya secara eksplisit.
+- Sitasi perangkat lunak beserta versinya, dan sitasi datanya.
+- Batasan yang harus diingat: reproduksibel tidak berarti benar. Run yang keliru pun bisa
+  diulang dengan sempurna.
+:::
+
+Nah, semua bahannya sudah Anda punya. Tinggal satu yang belum: pertanyaan Anda sendiri. Itu
+urusan kita di @sec-proyek.

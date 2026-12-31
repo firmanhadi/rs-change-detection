@@ -1,11 +1,36 @@
+---
+jupyter: python3
+---
+
 # Keterbatasan yang harus dinyatakan {#sec-keterbatasan}
+
+```{python}
+#| include: false
+import _siapkan
+import os
+# "konawe-mpc" harus terbaca seperti di folder kerja pembaca.
+os.chdir(_siapkan.HASIL)
+```
+
+::: {.tujuan}
+**Setelah bab ini Anda bisa:**
+
+- memilah hasil Anda sendiri menjadi observasi, model, reanalisis, dan proksi;
+- menyebut arah bias sebuah angka: cenderung terlalu besar atau terlalu kecil;
+- memeriksa apakah nama tempat di laporan memang tempat yang dianalisis;
+- menulis ulang satu kalimat hasil sehingga sensor, periode, ambang, dan batasannya
+  ikut terbaca.
+
+**Yang Anda perlukan:** folder hasil dari bab-bab sebelumnya, terutama `konawe-mpc` dari
+@sec-run-pertama. **Waktu:** kira-kira 40 menit.
+:::
 
 Bab ini isinya hal-hal yang bisa membuat pekerjaan Anda salah.
 
 Termasuk, harus saya akui, hal-hal yang pernah membuat pekerjaan saya salah. Susah
 payah saya menuliskannya di sini, sebetulnya 😀 — tidak ada penulis buku teknis
 yang senang menyusun daftar kelemahan alat yang baru saja ia perkenalkan selama
-tiga belas bab.
+tiga bagian buku.
 
 Tapi saya rasa memang harus begitu. Begini alasannya.
 
@@ -76,7 +101,7 @@ pekat yang menghalangi sensornya sendiri. Akibatnya paradoks: **justru pada musi
 terburuk, deteksinya paling lemah**.
 
 Inilah sebabnya 2015 — yang kita semua ingat sebagai krisis asap terparah — bukan
-tahun terluas dalam data ini (lihat Bab @sec-karhutla-provinsi). Pakai MCD64A1 untuk
+tahun terluas dalam data ini (lihat @sec-karhutla-provinsi). Pakai MCD64A1 untuk
 melihat **pola**: provinsi mana, musim kapan, tahun mana relatif terhadap tahun
 lain. Jangan pakai untuk audit luas yang presisi, dan selalu perlakukan angkanya
 sebagai **batas bawah**.
@@ -84,8 +109,8 @@ sebagai **batas bawah**.
 **Indeks aerosol Sentinel-5P meremehkan asap dekat permukaan.** AAI dirancang peka
 terhadap aerosol penyerap di ketinggian. Asap karhutla yang terperangkap inversi —
 persis di ketinggian tempat orang bernapas — bisa luput sama sekali. Pada episode
-Palangka Raya (Bab @sec-asap), AAI tetap negatif sementara PM2.5 melonjak tiga kali
-lipat. Kalau Anda hanya melihat panel AAI, kesimpulan Anda adalah "tidak ada asap",
+Palangka Raya (@sec-asap), AAI tetap di bawah ambang asap tebal sementara PM2.5
+melonjak beberapa kali lipat. Kalau Anda hanya melihat panel AAI, kesimpulan Anda adalah "tidak ada asap",
 pada hari ketika kota itu nyaris tidak terlihat dari udara.
 
 **ΔNDVI menangkap perubahan neto, bukan riwayatnya.** Ini yang paling halus dari
@@ -115,7 +140,7 @@ yang boleh diajukan**.
   sempadan sungai yang tipis.
 
 Satu hal lagi yang harus diketahui: wilayah besar dapat **otomatis dikasarkan**
-kalau melebihi batas unduhan Earth Engine. Kalteng dan Kalbar di Bab
+kalau melebihi batas unduhan Earth Engine. Kalteng dan Kalbar di
 @sec-karhutla-provinsi turun ke 1 km karena ini. Programnya mencetak pemberitahuan
 di log dan mencatatnya di keluaran — tapi Anda harus benar-benar membacanya. Angka
 yang dihitung pada 1 km dan pada 500 m tidak sepenuhnya sebanding, dan tidak ada
@@ -123,21 +148,65 @@ yang akan mengingatkan Anda saat kedua angka itu sudah pindah ke tabel yang sama
 
 ## Batas administratif
 
-Batas **FAO GAUL 2015** tidak memuat pemekaran setelahnya — dan Indonesia adalah
-negara yang gemar memekarkan wilayah.
+Setiap berkas batas adalah potret pada satu tanggal — dan Indonesia adalah negara yang
+gemar memekarkan wilayah.
 
-Kubu Raya, misalnya, mekar dari Kabupaten Pontianak pada 2007. Di dataset itu, ia
-secara harfiah tidak ada; yang tersedia hanya "Pontianak" dengan batas sebelum
-pemekaran. Kalau Anda memanggil `admin="Kubu Raya"`, hasilnya bukan angka yang
-keliru — hasilnya tidak ada sama sekali, yang sebetulnya lebih baik.
+Kubu Raya, misalnya, mekar dari Kabupaten Pontianak pada 2007. Di **FAO GAUL 2015**, yang
+dipakai `earthchange` versi lama, ia secara harfiah tidak ada; yang tersedia hanya
+"Pontianak" dengan batas sebelum pemekaran. Kalau waktu itu Anda memanggil
+`admin="Kubu Raya"`, hasilnya bukan angka yang keliru — hasilnya tidak ada sama sekali,
+yang sebetulnya lebih baik. Sejak versi 0.2.0 dipakai **GAUL 2025**, yang memuat 38
+provinsi dan Kubu Raya. Suatu hari versi ini pun akan ketinggalan.
 
 Yang berbahaya adalah kasus sebaliknya: nama yang **masih ada** tetapi batasnya
 sudah berubah. Anda dapat angka, angkanya masuk akal, dan tidak ada tanda apa pun
 bahwa wilayah yang dihitung berbeda dari wilayah yang Anda maksud.
 
-Untuk wilayah hasil pemekaran, pakai `bbox` dan nyatakan terus terang bahwa
-angkanya **mendekati**, bukan persis. Kalau Anda punya akses ke batas resmi yang
-mutakhir, itu jauh lebih baik.
+Perbandingan antartahun juga perlu hati-hati: run 2024 dengan batas lama dan run 2026
+dengan batas baru bisa berbeda hanya karena garisnya. Untuk wilayah yang tidak ada di
+berkas batas, pakai `bbox` dan nyatakan terus terang bahwa angkanya **mendekati**, bukan
+persis. Kalau Anda punya akses ke batas resmi yang mutakhir, itu jauh lebih baik.
+
+## Nama tempat yang keliru {#sec-keterbatasan-nama}
+
+Yang ini lebih memalukan, karena bukan soal data sama sekali.
+
+Titik yang kita pakai sejak @sec-run-pertama adalah 3,333° LS, 122,25° BT. Di daftar lokasi
+siap pakai milik `earthchange`, titik itu diberi label "Mandiodo (Konawe Utara)".
+Labelnya terdengar meyakinkan, dan koordinatnya memang di Konawe Utara. Tetapi menurut
+OpenStreetMap, titik itu berada di Desa Sari Mukti, dan desa bernama Mandiodo ada di tempat
+lain. Seberapa jauh?
+
+```{python}
+import math
+
+def jarak_km(a, b):
+    """Jarak kira-kira antara dua titik (lintang, bujur)."""
+    dlat = (a[0] - b[0]) * 110.57
+    dlon = (a[1] - b[1]) * 111.32 * math.cos(math.radians(a[0]))
+    return math.hypot(dlat, dlon)
+
+titik_analisis = (-3.333, 122.25)
+desa_mandiodo = (-3.587, 122.195)      # OpenStreetMap, 30 Desember 2026
+print(f"{jarak_km(titik_analisis, desa_mandiodo):.0f} km")
+```
+
+Radius analisis kita hanya 5 km. Jadi kalau laporan Anda berjudul "Vegetasi yang hilang di
+Mandiodo", seluruh petanya benar, seluruh angkanya benar, dan judulnya keliru. Kekeliruan
+semacam itu tidak menimbulkan pesan galat. Ia hanya menempelkan temuan ke desa yang tidak
+pernah Anda lihat, dan bisa merugikan orang yang tinggal di sana.
+
+Kebiasaan yang mencegahnya butuh satu menit:
+
+1. Buka <https://www.openstreetmap.org>.
+2. Ketik koordinatnya di kotak pencarian, lintang dulu: `-3.333, 122.25`.
+3. Klik kanan di titiknya, pilih **Tampilkan alamat** (dalam bahasa Inggris **Show
+   address**), lalu baca nama desanya.
+4. Cari juga nama yang akan Anda pakai di laporan, dan lihat apakah penandanya jatuh di
+   dalam petak analisis Anda.
+
+Kalau keduanya tidak cocok, percayai koordinatnya, dan ganti namanya. OpenStreetMap sendiri
+bisa keliru, jadi untuk laporan resmi bandingkan lagi dengan peta batas desa.
 
 ## Rezim yang bergeser
 
@@ -149,7 +218,7 @@ yang sama**. Kalau di tengahnya ada perubahan mendasar, andaian itu runtuh, dan
 rata-ratanya jadi campuran dua hal yang tidak seharusnya dicampur.
 
 Karhutla Indonesia punya patahan seperti itu setelah 2015. Provinsi rawan turun
-28–75%. Akibatnya, membandingkan musim berjalan terhadap rata-rata 2001–2024
+tajam, baik luas terbakar maupun titik panasnya (@tbl-karhutla-patahan). Akibatnya, membandingkan musim berjalan terhadap rata-rata 2001–2024
 **meremehkan** anomalinya — pembandingnya diseret naik oleh tahun-tahun 2000-an yang
 jauh lebih ganas. Terhadap 2016–2025, gambarannya jauh lebih jujur: ×3,0, bukan
 ×1,5, untuk Kalteng.
@@ -188,18 +257,101 @@ Bagian ini yang paling saya harap Anda salin dan tempel di suatu tempat.
 2. Apakah ini **observasi atau model**?
 3. Apakah **resolusinya** cukup untuk klaim yang saya buat?
 4. Apakah **rentang waktunya** sama untuk semua variabel yang saya bandingkan?
-5. Untuk gambut: **lapisan mana** yang saya pakai? (Bab @sec-gambut)
+5. Untuk gambut: **lapisan mana** yang saya pakai? (@sec-gambut)
 6. Apakah ada **patahan rezim** yang membuat baseline saya menyesatkan?
 7. Apakah saya sudah **membandingkan dengan data lapangan** bila ada?
+8. Apakah **nama tempat** di judul saya benar-benar tempat yang
+   dianalisis? Lihat @sec-keterbatasan-nama.
 
-Tujuh pertanyaan. Sekitar dua menit, kalau dikerjakan santai.
+Delapan pertanyaan. Beberapa menit, kalau dikerjakan santai.
 
 Bandingkan dengan harga alternatifnya: menarik kembali angka yang sudah dikutip
 orang lain. Yang bukan cuma soal malu — angka yang salah bisa terlanjur dipakai
 menyusun anggaran, menentukan prioritas, atau menyalahkan pihak yang tidak
-bersalah. Dua menit itu murah sekali.
+bersalah. Beberapa menit itu murah sekali.
 
 ::: {.callout-important}
 Angka tanpa sumber dan tanpa batasan bukan bukti — ia hanya angka yang kebetulan
 terlihat rapi.
 :::
+
+## Terapkan pada hasil Anda sendiri {#sec-keterbatasan-terapkan}
+
+Daftar periksa yang hanya dibaca tidak menolong siapa-siapa. Kita pakai sekarang, pada hasil
+pertama Anda.
+
+### Langkah 1 — Ambil angkanya
+
+Buka notebook baru bernama `periksa-hasil.ipynb`, lalu buka lagi folder run pertama Anda.
+Tidak ada yang diunduh:
+
+```{python}
+import earthchange as ec
+run = ec.Run("konawe-mpc", [])
+```
+
+```{python}
+r = run.stats["results"]
+print("terdampak :", f"{r['pct_affected']:.1f}% dari petak")
+print("ukuran    :", r["metric"], "| ambang", r["threshold"])
+print("sensor    :", r["sensor"])
+print("citra     :", r["scenes_pre"], "sebelum,", r["scenes_post"], "sesudah")
+print("radius    :", run.stats["radius_km"], "km")
+print("tanggal   :", run.stats["run_id"][:8])
+```
+
+### Langkah 2 — Lihat kalimat yang buruk
+
+Kalimat berikut memakai angka yang benar:
+
+> "Sekian persen hutan Mandiodo dirusak dalam dua tahun."
+
+Hitung kesalahannya. Tempatnya keliru. Kata "hutan" tidak pernah diuji; yang diukur
+kehijauan, dan semak atau kebun pun hijau. "Dirusak" menuduh seseorang. Sensor, periode
+dan ambangnya tidak ada. Pembagi persennya, yaitu petak yang kita pilih sendiri, tidak
+disebut.
+
+### Langkah 3 — Tulis ulang
+
+Sekarang kalimat yang bisa dipertanggungjawabkan, dengan angka dari sel di atas:
+
+> Dalam petak dengan radius 5 km di sekitar 3,333° LS, 122,25° BT (Konawe Utara, Sulawesi
+> Tenggara), `{python} f"{r['pct_affected']:.1f}".replace(".", ",")`% piksel menunjukkan
+> penurunan NDVI lebih dari 0,15 antara komposit median 2023 dan 2025. Sumbernya
+> `{python} r["sensor"]`, dihitung dengan `earthchange`. Penurunan NDVI menandai
+> berkurangnya kehijauan; ia tidak menunjukkan penyebab, pelaku, atau status izinnya, dan
+> hasil ini belum diperiksa di lapangan.
+
+Lebih panjang, memang. Tetapi sekarang orang lain bisa mengulang, memeriksa, dan membantahnya.
+
+::: {.periksa}
+Ambil kalimat Anda sendiri dan cari enam hal di dalamnya: tempat, periode, sensor, ambang,
+pembagi persennya, dan satu hal yang **tidak** ditunjukkan data itu. Kalau salah satunya
+tidak ketemu, kalimatnya belum selesai.
+:::
+
+::: {.coba}
+1. ★ **Observasi atau model?** Golongkan enam keluaran yang pernah Anda buat atau baca di
+   buku ini: peta ΔNDVI, luas terbakar MCD64A1, PM2.5 harian, penduduk per sel, suhu laut,
+   dan porsi gambut. Pakai tabel di awal bab. Mana yang tidak boleh ditulis "terukur
+   oleh satelit"?
+2. ★★ **Arah biasnya.** Untuk tiga di antaranya, tulis apakah angkanya cenderung terlalu
+   besar, terlalu kecil, atau tidak diketahui, beserta alasannya dalam satu kalimat.
+3. ★★★ **Tulis ulang.** Ambil satu kalimat yang memuat angka dari catatan Anda di Bagian I
+   sampai III, atau satu kalimat dari berita. Lewatkan pada delapan pertanyaan di atas, lalu
+   tulis ulang seperti Langkah 3. Apa yang tidak bisa Anda isi karena sumbernya
+   memang tidak menyebutkannya?
+
+Petunjuk dan jawaban ada di @sec-jawaban.
+:::
+
+::: {.ringkasan}
+- "Data satelit" mencakup observasi, model, reanalisis, dan proksi. Sebutkan yang mana.
+- Kegagalan deteksi berbentuk angka yang rapi, bukan pesan galat.
+- Batas wilayah, ambang, resolusi, dan baseline adalah pilihan. Pilihan harus ditulis.
+- Periksa nama tempat dari koordinatnya sebelum menaruhnya di judul.
+- Batasan yang harus diingat: citra menunjukkan perubahan, tidak menunjukkan siapa atau
+  mengapa.
+:::
+
+Ada satu pilihan yang pengaruhnya begitu besar sampai mendapat bab sendiri: peta gambut.

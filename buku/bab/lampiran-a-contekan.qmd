@@ -1,0 +1,191 @@
+# Lembar contekan {#sec-contekan}
+
+Semua yang sering dicari, dalam beberapa halaman. Nama argumen dan nilai bawaannya
+diperiksa pada `earthchange` 0.4.1.
+
+## Rutinitas harian di terminal
+
+::: {.panel-tabset group="os"}
+## macOS / Linux
+
+| Yang ingin dilakukan | Ketik |
+|:-------------------|:-------------------------|
+| Masuk ke folder kerja | `cd ~/belajar-earthchange` |
+| Mengaktifkan environment | `conda activate earthchange` |
+| Membuka JupyterLab | `jupyter lab` |
+| Menutup JupyterLab | {{< kbd Ctrl-C >}}, lalu `y` dan {{< kbd Enter >}} dalam lima detik |
+| Melihat isi folder | `ls` |
+| Memperbarui paket | `pip install -U "earthchange[all]"` |
+
+## Windows
+
+| Yang ingin dilakukan | Ketik di miniforge3 Prompt |
+|:-------------------|:-------------------------|
+| Masuk ke folder kerja | `cd %USERPROFILE%\belajar-earthchange` |
+| Mengaktifkan environment | `conda activate earthchange` |
+| Membuka JupyterLab | `jupyter lab` |
+| Menutup JupyterLab | {{< kbd Ctrl-C >}}; langsung berhenti, tanpa pertanyaan |
+| Melihat isi folder | `dir` |
+| Memperbarui paket | `pip install -U "earthchange[all]"` |
+
+:::
+
+## Pola pemanggilan
+
+```python
+import earthchange as ec
+run = ec.run("<skenario>", out_dir="<folder>", <lokasi>, <periode>, <opsi>)
+```
+
+Dari Python ke terminal: `_` menjadi `-`, `True` menjadi opsi tanpa nilai, dan daftar
+digabung dengan koma. `run.command` menuliskan versi terminalnya untuk Anda,
+tetapi hanya memuat yang Anda tulis: periode bawaan tidak ikut tercatat.
+
+| Opsi umum | Arti |
+|:-------------------|:----------------------------------|
+| `out_dir="..."` | Folder hasil. Nama yang sama akan **ditimpa** |
+| `map=True` | Buat juga peta siap cetak (PDF dan PNG) |
+| `backend="mpc"` | Planetary Computer, tanpa akun |
+| `name="..."` | Nama yang dipakai di nama file dan judul peta |
+
+: Opsi yang berlaku di hampir semua skenario {tbl-colwidths="[36,64]"}
+
+## Lokasi
+
+| Argumen | Contoh | Berlaku untuk |
+|:---------------|:------------------------|:------------------|
+| `lat`, `lon`, `radius` | `lat=-3.333, lon=122.25, radius=5` | semua yang berbasis titik |
+| `city` | `city="Demak, Indonesia"` | titik pusatnya saja |
+| `site` | `site="konawe"` | dua lokasi bawaan |
+| `bbox` | `bbox="122.2,-3.4,122.3,-3.3"` | skenario wilayah |
+| `admin` | `admin="Riau"` | skenario wilayah |
+
+: Lima cara menyebut lokasi {tbl-colwidths="[23,47,30]"}
+
+- `radius` adalah **setengah sisi kotak** dalam km: `radius=5` berarti kotak 10 × 10 km.
+- Urutan `bbox`: barat, selatan, timur, utara.
+- **Skenario wilayah** (membaca `bbox` dan `admin`): `fire-history`, `fire-hotspot`,
+  `fire-record`, `fire-danger`, `haze`, `smoke-exposure`, `smoke-track`, `drought`,
+  `forest-account`, `timelapse`. `embeddings`, `population-change`, dan `smoke-video`
+  membaca `bbox`, tetapi tidak `admin`.
+- Pada `deforestation`, `burn`, `water`, `urbanization`, `flood`, `mining`, dan kerabatnya,
+  `bbox` hanya diambil **titik tengahnya** dan `admin` berhenti dengan galat
+  (lihat @sec-konsep-lokasi).
+
+## Periode
+
+| Argumen | Contoh | Dipakai oleh |
+|:-----------|:-----------------------------|:---------------------|
+| `pre`, `post` | `pre="2023-01-01:2023-12-31"` | skenario dua periode; **wajib** untuk `flood`, `burn`, `disturbance`, `new-openings` |
+| `epochs` | daftar jendela; `mining` dan `urban-trend` tepat tiga | `mining`, `urban-trend`, `forest-history`, `urban-heat` |
+| `date` | `date="2025-10-14"` | `imagery`, `fire-danger`, `smoke-track` |
+| `start_year`, `end_year` | `start_year=2015` | `fire-history`, `timelapse`, `embeddings` |
+| `pop_years` | `pop_years=[1990, 2020]` | `population-change` |
+
+: Argumen waktu {tbl-colwidths="[21,38,41]"}
+
+## Opsi skenario optik
+
+Berlaku untuk `deforestation`, `burn`, `urbanization`, dan `water`.
+
+| Opsi | Bawaan | Arti |
+|:-------------|:--------|:--------------------------------|
+| `sensor` | `"s2"` | `"landsat"`: 30 m, arsip sejak 1984 |
+| `thr` | per skenario | ambang "terdampak" |
+| `severe` | per skenario | ambang "parah" |
+| `method` | per skenario | ganti indeks, mis. `"NDBI"` |
+| `min_obs` | `2` | pandangan bersih minimum (Earth Engine) |
+| `no_water_mask` | `False` | `True`: air ikut dihitung |
+
+: Opsi untuk skenario berbasis indeks {tbl-colwidths="[24,20,56]"}
+
+| Skenario | Indeks | `thr` | `severe` |
+|:-------------|:------:|:-----:|:-----:|
+| `deforestation` | NDVI | −0,15 | −0,30 |
+| `burn` | NBR | −0,10 | −0,27 |
+| `urbanization` | NDBI | +0,10 | +0,20 |
+| `water` | NDWI | +0,10 | +0,25 |
+
+: Ambang bawaan. Titik awal, bukan kebenaran {tbl-colwidths="[34,22,22,22]"}
+
+## Objek `run`
+
+| Tulis | Dapat |
+|:----------------------|:--------------------------------------|
+| `run.run_dir` | lokasi folder hasil |
+| `run.files` | daftar isi folder |
+| `run.stats` | isi `stats.json` |
+| `run.stats["results"]` | angka utama (skenario optik dan radar) |
+| `run.tif()` | GeoTIFF pertama, atau `None` |
+| `run.tifs()` | semua GeoTIFF |
+| `run.find("*_map.png")` | file pertama yang cocok, atau `None` |
+| `run.path("stats.json")` | alamat lengkap satu file |
+| `run.command` | perintah terminal yang setara |
+| `run.summary` | isi `ringkasan.json`, hanya dari `ec.short` |
+
+: Isi objek yang dikembalikan `ec.run` dan `ec.short` {tbl-colwidths="[38,62]"}
+
+## Perintah singkat
+
+| Perintah | Waktu | Menjawab |
+|:---------------|:-----------------|:-----------------------|
+| `earthchange banjir` | satu tanggal | genangan setelah kejadian |
+| `earthchange kebakaran` | satu tanggal | area terbakar |
+| `earthchange hutan` | dua tahun | kehilangan vegetasi |
+| `earthchange kota` | dua tahun | lahan terbangun baru |
+| `earthchange air` | dua tahun | air permukaan baru |
+
+: Lima perintah singkat {tbl-colwidths="[36,27,37]"}
+
+Contoh: `earthchange kota "Tembalang, Semarang" 2019 2025`
+
+Pilihannya hanya tiga: `--keluar FOLDER`, `--paksa`, dan `--debug`. Dari Python:
+`ec.short("kota", "Tembalang, Semarang", 2019, 2025, out_dir="...")`. Selengkapnya di
+@sec-singkat.
+
+## Pertanyaan mana, skenario mana
+
+| Pertanyaan | Mulai dari | Bab |
+|:-------------------------------|:------------------|:-----:|
+| Di mana vegetasi hilang? | `deforestation` | [-@sec-vegetasi] |
+| Kapan hutannya hilang? | `forest-history` | [-@sec-vegetasi] |
+| Berapa per kabupaten, per tahun? | `forest-account` | [-@sec-vegetasi] |
+| Ada bukaan baru sejak bulan lalu? | `new-openings` | [-@sec-bukaan] |
+| Seberapa luas bekas terbakar? | `burn` | [-@sec-api] |
+| Seberapa sering terbakar? | `fire-history` | [-@sec-api] |
+| Udaranya seburuk apa? | `haze` | [-@sec-api] |
+| Di mana banjirnya? | `flood` | [-@sec-air] |
+| Banjir bandang atau longsor? | `disturbance` | [-@sec-air] |
+| Pantainya mundur? | `coastline` | [-@sec-air] |
+| Kotanya melebar ke mana? | `urbanization` | [-@sec-kota] |
+| Penduduknya pindah ke mana? | `population-change` | [-@sec-kota] |
+| Kotanya lebih panas? | `urban-heat` | [-@sec-panas] |
+| Lagi kekeringan? | `drought` | [-@sec-panas] |
+| Mau lihat citranya saja | `imagery` | [-@sec-konsep] |
+
+: Titik awal untuk pertanyaan yang umum {tbl-colwidths="[50,35,15]"}
+
+Daftar lengkapnya di @sec-daftar-skenario.
+
+## File mana untuk apa
+
+| File | Untuk |
+|:---------------------|:--------------------------------------|
+| `*_map.png`, `*_map.pdf` | ditempel di laporan (perlu `map=True`) |
+| `*.tif` | dibuka di QGIS, dihitung lagi |
+| `*.png` tanpa `_map` | dilihat cepat, tanpa legenda |
+| `*_preview_pre_*.png`, `*_preview_post_*.png` | citra sumber, inframerah (Earth Engine) |
+| `stats.json` | angka, sensor, ambang, daftar citra |
+| `RINGKASAN.md` | ringkasan siap baca (perintah singkat) |
+| `wilayah.geojson` | batas yang dipakai (perintah singkat) |
+
+: Isi folder hasil {tbl-colwidths="[42,58]"}
+
+Tanpa `out_dir`, hasil masuk ke `output/<waktu>_<skenario>_<kode>/` di folder tempat
+Anda bekerja. Perintah singkat memakai `output/<waktu>_<perintah>_<wilayah>/`.
+
+## Dua kalimat wajib di bawah setiap peta
+
+> Sumber: *(sensor)*, *(jumlah citra)* citra, *(periode sebelum)* dan *(periode
+> sesudah)*, diolah dengan earthchange *(versi)*. Ambang *(nilai)*; *(satu hal yang tidak
+> bisa dilihat cara ini)*; belum dicek di lapangan.

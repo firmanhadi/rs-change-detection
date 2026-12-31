@@ -1,0 +1,209 @@
+---
+jupyter: python3
+---
+
+# Daftar 36 skenario {#sec-daftar-skenario}
+
+```{python}
+#| include: false
+import _siapkan
+import glob
+import re
+import textwrap
+from IPython.display import Markdown
+from earthchange.scenarios import SCENARIOS
+
+# nama: (yang dijawab, bab, masukan khusus di luar periode)
+ISI = {
+ "Hutan, vegetasi, dan bukaan": {
+  "deforestation": ("Di mana vegetasi berkurang antara dua periode?", "vegetasi", ""),
+  "forest-history": ("Kapan tiap piksel hutan hilang, dan berapa sisanya per periode?", "vegetasi", "`epochs`, ada bawaan"),
+  "forest-account": ("Berapa tutupan pohon hilang per tahun, berapa di hutan primer, dan apa pemicunya?", "vegetasi", ""),
+  "embeddings": ("Piksel mana yang berubah, mirip contoh, atau sekelas, menurut model fondasi?", "vegetasi", "`labels` untuk mode kelas"),
+  "timelapse": ("Seperti apa tempat ini dari tahun ke tahun?", "vegetasi", ""),
+  "mining": ("Di mana permukaan baru terbuka, menurut radar dan NDVI?", "bukaan", ""),
+  "new-openings": ("Petak mana saja yang terbuka sejak periode acuan, satu per satu?", "bukaan", "titik, bukan `bbox`"),
+ },
+ "Kebakaran": {
+  "burn": ("Seberapa parah bekas terbakar setelah satu kejadian?", "api", ""),
+  "fire-history": ("Berapa luas terbakar tiap tahun, dan di mana yang berulang?", "api", ""),
+  "fire-national": ("Seberapa sering tiap piksel terbakar, provinsi demi provinsi?", "api", ""),
+  "fire-zones": ("Berapa yang terbakar di dalam tiap poligon (KHG, konsesi, DAS)?", "api", "**`zones`, `zone_field`, `from_run`**"),
+  "fire-hotspot": ("Di mana titik panas beberapa hari terakhir?", "api", ""),
+  "fire-danger": ("Seberapa kering dan mudah terbakar wilayah ini pada satu hari?", "api", "`date`, ada bawaan"),
+  "fire-record": ("Per kawasan: kapan mengering, di mana terbakar, berapa luasnya?", "api", "**`season`, `zones`, `zone_field`**"),
+ },
+ "Asap dan udara": {
+  "haze": ("Seburuk apa udara selama karhutla?", "api", ""),
+  "smoke-exposure": ("Berapa orang menghirup udara seburuk apa, berapa hari?", "api", "**`season`**"),
+  "smoke-track": ("Ke mana udara dari titik api bergerak?", "api", "**`date`**"),
+  "smoke-dispersion": ("Ke mana asap menyebar dan seberapa cepat menipis?", "api", "**`date`**, program HYSPLIT"),
+  "smoke-video": ("Seperti apa asap dan titik api bergerak, sebagai animasi?", "api", ""),
+ },
+ "Air, banjir, dan pesisir": {
+  "flood": ("Di mana air menggenang setelah satu kejadian?", "air", ""),
+  "disturbance": ("Di mana permukaan terganggu oleh banjir bandang atau longsor?", "air", ""),
+  "water": ("Di mana air permukaan bertambah atau menyusut?", "air", ""),
+  "coastline": ("Di mana garis pantai, dan ke mana ia bergeser?", "air", "`pre` untuk perubahan"),
+  "insar": ("Di mana permukaan berubah atau bergerak sesudah satu kejadian?", "", "**`event_date`**"),
+  "insar-series": ("Seberapa cepat permukaan bergerak, dalam mm per tahun?", "", "**`series_start`, `series_end`**"),
+ },
+ "Kota dan penduduk": {
+  "urbanization": ("Di mana lahan terbangun bertambah antara dua periode?", "kota", ""),
+  "urban-trend": ("Bagian kota mana yang tumbuh lebih dulu, mana yang belakangan?", "kota", ""),
+  "urban-history": ("Dekade berapa tiap bagian kota terbangun?", "kota", ""),
+  "population-change": ("Di mana penduduk bertambah atau berkurang?", "kota", "`pop_years`, ada bawaan"),
+  "transit-access": ("Berapa persen penduduk bisa berjalan kaki ke halte?", "kota", ""),
+ },
+ "Panas dan kekeringan": {
+  "urban-heat": ("Seberapa lebih panas kota dibanding desa di sekitarnya?", "panas", ""),
+  "island-heat": ("Apakah laut, darat, dan udara lembap di pulau kecil memanas?", "panas", ""),
+  "drought": ("Seberapa kurang hujannya dibanding biasanya?", "panas", ""),
+  "drought-paddy": ("Apakah sawah ini terlambat tanam atau kekurangan air?", "panas", ""),
+  "drought-paddy-island": ("Pertanyaan yang sama untuk satu pulau atau provinsi?", "panas", "**`island`** atau **`province`**; **`paddy_file`**"),
+ },
+ "Citra saja": {
+  "imagery": ("Seperti apa citranya, tanpa deteksi perubahan?", "konsep", ""),
+ },
+}
+PERIODE = {"pre_post": "`pre`, `post`, ada bawaan", "pre_post_required": "**`pre`, `post`**",
+           "window": "**`date`**", "sirad": "3 `epochs`, ada bawaan",
+           "epochs": "3 `epochs`, ada bawaan", "none": ""}
+
+ada = {n for kel in ISI.values() for n in kel}
+assert not ada - set(SCENARIOS), f"tidak ada lagi di paket: {ada - set(SCENARIOS)}"
+baru = [n for n in SCENARIOS if n not in ada]
+if baru:   # skenario baru tetap muncul, dengan label aslinya
+    ISI["Baru, belum dikelompokkan"] = {n: (SCENARIOS[n]["label"], "", "") for n in baru}
+
+def radius(cfg):
+    r = cfg.get("radius")
+    return f"{r:g}" if r else "–"
+
+def dibahas(n, bab):
+    """Rujukan bab hanya ditulis kalau bab itu memang menyebut skenarionya."""
+    for berkas in glob.glob("bab/[0-9]*.qmd"):
+        with open(berkas, encoding="utf-8") as f:
+            teks = f.read()
+        if f"{{#sec-{bab}}}" in teks:
+            return re.search(rf"[`\"]{re.escape(n)}[`\"]", teks) is not None
+    return False
+
+def tabel(judul):
+    b = ["| Skenario | Pertanyaan yang dijawab | Radius | Masukan | Bab |",
+         "|:------------|:----------------------|:----:|:-----------|:------:|"]
+    for n, (tanya, bab, khusus) in ISI[judul].items():
+        cfg = SCENARIOS[n]
+        masuk = "; ".join(x for x in (PERIODE[cfg["needs"]], khusus) if x) or "–"
+        # @sec-kota -> "13 Kota, ..." terlalu panjang untuk kolom; pakai nomornya saja
+        b.append(f"| `{n}` | {tanya} | {radius(cfg)} | {masuk} | "
+                 + (f"[-@sec-{bab}]" if bab and dibahas(n, bab) else "–") + " |")
+    b.append("")
+    b.append(f': {judul} {{tbl-colwidths="[21,38,9,23,9]"}}')
+    return Markdown("\n".join(b))
+```
+
+Versi `earthchange` yang dipakai saat halaman ini dibuat mengenal
+**`{python} str(len(SCENARIOS))` skenario**. Nama, radius bawaan, dan kebutuhan periode di
+bawah dibaca langsung dari paketnya, bukan diketik ulang. Untuk melihat daftar milik
+versi yang terpasang di komputer Anda, buka terminal dan ketik:
+
+```bash
+earthchange --list
+```
+
+Untuk melihat semua pilihan **satu** skenario saja, misalnya `burn`:
+
+```bash
+earthchange -s burn --help
+```
+
+## Cara membaca tabelnya
+
+- **Radius** adalah bawaan dalam kilometer, dari titik pusat ke sisi kotak. Tanda "–"
+  berarti wilayahnya tidak ditentukan oleh radius.
+- **Masukan** yang dicetak **tebal** wajib Anda isi. "Ada bawaan" berarti boleh
+  dikosongkan. Semua skenario tetap memerlukan lokasi, kecuali `fire-national` (seluruh
+  Indonesia atau provinsi pilihan), `fire-zones` (memakai hasil `fire-national`), dan
+  `drought-paddy-island`.
+- **Bab** adalah tempat skenario itu diajarkan atau disinggung.
+
+## Hutan, vegetasi, dan bukaan
+
+```{python}
+#| echo: false
+tabel("Hutan, vegetasi, dan bukaan")
+```
+
+## Kebakaran
+
+```{python}
+#| echo: false
+tabel("Kebakaran")
+```
+
+## Asap dan udara
+
+```{python}
+#| echo: false
+tabel("Asap dan udara")
+```
+
+## Air, banjir, dan pesisir
+
+```{python}
+#| echo: false
+tabel("Air, banjir, dan pesisir")
+```
+
+## Kota dan penduduk
+
+```{python}
+#| echo: false
+tabel("Kota dan penduduk")
+```
+
+## Panas dan kekeringan
+
+```{python}
+#| echo: false
+tabel("Panas dan kekeringan")
+```
+
+## Citra saja
+
+```{python}
+#| echo: false
+tabel("Citra saja")
+```
+
+```{python}
+#| echo: false
+Markdown("") if not baru else tabel("Baru, belum dikelompokkan")
+```
+
+## Butuh akun atau tidak?
+
+Bawaannya, skenario berjalan di Google Earth Engine, yang memerlukan akun
+(@sec-earth-engine). Yang berikut ini **juga** bisa berjalan tanpa akun, lewat Microsoft
+Planetary Computer, dengan menambahkan `backend="mpc"`:
+
+- `deforestation`, `burn`, `urbanization`, `water`
+- `mining`, `new-openings`
+- `flood`, `disturbance`
+- `urban-trend`, `urban-history`
+- `coastline`, dengan `coast_method="optical"` atau `"landsat"`
+
+Di luar dua layanan itu:
+
+- `smoke-video` membaca data terbuka secara langsung, tanpa Earth Engine.
+- `smoke-dispersion` memakai program HYSPLIT dan data cuaca NOAA, tanpa Earth Engine.
+- `fire-zones` menghitung ulang hasil `fire-national` di komputer Anda.
+- `insar` dan `insar-series` memakai layanan ASF HyP3 dan memerlukan akun NASA Earthdata.
+
+::: {.callout-note}
+## Yang tidak diajarkan di buku ini
+Skenario yang kolom **Bab**-nya bertanda "–" tidak dibahas di buku ini. Mulailah dari
+`earthchange -s <nama> --help` dan dokumentasi di
+[GitHub](https://github.com/firmanhadi/rs-change-detection).
+:::
