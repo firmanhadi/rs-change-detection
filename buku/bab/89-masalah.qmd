@@ -15,8 +15,9 @@ jupyter: python3
 satu masalah.
 :::
 
-Bab ini tidak untuk dibaca urut. Bukalah saat ada yang macet. Isinya disusun menurut
-**kapan** masalahnya muncul: saat memasang, saat menyalakan Jupyter, saat run pertama, saat
+Kalau Anda sampai di bab ini, mungkin ada yang sedang macet. Tenang, itu terjadi pada semua
+orang. Bab ini tidak untuk dibaca urut; cari saja bagian yang Anda perlukan. Isinya disusun
+menurut **kapan** masalahnya muncul: saat memasang, saat menyalakan Jupyter, saat run pertama, saat
 memakai Earth Engine, saat membaca hasil, lalu saat di QGIS.
 
 ## Mulai dari sini {#sec-masalah-mulai}
@@ -35,7 +36,7 @@ memakai Earth Engine, saat membaca hasil, lalu saat di QGIS.
    earthchange --list
    ```
 
-Bila ketiganya berjalan tanpa kata `Error`, pemasangan Anda sehat dan masalahnya ada di
+Ketiganya berjalan tanpa kata `Error`? Berarti pemasangan Anda sehat, dan masalahnya ada di
 langkah sesudahnya. Bila salah satunya gagal, mulailah dari bagian pertama di bawah.
 
 ::: {.callout-note}

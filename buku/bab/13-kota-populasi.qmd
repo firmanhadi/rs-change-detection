@@ -22,11 +22,11 @@ import _siapkan
 QGIS. **Waktu:** kira-kira 75 menit (sekitar 7 menit di antaranya menunggu).
 :::
 
-Bab ini menjawab dua pertanyaan. Pertama, **berapa lahan terbangun baru di Bekasi
-sejak 2020?** Kedua, **ke mana penduduk Jawa berpindah sejak 1990?** Pertanyaan
-pertama dijawab dengan citra, yang kedua dengan model penduduk. Keduanya langsung
-memberi angka yang rapi, dan keduanya akan menyesatkan Anda bila angka itu dikutip
-tanpa diperiksa.
+Dua pertanyaan untuk bab ini. Pertama, **berapa lahan terbangun baru di Bekasi sejak
+2020?** Kedua, **ke mana penduduk Jawa berpindah sejak 1990?** Yang pertama kita jawab
+dengan citra, yang kedua dengan model penduduk. Keduanya langsung memberi angka yang
+rapi. Justru karena rapi, angkanya enak sekali dikutip, dan keduanya akan menyesatkan
+Anda bila dikutip tanpa diperiksa.
 
 ## Langkah 1 — Jalankan urbanization untuk Bekasi {#sec-kota-urban}
 
@@ -52,8 +52,8 @@ kota = ec.run("urbanization", out_dir="kota-bekasi",
               city="Bekasi, Indonesia", radius=6, map=True)
 ```
 
-`city` mencari koordinat di OpenStreetMap, lalu `radius=6` membuat kotak selebar 12
-km di sekelilingnya. Periodenya tidak ditulis, jadi yang dipakai adalah bawaan
+`city` mencari koordinat di OpenStreetMap, lalu `radius=6` membuat kotak selebar 12 km
+di sekelilingnya. Periodenya sengaja tidak kita tulis, jadi yang dipakai adalah bawaan
 skenario ini: seluruh 2020 dibanding seluruh 2025.
 
 4. Pastikan titik yang ditemukan memang Bekasi, dan lihat periode yang dipakai:
@@ -84,9 +84,9 @@ print(f"Naik kuat, melewati +{r['strong_threshold']:.2f}  : "
 print(f"Rata-rata perubahan NDBI : {r['mean']:+.3f}")
 ```
 
-Godaannya adalah menulis baris pertama itu sebagai "lahan terbangun baru". Tahan
-dulu. Baris ketiga memberi petunjuk: rata-rata perubahannya hampir nol. Bila sebuah
-kota sungguh bertambah terbangun sebanyak itu, rata-ratanya semestinya ikut naik.
+Baris pertama itu menggoda sekali untuk ditulis sebagai "lahan terbangun baru". Eh,
+tahan dulu. Lihat baris ketiga: rata-rata perubahannya hampir nol. Bila sebuah kota
+sungguh bertambah terbangun sebanyak itu, rata-ratanya semestinya ikut naik.
 
 6. Ujilah dengan pertanyaan sederhana: **berapa piksel yang turun melewati ambang
    yang sama?** Bangunan jarang hilang dalam lima tahun, jadi penurunan memberi
@@ -123,13 +123,15 @@ melaporkan `pct_affected`.
 
 ## Langkah 3 — Pahami yang dilihat indeksnya
 
-NDBI membandingkan dua pita cahaya inframerah:
+Apa sebenarnya yang dilihat NDBI? Hanya dua pita cahaya inframerah, yang dibandingkan
+seperti ini:
 
 $$\text{NDBI} = \frac{\text{SWIR} - \text{NIR}}{\text{SWIR} + \text{NIR}}$$
 
-Daun memantulkan NIR dengan kuat, sehingga NDBI-nya rendah. Atap, beton, dan
-**tanah kering terbuka** tidak demikian, sehingga NDBI-nya tinggi. Rumusnya tidak
-punya cara untuk membedakan ketiganya.
+Daun memantulkan NIR dengan kuat, sehingga NDBI-nya rendah. Atap, beton, dan **tanah
+kering terbuka** tidak demikian, sehingga NDBI-nya tinggi. Rumusnya tidak tahu mana yang
+atap, mana yang beton, mana yang tanah. Ia memang tidak punya cara untuk membedakan
+ketiganya.
 
 7. Tampilkan petanya:
 
@@ -160,8 +162,9 @@ menghapusnya.
 
 ## Langkah 4 — Ubah piksel menjadi bidang {#sec-kota-bidang}
 
-Bangunan baru jarang selebar satu piksel. Jadi, mari buang bintik kecil: ambil hanya
-kenaikan kuat (di atas 0,20) yang **menyambung** paling sedikit setengah hektare.
+Bangunan baru jarang selebar satu piksel. Jadi, bintik-bintik kecil itu kita sapu saja.
+Yang kita ambil hanya kenaikan kuat (di atas 0,20) yang **menyambung** paling sedikit
+setengah hektare.
 
 8. Salin fungsi pendek ini. `ndimage.label` memberi nomor pada setiap kelompok
    piksel yang bersentuhan.
@@ -192,9 +195,9 @@ for nama, t in [("naik", naik), ("turun", turun)]:
           f"total {t.ha.sum():5.1f} ha")
 ```
 
-Sekarang kenaikan mulai menonjol di atas penurunan. Penyaringan tidak menambah
-informasi; ia hanya membuang bagian yang tidak bisa dibedakan dari derau. Harganya:
-rumah tunggal di lahan sempit ikut terbuang.
+Sekarang kenaikan mulai menonjol di atas penurunan. Apakah informasinya bertambah?
+Tidak. Penyaringan hanya membuang bagian yang tidak bisa dibedakan dari derau. Ada
+harganya pula: rumah tunggal di lahan sempit ikut terbuang.
 
 9. Lihat bidang terbesarnya:
 
@@ -204,9 +207,9 @@ naik.head(5).round({"ha": 1, "lat": 4, "lon": 4})
 
 ## Langkah 5 — Periksa bidangnya satu per satu {#sec-kota-periksa}
 
-Koordinat tadi bisa ditempel ke Google Earth. Namun, bukti yang paling jujur sudah
-ada di folder run: dua gambar `preview_pre` dan `preview_post`, yaitu komposit yang
-dibandingkan oleh skenario ini.
+Koordinat tadi bisa ditempel ke Google Earth. Namun, bukti yang paling jujur tidak perlu
+dicari jauh-jauh. Ia sudah ada di folder run: dua gambar `preview_pre` dan
+`preview_post`, yaitu komposit yang dibandingkan oleh skenario ini.
 
 10. Potong kedua gambar itu di sekitar tiga bidang naik terbesar dan satu bidang
     turun terbesar:
@@ -241,10 +244,10 @@ fig.tight_layout()
 Kolom **Naik 1**, **Naik 2**, dan **Naik 3** memperlihatkan hal yang kita cari:
 lahan hijau pada 2020 yang berisi bangunan atau lahan terbuka pada 2025.
 
-Kolom **Turun 1** adalah pelajarannya. Pada 2020 di sana ada bidang jingga, warna
+Nah, kolom **Turun 1** adalah pelajarannya. Pada 2020 di sana ada bidang jingga, warna
 tanah terbuka; pada 2025 bidang itu sudah ditumbuhi rumput. Indeksnya turun, padahal
-tidak ada bangunan yang dibongkar. Balikkan urutannya, yaitu rumput menjadi tanah
-terbuka, dan Anda mendapat **kenaikan NDBI tanpa pembangunan**.
+tidak ada bangunan yang dibongkar. Sekarang balikkan urutannya: rumput menjadi tanah
+terbuka. Hasilnya? **Kenaikan NDBI tanpa pembangunan**.
 
 ::: {.periksa}
 - Folder `kota-bekasi` berisi `stats.json`, satu GeoTIFF `urbanization_dndbi_*.tif`,
@@ -257,7 +260,7 @@ terbuka, dan Anda mendapat **kenaikan NDBI tanpa pembangunan**.
 
 ### Mengganti indeks
 
-Argumen `method` mengganti indeksnya, misalnya `method="IBI"`:
+Ingin mencoba indeks lain? Cukup ganti argumen `method`, misalnya `method="IBI"`:
 
 | Metode | Sensor | Catatan |
 |--------|--------|---------|
@@ -269,8 +272,9 @@ dibandingkan langsung.
 
 ## Langkah 6 — Jalankan population-change untuk Jawa {#sec-kota-penduduk}
 
-Citra memperlihatkan atap, bukan orang. Untuk penduduk kita memerlukan data lain:
-**GHS_POP** dari program GHSL Komisi Eropa.
+Citra memperlihatkan atap, bukan orang. Satelit tidak bisa mengetuk pintu dan bertanya
+berapa penghuninya. Untuk penduduk kita memerlukan data lain: **GHS_POP** dari program
+GHSL Komisi Eropa.
 
 ::: {.callout-warning}
 ## GHS_POP adalah model
@@ -305,9 +309,9 @@ print(f"Sel tetap       : {s['cells_present']:,} "
       f"(berubah kurang dari {s['neutral_pct']:.0f}%)")
 ```
 
-Angka itu untuk **kotak**, bukan untuk provinsi. Kotaknya memuat Madura, juga
-secuil Lampung dan Bali. Totalnya pun bergeser sedikit bila ukuran sel diganti;
-@sec-populasi memakai sel 1 km dan mendapat total yang berbeda.
+Angka itu untuk **kotak**, bukan untuk provinsi, dan kotak tidak mengenal batas wilayah.
+Madura ikut termuat, juga secuil Lampung dan Bali. Totalnya pun bergeser sedikit bila
+ukuran sel diganti; @sec-populasi memakai sel 1 km dan mendapat total yang berbeda.
 
 ## Langkah 7 — Baca posternya
 
@@ -317,8 +321,8 @@ secuil Lampung dan Bali. Totalnya pun bergeser sedikit bila ukuran sel diganti;
 Image(jawa.find("pop_poster.png"))
 ```
 
-Satu paku adalah satu **kota**, yaitu puncak penduduk setempat yang dideteksi
-otomatis:
+Mengapa petanya penuh paku? Karena satu paku adalah satu **kota**, yaitu puncak penduduk
+setempat yang dideteksi otomatis:
 
 - **tinggi** paku mengikuti jumlah penduduk pada skala **logaritmik**, jadi paku dua
   kali lebih tinggi berarti jauh lebih dari dua kali penduduknya;
@@ -369,11 +373,11 @@ banding = banding.set_index("kota").round(1)
 banding
 ```
 
-Lihat Surabaya: sel pusatnya hampir diam, sementara daerah 25 km di sekelilingnya
-tumbuh `{python} f"{banding.loc['Surabaya', '25 km (%)']:.0f}"`%. Kebumen
-kebalikannya: sel pusatnya menyusut, tetapi daerah sekitarnya tidak. Penyusutan di
-satu sel bisa berarti orang pindah ke tepi kota, dan bisa pula berarti model membagi
-sensus ke bangunan yang kini lebih tersebar. Dari data ini saja keduanya tidak bisa
+Lihat Surabaya: sel pusatnya hampir diam, sementara daerah 25 km di sekelilingnya tumbuh
+`{python} f"{banding.loc['Surabaya', '25 km (%)']:.0f}"`%. Kebumen kebalikannya: sel
+pusatnya menyusut, tetapi daerah sekitarnya tidak. Penyusutan di satu sel bisa berarti
+orang pindah ke tepi kota, dan bisa pula berarti model membagi sensus ke bangunan yang
+kini lebih tersebar. Yang benar yang mana? Dari data ini saja keduanya tidak bisa
 dibedakan.
 
 Lingkaran 25 km di sini tidak sama persis dengan *catchment* poster, sebab poster
@@ -396,14 +400,15 @@ fig.colorbar(titik, label="ribu orang per sel", shrink=0.8)
 fig.tight_layout()
 ```
 
-Peta `pop_change_map.png` di folder run mewarnai setiap sel yang berubah lebih dari
-1% dengan warna yang sama kuatnya, sehingga hampir seluruh Jawa tampak hijau.
-@fig-populasi-sebaran memakai jumlah orang, dan polanya langsung lain: pertambahan
-menumpuk di sekitar kota besar.
+Coba bandingkan dengan `pop_change_map.png` di folder run. Peta itu mewarnai setiap sel
+yang berubah lebih dari 1% dengan warna yang sama kuatnya, sehingga hampir seluruh Jawa
+tampak hijau. Sebaliknya, @fig-populasi-sebaran memakai jumlah orang, dan polanya
+langsung lain: pertambahan menumpuk di sekitar kota besar.
 
 ## Langkah 9 — Bawa tabelnya ke QGIS
 
-Berkas CSV yang punya kolom bujur dan lintang bisa langsung menjadi lapisan titik.
+Tabel juga bisa menjadi peta. Asalkan punya kolom bujur dan lintang, berkas CSV bisa
+langsung menjadi lapisan titik.
 
 16. Buka QGIS, lalu pilih **Layer → Add Layer → Add Delimited Text Layer…**.
 17. Di **File name**, pilih `pop_cells.csv`. Bagian **Sample Data** langsung menampilkan
@@ -428,8 +433,11 @@ Berkas CSV yang punya kolom bujur dan lintang bisa langsung menjadi lapisan titi
 ![`pop_cells` di kanvas, diwarnai menurut `class`. Arti warnanya ada di panel **Layers**.](../gambar/layar/13-03-qgis-kelas.png){#fig-layar-13-03 .layar fig-alt="Jendela QGIS: ribuan titik membentuk Pulau Jawa dan Madura, diwarnai menurut tiga kelas gained, lost, dan present. Legenda tampak di panel Layers."}
 
 ::: {.macet}
-**Titiknya muncul di laut dekat Afrika atau berderet aneh.** Kolom X dan Y tertukar.
-Buang lapisan itu, ulangi, dan pastikan X berisi `lon`.
+- **Titiknya menumpuk di laut dekat Afrika.** **Geometry CRS**-nya keliru: derajat terbaca
+  sebagai meter, sehingga seluruh Jawa menciut di dekat titik nol. Buang lapisan itu,
+  ulangi, dan pilih **EPSG:4326 - WGS 84**.
+- **Titiknya tidak tampak atau berderet aneh.** Kolom X dan Y mungkin tertukar. Buang
+  lapisan itu, ulangi, dan pastikan X berisi `lon`.
 :::
 
 ::: {.periksa}
@@ -511,8 +519,9 @@ lebih lama; @sec-populasi memakainya. Render 3D di GPU tersedia lewat
 
 ### `transit-access` — akses ke transportasi publik (SDG 11.2.1)
 
-Menghitung persentase penduduk yang tinggal dalam jarak jalan kaki tertentu dari
-halte, melalui jaringan jalan, bukan garis lurus. Penduduknya dari WorldPop. Butuh
+Berapa persen penduduk yang tinggal dalam jarak jalan kaki tertentu dari halte? Itulah
+yang dihitung di sini, melalui jaringan jalan, bukan garis lurus (tidak ada yang
+berjalan menembus tembok). Penduduknya dari WorldPop. Butuh
 `pip install "earthchange[transit]"`.
 
 ```python
@@ -558,5 +567,5 @@ Petunjuk dan jawaban ada di @sec-jawaban.
 - Nilailah kota dari daerah sekitarnya, bukan dari sel pusatnya.
 :::
 
-Atap dan aspal yang baru saja Anda petakan juga menyimpan panas. Seberapa banyak,
-itulah urusan bab berikutnya.
+Atap dan aspal yang baru saja Anda petakan juga menyimpan panas. Seberapa banyak? Itu
+urusan bab berikutnya.

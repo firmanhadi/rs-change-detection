@@ -33,20 +33,20 @@ dan bunyinya selalu mirip. *"Tahun ini lebih parah dari tahun lalu."* Dibalas,
 *"Ah tidak, 2015 jauh lebih parah."* Dibalas lagi, *"Itu karena media sekarang
 kurang meliput."*
 
-Yang menarik, perdebatan itu hampir selalu diselesaikan dengan perasaan. Dengan
-ingatan. Dengan seberapa pekat asap di kota tempat kita kebetulan tinggal tahun itu.
-Dan ingatan manusia soal bencana, kita tahu, bukan alat ukur yang bisa
-diandalkan — ia dipengaruhi usia kita saat itu, apakah ada anggota keluarga yang
-sakit, dan seberapa ramai berita mengangkatnya.
+Dengan apa perdebatan itu diselesaikan? Hampir selalu dengan perasaan. Dengan ingatan.
+Dengan seberapa pekat asap di kota tempat kita kebetulan tinggal tahun itu. Padahal
+ingatan manusia soal bencana, kita tahu, bukan alat ukur yang bisa diandalkan. Ia
+dipengaruhi usia kita saat itu, apakah ada anggota keluarga yang sakit, dan seberapa
+ramai berita mengangkatnya.
 
-Padahal angkanya ada. Gratis. Sejak 2001. Dua puluh lima musim kemarau terekam
-dari orbit, tersimpan rapi, menunggu ditanyai — dan hampir tidak pernah masuk ke
-percakapan yang tadi.
+Angkanya sebenarnya ada. Gratis. Sejak 2001. Dua puluh lima musim kemarau terekam dari
+orbit, tersimpan rapi, menunggu ditanyai. Hanya saja, ia hampir tidak pernah ikut masuk
+ke percakapan yang tadi.
 
-Bab ini menelusuri satu investigasi utuh: menyusun rekaman kebakaran 2001–2024 di
-lima provinsi paling rawan, lalu menempatkan musim 2026 yang sedang berjalan di
-atas rekaman itu. Seluruhnya dari dua perintah. Waktu yang dibutuhkan lebih pendek
-daripada perdebatan di kolom balasan.
+Jadi, mari kita tanyai. Di bab ini kita ikuti satu investigasi utuh: menyusun rekaman
+kebakaran 2001–2024 di lima provinsi paling rawan, lalu menempatkan musim 2026 yang
+sedang berjalan di atas rekaman itu. Seluruhnya cukup dengan dua perintah. Waktu yang
+dibutuhkan pun lebih pendek daripada perdebatan di kolom balasan.
 
 ## Menjalankan
 
@@ -67,14 +67,14 @@ run lima provinsi sejak 2001 makan waktu lama. Peta gambut CIFOR juga perlu diun
 Anda ulangi langkah demi langkah, ada di @sec-karhutla-ulang.
 :::
 
-Dua hal yang perlu saya jelaskan dari pemanggilan itu, karena keduanya menentukan
-seberapa jauh angkanya bisa dipercaya.
+Pemanggilannya pendek, tetapi ada dua hal yang perlu saya jelaskan, karena keduanya
+menentukan seberapa jauh angkanya bisa dipercaya.
 
-`areas` mengambil poligon provinsi dari FAO GAUL. Artinya batas yang dipakai
-adalah batas provinsi sungguhan, bukan kotak persegi yang saya tarik sendiri di
-peta. Ini penting kalau angkanya mau dibandingkan dengan statistik resmi — kotak
-sembarang akan memotong sebagian Riau dan menyerobot sebagian Sumbar, dan
-selisihnya tidak akan pernah bisa dijelaskan.
+`areas` mengambil poligon provinsi dari FAO GAUL. Jadi batas yang dipakai adalah batas
+provinsi sungguhan, bukan kotak persegi yang saya tarik sendiri di peta. Mengapa ini
+penting? Karena angkanya mungkin mau dibandingkan dengan statistik resmi. Kotak
+sembarang akan memotong sebagian Riau dan menyerobot sebagian Sumbar, dan selisihnya
+tidak akan pernah bisa dijelaskan.
 
 `peat_file` menunjuk ke peta gambut **Gumbricht dkk. 2017**. Kenapa peta itu dan
 bukan yang lain, saya bahas panjang di @sec-gambut — dan saya sarankan Anda
@@ -94,10 +94,10 @@ ini bisa menggeser angkanya sampai empat kali lipat.
 ![Perbandingan lima provinsi: deret tahunan (gambut vs mineral), total, porsi gambut, dan kurva musim.](../gambar/karhutla_5provinsi.png){#fig-5provinsi}
 
 Angka pertama yang saya pandangi agak lama: **4,7 juta hektare di Kalimantan Tengah**.
-Itu kira-kira seluas Provinsi Jawa Timur. Memang bukan berarti 4,7 juta hektare lahan
-yang berbeda-beda — banyak petak terbakar berulang kali dalam dua puluh empat tahun,
-dan itu sendiri sudah cerita tersendiri. Tapi sebagai gambaran seberapa besar
-persoalannya, angka itu cukup membuat diam.
+Itu kira-kira seluas Provinsi Jawa Timur. Bukan berarti ada 4,7 juta hektare lahan yang
+berbeda-beda. Banyak petak terbakar berulang kali dalam dua puluh empat tahun, dan itu
+sendiri sudah cerita tersendiri. Tetapi sebagai gambaran seberapa besar persoalannya,
+angka itu cukup membuat diam.
 
 Dari keseluruhan hasilnya, tiga temuan yang menurut saya paling layak diceritakan.
 
@@ -107,31 +107,32 @@ Sumsel (42%) dan Kalteng (41%) terbakar kira-kira dua kali lebih "bergambut"
 dibanding Riau, Kalbar, dan Jambi yang berkisar 21–26%. Dan menariknya, dua provinsi
 itu juga yang totalnya terbesar.
 
-Saya sempat mengira porsi gambut akan kurang lebih seragam di lima provinsi ini —
-toh semuanya dikenal sebagai provinsi gambut. Ternyata tidak. Kebakaran gambut
-terkonsentrasi, bukan tersebar merata. Ini punya konsekuensi kebijakan yang cukup
-langsung: kalau prioritas pemulihan disusun berdasarkan luas terbakar saja,
-urutannya akan berbeda dari kalau disusun berdasarkan luas gambut terbakar. Dan
-untuk emisi karbon, yang kedualah yang lebih relevan.
+Saya sempat mengira porsi gambut akan kurang lebih seragam di lima provinsi ini — toh
+semuanya dikenal sebagai provinsi gambut. Ternyata tidak. Kebakaran gambut
+terkonsentrasi, bukan tersebar merata. Akibatnya untuk kebijakan cukup langsung. Kalau
+prioritas pemulihan disusun berdasarkan luas terbakar saja, urutannya akan berbeda dari
+kalau disusun berdasarkan luas gambut terbakar. Dan untuk emisi karbon, yang kedualah
+yang lebih relevan.
 
 Satu pengingat sebelum Anda memakai kolom itu: angka 41% dan 21% ini melekat pada
-lapisan Gumbricht. Ditukar lapisannya, urutannya bisa berubah. Sekali lagi,
-@sec-gambut.
+lapisan Gumbricht. Ditukar lapisannya, urutannya bisa berubah. Sekali lagi, lihat
+@sec-gambut sebelum mengutipnya.
 
 ### Riau bermusim berbeda dari yang lain
 
-Kurva musim Riau **bimodal** — ada dua puncak, Februari–Maret dan Agustus —
-sementara empat provinsi lain berpuncak tunggal di Agustus–September.
+Coba lihat garis Riau pada kurva musim. Puncaknya bukan satu, melainkan dua:
+Februari–Maret dan Agustus. Istilahnya **bimodal**. Empat provinsi lain berpuncak
+tunggal di Agustus–September.
 
 Ini bukan keanehan data, dan sudah lama diketahui orang yang bekerja di sana: Riau
 punya pola hujan yang berbeda dari Sumatera bagian selatan dan Kalimantan. Tapi
 melihatnya muncul sendiri dari dua puluh empat tahun data, tanpa saya beri tahu
 apa-apa ke programnya, tetap terasa menyenangkan.
 
-Konsekuensi praktisnya nyata: kalender siaga karhutla yang seragam nasional akan
+Apa akibatnya di lapangan? Nyata: kalender siaga karhutla yang seragam nasional akan
 selalu terlambat untuk Riau di awal tahun. Kalau Anda menyusun jadwal patroli atau
-kesiapsiagaan, kurva musim per provinsi ini jauh lebih berguna daripada satu
-kalender untuk semua.
+kesiapsiagaan, kurva musim per provinsi ini jauh lebih berguna daripada satu kalender
+untuk semua.
 
 ### 2006, bukan 2015, adalah tahun terluas
 
@@ -155,10 +156,10 @@ hamparan yang tidak seberapa luas. Sementara yang diukur MCD64A1 adalah **luas
 permukaan yang hangus dan terpetakan**. Dua besaran berbeda; tidak ada alasan
 keduanya harus sejalan.
 
-Ada lapisan kedua yang lebih menggelitik. Asap 2015 itu sendiri **menghalangi
-satelit melihat ke bawah**. Artinya, pada tahun yang asapnya paling pekat, MODIS
-justru punya kesempatan paling sedikit untuk memetakan area yang terbakar. Sensor
-itu paling buta persis ketika ada paling banyak yang harus dilihat.
+Masih ada satu hal lagi. Asap 2015 itu sendiri **menghalangi satelit melihat ke bawah**.
+Artinya, pada tahun yang asapnya paling pekat, MODIS justru punya kesempatan paling
+sedikit untuk memetakan area yang terbakar. Ia paling buta persis ketika ada paling
+banyak yang harus dilihat.
 
 Jadi kalau Anda mengutip tabel di atas, tolong jangan berhenti di "2006 lebih parah
 dari 2015". Kalimat itu benar untuk satu besaran dan menyesatkan untuk hampir semua
@@ -177,8 +178,8 @@ Tercatat di keluaran, dan tercatat di sini.
 ## Musim 2026 terhadap baseline
 
 Sekarang bagian yang sebenarnya memicu seluruh pekerjaan ini. Rekaman panjang itu
-menarik, tapi pertanyaan yang orang ajukan saat asap sedang mengepul selalu
-pertanyaan sekarang: **tahun ini bagaimana?**
+menarik, tetapi saat asap sedang mengepul, bukan masa lalu yang ditanyakan orang.
+Pertanyaannya selalu pertanyaan sekarang: **tahun ini bagaimana?**
 
 ```python
 musim = ec.run("fire-history", out_dir="karhutla-musim-berjalan",
@@ -186,12 +187,12 @@ musim = ec.run("fire-history", out_dir="karhutla-musim-berjalan",
                start_year=2001, vs_baseline=True)
 ```
 
-Satu hal yang harus benar di sini, dan sering salah di perbandingan yang beredar:
-membandingkan **jendela tanggal yang sama**. Musim 2026 baru sampai akhir Juli, jadi
-membandingkannya dengan total setahun penuh tahun-tahun sebelumnya jelas tidak adil
-— dan akan selalu membuat tahun berjalan terlihat lebih ringan daripada
-sebenarnya. Angka di bawah ini membandingkan 1 Januari – 28 Juli 2026 dengan 1
-Januari – 28 Juli di tiap tahun sebelumnya.
+Sebelum melihat angkanya, ada satu hal yang harus benar, dan ia sering salah di
+perbandingan yang beredar: yang dibandingkan adalah **jendela tanggal yang sama**. Musim
+2026 baru sampai akhir Juli. Membandingkannya dengan total setahun penuh tahun-tahun
+sebelumnya jelas tidak adil, dan akan selalu membuat tahun berjalan terlihat lebih
+ringan daripada sebenarnya. Jadi angka di bawah ini membandingkan 1 Januari – 28 Juli
+2026 dengan 1 Januari – 28 Juli di tiap tahun sebelumnya.
 
 | Provinsi | 2026 | vs rata-rata 2001–24 | vs **2016–25** | Peringkat |
 |----------|-----:|---------------------:|---------------:|-----------|
@@ -203,9 +204,9 @@ Januari – 28 Juli di tiap tahun sebelumnya.
 
 ![Musim 2026 terhadap rekaman penuh, titik panas FIRMS.](../gambar/karhutla_2026_baseline.png){#fig-2026}
 
-Perhatikan dua kolom di tengah. Keduanya menghitung hal yang sama dari data yang
-sama — dan hasilnya berbeda cukup jauh. Kalteng "×1,5 dari normal" atau "×3,0 dari
-normal", tergantung normal yang mana yang Anda pakai.
+Perhatikan dua kolom di tengah. Keduanya menghitung hal yang sama dari data yang sama,
+tetapi hasilnya berbeda cukup jauh. Kalteng bisa disebut "×1,5 dari normal", bisa juga
+"×3,0 dari normal". Tinggal normal yang mana yang Anda pakai.
 
 Ini bukan sekadar rewel soal metode. Selisih antara "satu setengah kali normal" dan
 "tiga kali normal" adalah selisih antara berita yang lewat begitu saja dan berita
@@ -317,10 +318,10 @@ Keduanya saling menambal. Sendiri-sendiri, keduanya timpang.
 
 ## Ulangi sendiri {#sec-karhutla-ulang}
 
-Sekarang giliran Anda. Kita kerjakan versi ringannya: empat provinsi, bukan lima, dan
-tanpa mengunduh peta gambut. Semua sel di bawah ini sungguh dijalankan untuk buku ini,
-pada November 2026. Angkanya **akan berbeda** dari tabel di atas, dan justru di
-situlah pelajarannya.
+Sekarang giliran Anda. Kita kerjakan versi ringannya saja: empat provinsi, bukan lima,
+dan tanpa mengunduh peta gambut. Semua sel di bawah ini sungguh dijalankan untuk buku
+ini, pada November 2026. Apakah angkanya sama dengan tabel di atas? Tidak. Angkanya
+**akan berbeda**, dan justru di situlah pelajarannya.
 
 ### Langkah 1 — Buka notebook baru
 
@@ -385,9 +386,9 @@ cocok. Pakai nama resmi berbahasa Indonesia tanpa kata "Provinsi" atau "Kabupate
 
 ### Langkah 3 — Bandingkan beberapa provinsi
 
-`areas=` menerima beberapa nama yang dipisah koma dan merakitnya dalam satu folder.
-Kalimantan Barat dijalankan terpisah, karena di Langkah 5 kita butuh satu pilihan
-tambahan untuknya.
+Satu provinsi sudah jalan. Untuk beberapa sekaligus, `areas=` menerima nama-nama yang
+dipisah koma dan merakitnya dalam satu folder. Kalimantan Barat kita jalankan sendirian,
+karena di Langkah 5 kita butuh satu pilihan tambahan untuknya.
 
 ```{python}
 #| output: false
@@ -425,8 +426,9 @@ Agustus, bukan Agustus saja.
 
 ### Langkah 4 — Cocokkan dengan tabel di bab ini
 
-Inilah langkah yang paling sering dilewati orang. Kita sandingkan hasil baru dengan
-tabel Juli 2026 di atas, pada **rentang tahun yang sama** (2001–2024):
+Nah, inilah langkah yang paling sering dilewati orang. Jangan ikut melewatinya. Kita
+sandingkan hasil baru dengan tabel Juli 2026 di atas, pada **rentang tahun yang sama**
+(2001–2024):
 
 ```{python}
 tabel_juli = {"Riau": (1715997, 21), "Jambi": (328065, 26),
@@ -444,10 +446,10 @@ for nama, (ha, gambut) in tabel_juli.items():
     print(f"{nama:17}{ha/1e3:8,.0f}{baru/1e3:8,.0f}  {gambut:5}{g:6.0f}")
 ```
 
-Baca kolomnya berpasangan. **Totalnya** hampir sama; di Jambi selisihnya paling besar,
-dan itu pun hanya beberapa persen. **Porsi gambutnya** berubah dua sampai tiga kali
-lipat. Bahkan urutannya ikut berubah: Jambi, yang di tabel Juli berada di kelompok
-rendah bersama Riau, naik ke urutan kedua.
+Baca kolomnya berpasangan. **Totalnya** dulu: hampir sama. Di Jambi selisihnya paling
+besar, dan itu pun hanya beberapa persen. Lalu **porsi gambutnya**: berubah dua sampai
+tiga kali lipat. Bahkan urutannya ikut berubah. Jambi, yang di tabel Juli berada di
+kelompok rendah bersama Riau, naik ke urutan kedua.
 
 ::: {.callout-important}
 ## Mengapa berbeda
@@ -480,10 +482,10 @@ for awalan, nama in (("baseline", "rekaman penuh"), ("recent", "dekade terakhir"
 print("tanggal run :", kalbar.stats["run_id"][:8])
 ```
 
-Pada akhir Juli, Kalbar tercatat ×1,9 dan ×2,4. Pada pertengahan November kedua angka itu
-sudah lebih tinggi. Tidak ada yang keliru: musimnya memang belum selesai waktu bab ini
-pertama kali ditulis. Angka musim berjalan **selalu** harus dikutip bersama
-tanggalnya.
+Pada akhir Juli, Kalbar tercatat ×1,9 dan ×2,4. Pada pertengahan November kedua angka
+itu sudah lebih tinggi. Adakah yang keliru? Tidak ada. Musimnya memang belum selesai
+waktu bab ini pertama kali ditulis. Karena itu angka musim berjalan **selalu** harus
+dikutip bersama tanggalnya.
 
 ::: {.periksa}
 - Tabel Langkah 4 Anda punya empat baris, dan kedua kolom total berdekatan.
@@ -517,5 +519,5 @@ Petunjuk dan jawaban ada di @sec-jawaban.
   bukan ukuran asap, dan cenderung terlalu kecil di gambut.
 :::
 
-Angka provinsi menjawab "di mana dan seberapa sering". Bab berikutnya turun ke satu
-kota, dan bertanya apa yang dihirup orang di sana.
+Angka provinsi menjawab "di mana dan seberapa sering". Tetapi apa yang dihirup orang di
+sana? Itu belum terjawab. Di bab berikutnya kita turun ke satu kota, dan menanyakannya.

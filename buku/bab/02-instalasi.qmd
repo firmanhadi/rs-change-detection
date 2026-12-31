@@ -23,9 +23,9 @@ internet, dan ruang kosong kira-kira 3 GB. Tidak perlu akun apa pun.
 **Waktu:** kira-kira 45 menit (15 menit di antaranya menunggu).
 :::
 
-Bab ini tidak memuat satu pun citra satelit. Isinya pekerjaan tukang: menyiapkan
-meja, memasang lampu, memastikan stopkontaknya hidup. Pekerjaan ini cukup
-dilakukan **satu kali**, dan setelah itu Anda tinggal menyalakan lampunya.
+Citra satelitnya mana? Di bab ini belum ada, satu pun tidak. Kita menjadi tukang dulu:
+menyiapkan meja, memasang lampu, memastikan stopkontaknya hidup. Untungnya, pekerjaan
+ini cukup dilakukan **satu kali**. Setelah itu Anda tinggal menyalakan lampunya.
 
 Saya menganggap Anda belum pernah membuka terminal. Kalau sudah terbiasa dengan
 conda, baca @sec-instalasi-ringkas saja, lalu langsung ke @sec-run-pertama.
@@ -39,8 +39,8 @@ melihat sendiri hasil pertama.
 
 ## Peta perjalanannya
 
-Ada empat benda yang akan dipasang, dan masing-masing berdiri di atas yang
-sebelumnya:
+Ada empat benda yang akan kita pasang, bertumpuk seperti bata. Masing-masing berdiri
+di atas yang sebelumnya:
 
 | Benda | Tugasnya |
 |-------|----------|
@@ -49,9 +49,10 @@ sebelumnya:
 | Paket `earthchange` | alat analisisnya |
 | JupyterLab | tempat Anda mengetik kode dan melihat hasilnya |
 
-Kerjakan langkahnya berurutan. Setiap langkah diakhiri dengan tanda yang harus
-muncul di layar. **Jangan lanjut sebelum tandanya muncul**; masalah yang dibawa ke
-langkah berikutnya selalu lebih sulit dicari.
+Kerjakan langkahnya berurutan. Dari mana Anda tahu sebuah langkah sudah beres? Dari
+tanda yang harus muncul di layar pada akhir langkah itu. **Jangan lanjut sebelum
+tandanya muncul**; masalah yang ikut terbawa ke langkah berikutnya selalu lebih sulit
+dicari.
 
 ::: {.callout-note}
 ## Tentang gambar terminal di buku ini
@@ -69,8 +70,9 @@ Windows untuk edisi ini.
 ## Langkah 1 — Buka terminal {#sec-instalasi-terminal}
 
 **Terminal** adalah jendela tempat Anda memberi perintah kepada komputer dengan
-mengetik, bukan dengan mengeklik. Anda mengetik satu baris, menekan
-{{< kbd Enter >}}, komputer menjawab, lalu menunggu baris berikutnya.
+mengetik, bukan dengan mengeklik. Rasanya seperti berkirim pesan singkat: Anda mengetik
+satu baris, menekan {{< kbd Enter >}}, komputer menjawab, lalu ia menunggu baris
+berikutnya.
 
 ::: {.panel-tabset group="os"}
 
@@ -94,10 +96,11 @@ jendela lain yang bernama **Miniforge Prompt**.
 
 :::
 
-Baris yang sudah ada di jendela itu disebut ***prompt***. Artinya "saya siap, silakan
-mengetik". Di macOS, *prompt* berakhir dengan `%`. Di Windows, dengan `>`.
+Loh, belum mengetik apa-apa kok sudah ada tulisannya? Baris itu disebut ***prompt***.
+Artinya "saya siap, silakan mengetik". Di macOS, ia berakhir dengan `%`. Di Windows,
+dengan `>`.
 
-Coba satu perintah yang tidak mengubah apa pun:
+Mari kita sapa komputernya. Perintah pertama ini tidak mengubah apa pun:
 
 1. Klik sekali di dalam jendela terminal, supaya ketikan Anda masuk ke sana.
 2. Ketik persis seperti ini:
@@ -108,7 +111,8 @@ Coba satu perintah yang tidak mengubah apa pun:
 
 3. Tekan {{< kbd Enter >}}.
 
-Komputer menjawab `halo`, lalu *prompt* muncul lagi seperti di @fig-layar-02-01.
+Komputer menjawab `halo` (sopan juga ia), lalu *prompt* muncul lagi seperti di
+@fig-layar-02-01, siap menerima perintah berikutnya.
 
 ![Terminal menjawab perintah pertama. Baris ketiga adalah *prompt* yang siap menerima perintah berikutnya. (Dirender dari teks sesi nyata.)](../gambar/layar/02-01-terminal-halo.png){#fig-layar-02-01 .layar fig-alt="Jendela terminal macOS: perintah echo halo, jawaban halo, dan prompt baru."}
 
@@ -131,9 +135,9 @@ Tiga kebiasaan yang berlaku untuk semua perintah di buku ini:
 
 ## Langkah 2 — Unduh Miniforge {#sec-instalasi-unduh}
 
-**Miniforge** adalah pemasang gratis dari komunitas conda-forge. Ia membawa Python
-dan `conda` sekaligus. Python bawaan sistem (kalau ada) tidak disentuh, jadi tidak
-ada yang rusak.
+**Miniforge** adalah pemasang gratis dari komunitas conda-forge. Sekali datang, ia
+membawa dua barang: Python dan `conda`. Bagaimana kalau sistem Anda sudah punya Python
+bawaan? Tenang, yang itu tidak disentuh, jadi tidak ada yang rusak.
 
 1. Buka <https://conda-forge.org/download/> di peramban.
 2. Gulir sampai judul **Miniforge Latest Release**.
@@ -230,7 +234,8 @@ diblokir, minta bagian TI mengizinkan `conda-forge.org`, `github.com`,
 
 :::
 
-Sekarang periksa. Di Terminal yang baru dibuka (Windows: di Miniforge Prompt), ketik:
+Berhasil atau tidak? Jangan ditebak, tanyakan saja langsung. Di Terminal yang baru dibuka
+(Windows: di Miniforge Prompt), ketik:
 
 ```bash
 conda --version
@@ -259,9 +264,9 @@ Di Windows, *prompt*-nya berbentuk `(base) C:\Users\NAMA>`.
 ## Langkah 4 — Buat environment {#sec-instalasi-env}
 
 ***Environment*** adalah ruang kerja terpisah: punya Python sendiri dan paket sendiri.
-Kalau suatu hari proyek lain butuh versi paket yang berbeda, keduanya tidak saling
-mengganggu. Kalau ruangan ini berantakan, Anda bisa menghapusnya dan membuat yang
-baru tanpa memasang ulang apa pun yang lain.
+Mengapa harus terpisah? Supaya kalau suatu hari proyek lain butuh versi paket yang
+berbeda, keduanya tidak saling mengganggu. Dan kalau ruangan ini berantakan (namanya juga
+ruang kerja), hapus saja, lalu buat yang baru. Yang lain tidak perlu dipasang ulang.
 
 1. Ketik, lalu tekan {{< kbd Enter >}}:
 
@@ -409,7 +414,7 @@ Daftar lengkap skenario beserta babnya ada di @sec-daftar-skenario.
 ## Langkah 8 — Buat folder kerja {#sec-instalasi-folder}
 
 Semua hasil analisis ditulis ke dalam folder. Supaya tidak tercecer, kita buat satu
-folder khusus dan selalu bekerja dari sana.
+folder khusus (anggap saja laci meja Anda) dan selalu bekerja dari sana.
 
 1. Buat foldernya:
 
@@ -448,8 +453,8 @@ Jawabannya berakhir dengan `\belajar-earthchange`.
 
 ![Folder dibuat, dimasuki, lalu diperiksa. Nama folder juga muncul di *prompt*. (Dirender dari teks sesi nyata.)](../gambar/layar/02-10-folder.png){#fig-layar-02-10 .layar fig-alt="Terminal: mkdir belajar-earthchange, cd belajar-earthchange, lalu pwd yang menampilkan lokasi folder."}
 
-Folder ini berada di folder rumah Anda, jadi bisa juga dibuka lewat Finder atau File
-Explorer seperti folder biasa.
+Walaupun lahir di terminal, ini folder biasa saja. Letaknya di folder rumah Anda, jadi
+bisa juga dibuka lewat Finder atau File Explorer.
 
 ::: {.macet}
 - **`File exists` atau `already exists`.** Folder itu sudah pernah dibuat. Tidak
@@ -461,8 +466,8 @@ Explorer seperti folder biasa.
 
 ## Langkah 9 — Nyalakan JupyterLab {#sec-instalasi-jupyterlab}
 
-**JupyterLab** adalah tempat kita bekerja sepanjang buku ini. Ia tampil di peramban
-seperti situs web, padahal berjalan sepenuhnya di komputer Anda.
+**JupyterLab** adalah tempat kita bekerja sepanjang buku ini. Penampilannya agak menipu:
+ia muncul di peramban seperti situs web, padahal berjalan sepenuhnya di komputer Anda.
 
 1. Pastikan *prompt* diawali `(earthchange)` dan memuat `belajar-earthchange`.
 2. Ketik:
@@ -495,7 +500,8 @@ JupyterLab ikut mati. Kecilkan saja jendelanya.
 
 ## Langkah 10 — Kenali jendelanya {#sec-instalasi-tur}
 
-Luangkan satu menit untuk mengenal letaknya. Anda akan melihat layar ini setiap hari.
+Sekarang berkenalan dulu. Luangkan satu menit saja untuk mengenal letaknya, karena layar
+inilah yang akan Anda lihat setiap hari.
 
 ![Layar pembuka JupyterLab. **1** menu, **2** daftar berkas di folder kerja (masih kosong), **3** Launcher, tempat membuat berkas baru, **4** tombol untuk membuat notebook Python.](../gambar/layar/02-12-launcher.png){#fig-layar-02-12 .layar fig-alt="Jendela JupyterLab dengan menu di atas, daftar berkas di kiri, dan Launcher di kanan."}
 
@@ -509,14 +515,15 @@ Luangkan satu menit untuk mengenal letaknya. Anda akan melihat layar ini setiap 
    Anda klik di bab berikutnya.
 
 ***Notebook*** adalah dokumen yang isinya potongan kode dan hasilnya, berselang-seling.
-Bentuknya seperti @fig-layar-02-13. Tidak perlu membuatnya sekarang; cukup kenali
-bagiannya.
+Bentuknya seperti @fig-layar-02-13. Membuatnya nanti saja, di bab berikutnya. Sekarang
+cukup kenali bagian-bagiannya.
 
 ![Sebuah notebook. **1** sel, kotak tempat mengetik kode; **2** keluaran, jawaban yang muncul tepat di bawah selnya; **3** sel kosong berikutnya; **4** nama kernel dan lingkaran yang menandai Python sedang sibuk atau tidak.](../gambar/layar/02-13-notebook.png){#fig-layar-02-13 .layar fig-alt="Notebook JupyterLab berisi sel print halo, keluaran halo, dan sel kosong di bawahnya."}
 
 ## Langkah 11 — Matikan, lalu nyalakan lagi besok {#sec-instalasi-besok}
 
-Berlatihlah mematikannya sekarang, selagi belum ada yang bisa hilang.
+Baru dinyalakan kok sudah dimatikan? Justru sekarang waktu yang baik untuk berlatih,
+selagi belum ada yang bisa hilang.
 
 1. Di JupyterLab, simpan pekerjaan: **File → Save All**.
 2. Tutup tab perambannya.
@@ -530,8 +537,8 @@ Berlatihlah mematikannya sekarang, selagi belum ada yang bisa hilang.
 
 ![JupyterLab dimatikan dengan Ctrl-C dan jawaban `y`. (Dirender dari teks sesi nyata.)](../gambar/layar/02-14-berhenti.png){#fig-layar-02-14 .layar fig-alt="Terminal menampilkan Shut down this Jupyter server dijawab y, lalu prompt kembali."}
 
-Besok, dan setiap hari sesudahnya, cukup tiga baris. Buka Terminal (Windows:
-Miniforge Prompt), lalu ketik satu per satu:
+Besok, dan setiap hari sesudahnya, langkah-langkah panjang tadi menyusut menjadi tiga
+baris saja. Buka Terminal (Windows: Miniforge Prompt), lalu ketik satu per satu:
 
 ```bash
 conda activate earthchange
@@ -541,8 +548,8 @@ jupyter lab
 
 ![Rutinitas harian: aktifkan, masuk folder, nyalakan. (Dirender dari teks sesi nyata; keluaran panjang dipotong di tempat yang ditandai.)](../gambar/layar/02-15-besok.png){#fig-layar-02-15 .layar fig-alt="Terminal: conda activate earthchange, cd belajar-earthchange, jupyter lab."}
 
-Tidak ada yang perlu dipasang ulang. Tempel tiga baris itu di dekat layar kalau
-perlu; ringkasannya juga ada di @sec-contekan.
+Tidak ada yang perlu dipasang ulang. Tempel tiga baris itu di dekat layar kalau perlu
+(menyontek di sini boleh); ringkasannya juga ada di @sec-contekan.
 
 ::: {.periksa}
 Matikan JupyterLab, **tutup terminalnya**, lalu nyalakan lagi dengan tiga baris di
@@ -594,5 +601,5 @@ Petunjuk dan jawaban ada di @sec-jawaban.
   dibahas di @sec-earth-engine.
 :::
 
-Mejanya sudah siap. Di bab berikutnya kita taruh sesuatu di atasnya: analisis citra
-satelit pertama Anda.
+Lampunya sudah menyala, mejanya sudah siap. Masih kosong, memang. Di bab berikutnya kita
+taruh sesuatu di atasnya: analisis citra satelit pertama Anda.

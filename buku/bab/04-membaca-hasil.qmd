@@ -32,23 +32,24 @@ def koma(x, n=1):
 - menghitung luas dalam hektare dan menuliskannya dalam satu kalimat yang jujur.
 
 **Yang Anda perlukan:** folder `konawe-mpc` dari @sec-run-pertama, JupyterLab, dan
-(mulai Langkah 7) QGIS.
+(mulai Langkah 6) QGIS.
 
 **Waktu:** kira-kira 60 menit, ditambah waktu mengunduh QGIS.
 :::
 
-Di bab sebelumnya komputer Anda bekerja beberapa menit, lalu berhenti dan
-meninggalkan sebuah folder. Pertanyaannya sekarang: apa sebenarnya yang Anda
-punya? Bab ini tidak menjalankan analisis baru. Kita duduk bersama folder itu dan
-membuka isinya satu per satu, sampai pertanyaan kita bisa dijawab: di mana
-vegetasi hilang di sekitar titik di Konawe Utara ini antara 2023 dan 2025, berapa
-luasnya, dan seberapa yakin kita?
+Di bab sebelumnya komputer Anda bekerja beberapa menit, lalu berhenti dan meninggalkan
+sebuah folder, seperti kurir yang menaruh paket di depan pintu. Apa sebenarnya isinya?
+Mari kita buka. Tidak ada analisis baru di bab ini. Kita duduk saja bersama folder itu dan
+mengeluarkan isinya satu per satu, sampai pertanyaan kita bisa dijawab: di mana vegetasi
+hilang di sekitar titik di Konawe Utara ini antara 2023 dan 2025, berapa luasnya, dan
+seberapa yakin kita?
 
 ## Langkah 1 — Temukan folder hasil {#sec-membaca-hasil-folder}
 
-Aturannya satu, dan berlaku di seluruh buku: **`out_dir` dihitung dari tempat
-notebook Anda berada**. Notebook yang disimpan di `belajar-earthchange` dan memakai
-`out_dir="konawe-mpc"` akan menulis ke `belajar-earthchange/konawe-mpc`.
+Mencari folder itu tidak perlu menebak. Aturannya cuma satu, dan berlaku di seluruh buku:
+**`out_dir` dihitung dari tempat notebook Anda berada**. Jadi, notebook yang disimpan di
+`belajar-earthchange` dan memakai `out_dir="konawe-mpc"` akan menulis ke
+`belajar-earthchange/konawe-mpc`.
 
 ### Di JupyterLab
 
@@ -72,7 +73,7 @@ notebook Anda berada**. Notebook yang disimpan di `belajar-earthchange` dan mema
 ### Di Finder atau File Explorer
 
 Suatu saat Anda perlu berkasnya di luar JupyterLab, misalnya untuk dilampirkan ke
-surel. Minta Python menyebutkan alamat lengkapnya:
+surel. Alamatnya tidak usah dihafal. Minta saja Python menyebutkannya, lengkap:
 
 1. Kembali ke notebook. Klik sel kosong paling bawah.
 2. Ketik dua baris ini, lalu tekan {{< kbd Shift-Enter >}}:
@@ -119,8 +120,9 @@ selnya; folder yang sama akan diisi ulang.
 
 ## Langkah 2 — Kenali setiap berkas {#sec-membaca-hasil-berkas}
 
-Sekarang kita baca folder itu dari Python. Anda **tidak perlu** menjalankan ulang
-analisisnya. `ec.Run` membuka folder yang sudah jadi:
+Sekarang kita baca folder itu dari Python. Harus menunggu beberapa menit lagi? Tidak.
+Anda **tidak perlu** menjalankan ulang analisisnya, karena `ec.Run` membuka folder yang
+sudah jadi:
 
 1. Di notebook, klik sel kosong paling bawah.
 2. Ketik sel berikut, lalu tekan {{< kbd Shift-Enter >}}.
@@ -134,14 +136,14 @@ for nama in run.files:
 ```
 
 Argumen pertama adalah nama foldernya. Tanda `[]` di belakangnya adalah daftar opsi
-perintah, dan boleh kosong bila kita hanya ingin membaca. Sel ini selesai seketika
-karena tidak ada citra yang diunduh. Pakailah setiap kali Anda membuka notebook
-lagi keesokan harinya. (Kalau di daftar Anda ada `.ipynb_checkpoints`, abaikan. Itu
-folder cadangan yang dibuat JupyterLab sendiri.)
+perintah, dan boleh kosong bila kita hanya ingin membaca. Sel ini selesai seketika,
+karena memang tidak ada citra yang diunduh. Ingat-ingat sel ini: ia yang Anda pakai setiap
+kali membuka notebook lagi keesokan harinya. (Kalau di daftar Anda ada
+`.ipynb_checkpoints`, abaikan saja. Itu folder cadangan yang dibuat JupyterLab sendiri.)
 
-Nama berkasnya panjang, tetapi polanya tetap: skenario, lalu produk, lalu lokasi.
-`dndvi` berarti selisih NDVI. `m3p333_122p25` adalah koordinatnya: `m` pengganti
-tanda minus, `p` pengganti titik desimal.
+Nama berkasnya panjang, dan sekilas mirip kata sandi. Padahal polanya tetap: skenario,
+lalu produk, lalu lokasi. `dndvi` berarti selisih NDVI. `m3p333_122p25` adalah
+koordinatnya: `m` pengganti tanda minus, `p` pengganti titik desimal.
 
 | Berkas | Isinya | Dibuka dengan |
 |--------|--------|---------------|
@@ -224,8 +226,8 @@ rentang tanggal.
 
 **Tanggalnya.** `2023-01-01 → 2025-12-31` mudah disalahartikan sebagai tiga tahun
 pengamatan terus-menerus. Bukan. Peta ini membandingkan dua ringkasan: median
-seluruh tahun 2023 dan median seluruh tahun 2025. Tahun 2024 tidak dipakai sama
-sekali. Peta ini tidak tahu *kapan* tepatnya sesuatu hilang di antara keduanya.
+seluruh tahun 2023 dan median seluruh tahun 2025. Lalu tahun 2024? Tidak dipakai sama
+sekali. Jadi *kapan* tepatnya sesuatu hilang di antara keduanya, peta ini tidak tahu.
 
 **Skala dan ukuran kotak.** `radius=5` adalah setengah sisi, jadi kotaknya
 10 × 10 km. Batang skala di kiri bawah membantu menaksir ukuran sebuah bercak.
@@ -257,11 +259,12 @@ dari luas yang dihitung sebagai terdampak berada di antara −0,30 dan −0,15, 
 sebagian besar tidak akan terlihat merah.
 :::
 
-**Bagian putih.** Putih berarti **tidak ada data**, bukan "tidak ada perubahan". Di
-sini, `{python} koma(_kosong)`% kotak itu kosong. Ada dua sebabnya. Yang pertama air:
-piksel yang terbaca sebagai air di salah satu tahun sengaja dibuang, karena riak
-laut bisa terbaca sebagai vegetasi hilang. Itulah laut di sisi timur dan sungai yang
-bermuara ke sana. Yang kedua, piksel yang tidak pernah terlihat bebas awan.
+**Bagian putih.** Yang ini jangan sampai terbalik. Putih berarti **tidak ada data**, bukan
+"tidak ada perubahan". Di sini, `{python} koma(_kosong)`% kotak itu kosong, dan sebabnya
+ada dua. Yang pertama air: piksel yang terbaca sebagai air di salah satu tahun sengaja
+dibuang, karena riak laut bisa terbaca sebagai vegetasi hilang. Itulah laut di sisi timur
+dan sungai yang bermuara ke sana. Yang kedua, piksel yang tidak pernah terlihat bebas
+awan.
 
 **Panel Statistik.** Angka di sini disalin dari `stats.json`. Kita bongkar di
 langkah berikutnya.
@@ -298,8 +301,9 @@ minus pada `lat=-3.333` sering tertinggal.
 
 ## Langkah 5 — Bongkar stats.json {#sec-membaca-hasil-stats}
 
-JSON adalah berkas teks biasa yang isinya pasangan *nama: nilai*. Nama itu disebut
-**kunci**. Sebuah nilai boleh berisi pasangan lagi, seperti map di dalam map.
+Namanya terdengar teknis, tetapi JSON hanyalah berkas teks biasa yang isinya pasangan
+*nama: nilai*. Nama itu disebut **kunci**. Sebuah nilai boleh berisi pasangan lagi,
+seperti map di dalam map (di dalam map, kalau perlu).
 
 ### Dengan mata
 
@@ -313,7 +317,8 @@ JSON adalah berkas teks biasa yang isinya pasangan *nama: nilai*. Nama itu diseb
 
 ### Dengan Python
 
-`ec.Run` sudah membaca berkas itu untuk Anda. Isinya ada di `run.stats`.
+Malas mengeklik segitiga satu per satu? Tidak apa-apa. `ec.Run` sudah membaca berkas itu
+untuk Anda, dan isinya menunggu di `run.stats`.
 
 1. Ketik sel berikut, lalu tekan {{< kbd Shift-Enter >}}:
 
@@ -384,9 +389,10 @@ melupakan semua variabel. Jalankan dulu sel `ec.Run` di Langkah 2.
 
 ## Langkah 6 — Pasang dan buka QGIS {#sec-membaca-hasil-qgis}
 
-Peta PNG adalah gambar. Anda tidak bisa memperbesarnya sampai ke satu piksel, menanyakan
-nilainya, atau menumpuknya di atas peta jalan. Untuk itu ada GeoTIFF, dan aplikasi
-yang paling umum untuk membukanya adalah QGIS, perangkat lunak SIG yang gratis dan terbuka.
+Peta PNG itu seperti foto rumah: bisa dilihat, tetapi tidak bisa dimasuki. Anda tidak bisa
+memperbesarnya sampai ke satu piksel, menanyakan nilainya, atau menumpuknya di atas peta
+jalan. Untuk itu ada GeoTIFF. Dibuka dengan apa? Aplikasi yang paling umum adalah QGIS,
+perangkat lunak SIG yang gratis dan terbuka.
 
 1. Buka <https://qgis.org/download/> di peramban.
 2. Pilih versi untuk sistem operasi Anda. Untuk belajar, ambil yang bertanda **Long
@@ -410,11 +416,11 @@ yang paling umum untuk membukanya adalah QGIS, perangkat lunak SIG yang gratis d
    **Project → New**. Halaman sambutan berganti kanvas putih, dan judul jendelanya
    **Untitled Project**.
 
-Kenali tiga bagian jendelanya di @fig-layar-04-06, karena langkah-langkah berikut
-menyebutnya terus. Panel **Browser** di kiri atas untuk mencari data. Panel **Layers**
-di kiri bawah untuk daftar lapisan yang sudah dibuka. Bidang lebar di sebelahnya adalah
-**kanvas peta**. Kalau salah satu panel tidak tampak, hidupkan lewat menu
-**View → Panels**.
+Tombolnya banyak sekali, memang. Untuk sekarang kenali tiga bagian saja di
+@fig-layar-04-06, karena langkah-langkah berikut menyebutnya terus. Panel **Browser** di
+kiri atas untuk mencari data. Panel **Layers** di kiri bawah untuk daftar lapisan yang
+sudah dibuka. Bidang lebar di sebelahnya adalah **kanvas peta**. Kalau salah satu panel
+tidak tampak, hidupkan lewat menu **View → Panels**.
 
 ![Jendela QGIS dengan proyek kosong. **1** panel **Browser**, **2** panel **Layers**, **3** kanvas peta.](../gambar/layar/04-06-qgis-kosong.png){#fig-layar-04-06 .layar fig-alt="Jendela QGIS 3.44 dengan proyek kosong. Tiga bagian ditandai: panel Browser di kiri atas, panel Layers yang masih kosong di kiri bawah, dan kanvas peta putih di kanan."}
 
@@ -443,8 +449,8 @@ Di kanvas muncul kotak abu-abu, dan nama berkasnya masuk ke panel **Layers**
 
 ![Raster yang baru dibuka. **1** nama lapisannya di panel **Layers**, **2** isinya di kanvas.](../gambar/layar/04-08-qgis-abu.png){#fig-layar-04-08 .layar fig-alt="Jendela QGIS dengan raster abu-abu di kanvas. Sebagian besar abu-abu sedang dengan bercak hitam; laut di sisi timur kosong. Nama lapisan deforestation_dndvi tampak di panel Layers."}
 
-Abu-abu bukan tanda kerusakan. QGIS membaca satu angka per piksel dan belum tahu
-angka itu tentang apa, jadi ia memberi warna netral: gelap untuk angka rendah,
+Mengapa abu-abu? Bukan karena rusak. QGIS membaca satu angka per piksel dan belum tahu
+angka itu tentang apa, jadi ia memilih warna yang netral dulu: gelap untuk angka rendah,
 terang untuk angka tinggi. Di sini gelap berarti NDVI turun. Bagian tanpa data
 dibiarkan tembus pandang. @fig-membaca-hasil-abu memperlihatkan perbedaan keduanya.
 
@@ -508,11 +514,10 @@ Peta di kanvas sekarang menyerupai lembar peta di Langkah 4 (@fig-layar-04-10).
 
 ![Raster yang sama setelah diwarnai. Legenda −0,6 sampai 0,6 ikut muncul di panel **Layers**.](../gambar/layar/04-10-qgis-warna.png){#fig-layar-04-10 .layar fig-alt="Kanvas QGIS: raster kuning kehijauan dengan bercak merah tua yang padu. Legenda dari merah (-0.6) ke hijau (0.6) tampak di panel Layers."}
 
-Nilai minimum dan
-maksimum yang **simetris** itu penting. Dengan −0,6 sampai 0,6, warna tengah jatuh
-tepat di nol, sehingga kuning pucat selalu berarti "tidak berubah". Kalau QGIS
-dibiarkan memilih sendiri, nol bisa bergeser ke warna lain dan peta Anda
-bercerita hal yang berbeda.
+Mengapa kedua angkanya kembar, hanya beda tanda? Nilai minimum dan maksimum yang
+**simetris** itu penting: dengan −0,6 sampai 0,6, warna tengah jatuh tepat di nol,
+sehingga kuning pucat selalu berarti "tidak berubah". Kalau QGIS dibiarkan memilih
+sendiri, nol bisa bergeser ke warna lain, dan peta Anda bercerita hal yang berbeda.
 
 ::: {.macet}
 **Seluruh peta satu warna.** Kotak **Min** dan **Max** tertukar atau terisi angka
@@ -524,7 +529,8 @@ favorit. Palet lengkapnya di submenu **All Color Ramps**.
 
 ## Langkah 9 — Tanyakan nilai satu piksel
 
-Sekarang bagian yang tidak bisa dilakukan peta PNG.
+Ingat foto rumah tadi? Sekarang kita mengetuk pintunya, satu piksel saja. Inilah bagian
+yang tidak bisa dilakukan peta PNG.
 
 1. Klik nama lapisan raster di panel **Layers** supaya ia terpilih.
 2. Di kotak **Coordinate** di tepi bawah jendela, hapus isinya, ketik
@@ -594,9 +600,9 @@ Bercak merah itu ada di mana? Kita taruh peta jalan di bawahnya.
 
 ![Tab **Transparency**. **1** penggeser **Global Opacity** dan kotak angkanya, di sini 60%.](../gambar/layar/04-13-qgis-opacity.png){#fig-layar-04-13 .layar fig-alt="Layer Properties tab Transparency. Penggeser Global Opacity berada di 60 persen dan diberi nomor 1. Di bawahnya ada bagian NoData Value."}
 
-Berkas proyek itu hanya mencatat lapisan apa yang dibuka dan bagaimana warnanya.
-Datanya tetap di `konawe-mpc`. Kalau folder itu Anda pindahkan atau hapus, proyeknya
-akan terbuka dengan lapisan yang hilang.
+Berkas proyek itu ibarat daftar isi, bukan bukunya: ia hanya mencatat lapisan apa yang
+dibuka dan bagaimana warnanya. Datanya tetap di `konawe-mpc`. Kalau folder itu Anda
+pindahkan atau hapus, proyeknya akan terbuka dengan lapisan yang hilang.
 
 ::: {.macet}
 **Peta jalan kosong.** Periksa sambungan internet, lalu geser kanvas sedikit supaya
@@ -607,13 +613,13 @@ QGIS memintanya lagi.
 
 ## Langkah 11 — Hitung luasnya dalam hektare {#sec-membaca-hasil-hektar}
 
-Persentase sulit dibayangkan orang. "Sekian hektare" lebih mudah. Kita hitung sendiri
-dari GeoTIFF, dan sekalian memeriksa angka di `stats.json`.
+Persentase sulit dibayangkan orang. "Sekian hektare" lebih mudah. Nah, kita hitung sendiri
+saja dari GeoTIFF, sekalian (diam-diam) memeriksa angka di `stats.json`.
 
-Masalahnya hanya satu: berapa luas satu piksel? GeoTIFF ini memakai koordinat
-derajat (EPSG:4326). Satu derajat lintang panjangnya hampir sama di mana pun, kira-kira 110,6 km.
-Satu derajat bujur menyempit ke arah kutub, sebanding dengan kosinus lintangnya. Jadi
-luas piksel dihitung untuk setiap baris raster.
+Masalahnya hanya satu: berapa luas satu piksel? GeoTIFF ini memakai koordinat derajat
+(EPSG:4326), bukan meter. Satu derajat lintang cukup tertib: panjangnya hampir sama di
+mana pun, kira-kira 110,6 km. Satu derajat bujur lain lagi. Ia menyempit ke arah kutub,
+sebanding dengan kosinus lintangnya. Jadi luas piksel dihitung untuk setiap baris raster.
 
 1. Ketik atau salin sel ini, lalu tekan {{< kbd Shift-Enter >}}:
 
@@ -648,11 +654,11 @@ print(f"Vegetasi turun   : {ha_hilang:,.0f} ha ({persen:.1f}%)")
 print(f"pct_affected     : {r['pct_affected']:.1f}%")
 ```
 
-Bagian pertama membaca raster dan mengubah penanda "tidak ada data" menjadi `nan`.
-Bagian kedua menghitung luas piksel tiap baris: tinggi kali lebar dalam meter, dibagi
-10.000 supaya menjadi hektare. Bagian ketiga menandai piksel yang punya data dan piksel
-yang nilainya di bawah ambang, lalu menjumlahkan luasnya. (`:,.0f` memakai koma sebagai
-pemisah ribuan, gaya Inggris.)
+Selnya panjang, tetapi pekerjaannya hanya tiga. Bagian pertama membaca raster dan mengubah
+penanda "tidak ada data" menjadi `nan`. Bagian kedua menghitung luas piksel tiap baris:
+tinggi kali lebar dalam meter, dibagi 10.000 supaya menjadi hektare. Bagian ketiga
+menandai piksel yang punya data dan piksel yang nilainya di bawah ambang, lalu
+menjumlahkan luasnya. (`:,.0f` memakai koma sebagai pemisah ribuan, gaya Inggris.)
 
 ::: {.periksa}
 Dua baris terakhir harus menampilkan persentase yang sama. Kalau berbeda, biasanya
@@ -714,6 +720,6 @@ Petunjuk dan jawaban ada di @sec-jawaban.
   menghitung derau.
 :::
 
-Satu pertanyaan belum terjawab: dari mana kita tahu alatnya sendiri tidak keliru? Untuk
-mengujinya kita perlu sumber data kedua, dan itu berarti menyiapkan Google Earth Engine di
-@sec-earth-engine.
+Foldernya sudah kita bongkar. Tetapi masih ada satu pertanyaan yang mengganjal: dari mana
+kita tahu alatnya sendiri tidak keliru? Untuk mengujinya kita perlu saksi, yaitu sumber
+data kedua, dan itu berarti menyiapkan Google Earth Engine di @sec-earth-engine.

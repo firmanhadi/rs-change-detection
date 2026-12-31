@@ -53,8 +53,8 @@ adalah analisis yang mati bersama laptop Anda.
 
 Hampir semua angka, tabel, dan peta di buku ini **keluar dari sel Python yang tercetak di
 sebelahnya**: Bagian I dan II, bagian "Ulangi sendiri" di tiap studi kasus, proyek akhir di
-@sec-proyek, dan jawaban latihannya. Tiga lapisan mengatur kapan sel itu benar-benar
-bekerja:
+@sec-proyek, dan jawaban latihannya. Apakah selnya bekerja dari nol setiap kali buku
+dirender? Tidak. Ada tiga lapisan yang mengatur kapan ia benar-benar bekerja:
 
 | Lapisan | Tugasnya |
 |---------|----------|
@@ -73,10 +73,10 @@ cd rs-change-detection/buku
 quarto render bab/03-run-pertama.qmd --to html
 ```
 
-Karena folder `hasil/` Anda masih kosong, run-nya sungguh dijalankan. Bab yang memakai Earth
-Engine butuh akun yang sudah siap (@sec-earth-engine). Sekali foldernya terisi, render
-berikutnya membacanya kembali. Untuk memaksa semua run di sebuah bab diulang, setel
-variabel `EC_ULANG`:
+Folder `hasil/` Anda masih kosong, jadi kali ini run-nya sungguh dijalankan. Bab yang
+memakai Earth Engine butuh akun yang sudah siap (@sec-earth-engine). Sekali foldernya
+terisi, render berikutnya tinggal membacanya kembali. Masih ingin semua run di sebuah bab
+diulang? Bisa. Setel variabel `EC_ULANG`:
 
 ::: {.panel-tabset group="os"}
 
@@ -103,8 +103,9 @@ menghitung semuanya dari nol, hapus dulu folder `_freeze/` di salinan Anda. Siap
 waktu berjam-jam.
 :::
 
-Pengecualiannya adalah bagian naratif keempat studi kasus. Gambar dan tabelnya berasal dari run
-yang lebih berat, dibuat pada Juli 2026 dan disimpan sebagai gambar jadi. Pemanggilannya:
+Ada pengecualiannya (selalu ada): bagian naratif keempat studi kasus. Gambar dan tabelnya
+berasal dari run yang lebih berat, dibuat pada Juli 2026 dan disimpan sebagai gambar jadi.
+Pemanggilannya begini:
 
 ```python
 import earthchange as ec
@@ -188,10 +189,11 @@ Untuk tiap angka yang Anda publikasikan, sertakan minimal lima hal ini:
 
 : Lima unsur pelaporan {tbl-colwidths="[30,70]"}
 
-Sebagian besar baris itu bisa Anda salin langsung dari hasil run. Coba pada run pertama
-Anda. Foldernya cukup dibuka lagi dengan `ec.Run`, tanpa mengunduh. Karena `ec.Run` tidak
-tahu argumen lamanya, argumen itu kita tulis ulang lewat `cli_args`; sesudah `ec.run(...)`
-langkah ini tidak perlu, `run.command` sudah terisi sendiri:
+Kelihatannya merepotkan, padahal sebagian besar baris itu tinggal disalin dari hasil run.
+Coba pada run pertama Anda. Foldernya cukup dibuka lagi dengan `ec.Run`, tanpa mengunduh.
+Hanya saja, `ec.Run` tidak tahu argumen lamanya, jadi argumen itu kita tulis ulang lewat
+`cli_args`. Sesudah `ec.run(...)` langkah ini tidak perlu: `run.command` sudah terisi
+sendiri.
 
 ```{python}
 import earthchange as ec
@@ -215,13 +217,13 @@ print(textwrap.fill(run.command, 60, subsequent_indent="    ",
                     break_long_words=False, break_on_hyphens=False))
 ```
 
-Sekarang perhatikan apa yang **tidak ada** di perintah itu: periodenya. Kita tidak
+Lengkap? Belum. Perhatikan apa yang **tidak ada** di perintah itu: periodenya. Kita tidak
 menuliskan `pre` dan `post`, jadi yang dipakai adalah nilai bawaan skenario, dan nilai bawaan
 itu tidak ikut tercetak. Kalau suatu hari bawaannya berganti, perintah yang sama akan
-memberi periode yang lain.
+memberi periode yang lain, tanpa permisi.
 
-Obatnya sederhana: untuk angka yang akan keluar dari laptop Anda, **tulis semua yang penting
-secara eksplisit**, meskipun sama dengan bawaannya.
+Obatnya sederhana (dan agak cerewet): untuk angka yang akan keluar dari laptop Anda, **tulis
+semua yang penting secara eksplisit**, meskipun sama dengan bawaannya.
 
 ```python
 run = ec.run("deforestation", out_dir="konawe-lapor", backend="mpc",
@@ -229,10 +231,10 @@ run = ec.run("deforestation", out_dir="konawe-lapor", backend="mpc",
              pre="2023-01-01:2023-12-31", post="2025-01-01:2025-12-31")
 ```
 
-Dan pengalaman saya, "tiga bulan lalu" itu kunci persoalannya. Orang yang paling
-sering dirugikan oleh dokumentasi yang buruk bukan pembaca Anda — melainkan **Anda
-sendiri, beberapa bulan kemudian**, saat pembimbing atau reviewer bertanya "ini
-ambangnya berapa ya?" dan Anda tidak lagi ingat.
+Cerewet begitu demi siapa? Pengalaman saya, orang yang paling sering dirugikan oleh
+dokumentasi yang buruk bukan pembaca Anda — melainkan **Anda sendiri, beberapa bulan
+kemudian**, saat pembimbing atau reviewer bertanya "ini ambangnya berapa ya?" dan Anda
+tidak lagi ingat.
 
 ## Contoh pelaporan yang baik
 
@@ -282,7 +284,8 @@ mengakui keterbatasan, melainkan ketahuan tidak menyadarinya.
 }
 ```
 
-DOI itu adalah catatan proyek ini di Zenodo. Ganti nomor versinya dengan versi yang Anda pakai.
+DOI itu adalah catatan proyek ini di Zenodo. Jangan disalin mentah-mentah: ganti nomor
+versinya dengan versi yang Anda pakai.
 
 Dan ini yang terakhir, tapi buat saya bukan yang paling ringan: **jangan lupa
 menyitasi dataset yang dipakai**. Gumbricht dkk. untuk gambut, GHSL untuk populasi,
@@ -330,5 +333,5 @@ Petunjuk dan jawaban ada di @sec-jawaban.
   diulang dengan sempurna.
 :::
 
-Semua bahannya sudah Anda punya. Di @sec-proyek, Anda memakainya untuk pertanyaan Anda
-sendiri.
+Nah, semua bahannya sudah Anda punya. Tinggal satu yang belum: pertanyaan Anda sendiri. Itu
+urusan kita di @sec-proyek.

@@ -23,13 +23,14 @@ akun, dan tidak perlu JupyterLab. **Waktu:** kira-kira 45 menit, sebagian besar 
 unduhan.
 :::
 
-Bab sebelumnya mengajarkan Anda memilih koordinat, radius, periode, dan ambang sendiri.
-Untuk pekerjaan rutin kantor (banjir kemarin, kebakaran bulan lalu, berapa hutan hilang
-sejak 2019), itu terlalu banyak keputusan. Untuk itulah perintah singkat: **sebut
-wilayah dan tanggalnya, sisanya diputuskan alat.**
+Bayangkan pertanyaan yang rutin datang ke meja kantor: banjir kemarin, kebakaran bulan
+lalu, berapa hutan hilang sejak 2019. Di bab sebelumnya Anda belajar memilih koordinat,
+radius, periode, dan ambang sendiri. Untuk pekerjaan rutin, itu terlalu banyak keputusan.
+Lalu bagaimana? Pakai perintah singkat: **sebut wilayah dan tanggalnya, sisanya diputuskan
+alat.**
 
-Bab ini sengaja bisa berdiri sendiri. Kalau ada rekan kantor yang tidak memrogram sama
-sekali, cukup beri mereka @sec-instalasi dan bab ini.
+Bab ini sengaja bisa berdiri sendiri. Rekan kantor yang tidak memrogram sama sekali pun
+boleh ikut: cukup beri mereka @sec-instalasi dan bab ini.
 
 ## Langkah 1 — Buka terminal dan panggil bantuannya
 
@@ -71,9 +72,10 @@ sekali, cukup beri mereka @sec-instalasi dan bab ini.
    earthchange
    ```
 
-Yang muncul adalah bantuan singkat berbahasa Indonesia (@fig-layar-07-01), lalu di
-bawahnya daftar panjang skenario berbahasa Inggris. Gulir ke atas sampai Anda melihat
-lima perintah pertama. Itulah seluruh isi bab ini.
+Anda mengetik satu kata, ia menjawab panjang lebar. Yang muncul adalah bantuan singkat
+berbahasa Indonesia (@fig-layar-07-01), lalu di bawahnya daftar panjang skenario berbahasa
+Inggris. Gulir ke atas sampai Anda melihat lima perintah pertama. Cuma lima, dan itulah
+seluruh isi bab ini.
 
 ![Bantuan yang muncul saat `earthchange` diketik tanpa tambahan apa pun. Dicetak ulang dari keluaran sesi terminal sungguhan; daftar skenario di bawahnya dipotong.](../gambar/layar/07-01-bantuan.png){#fig-layar-07-01 .layar fig-alt="Teks terminal berisi bantuan earthchange: lima perintah banjir, kebakaran, hutan, kota, dan air, lalu penjelasan WILAYAH, TANGGAL, TAHUN, dan pilihan."}
 
@@ -88,7 +90,7 @@ lima perintah pertama. Itulah seluruh isi bab ini.
 
 ## Langkah 2 — Pahami bentuk perintahnya
 
-Kelima perintah punya bentuk yang sama:
+Harus menghafal lima bentuk? Tidak. Kelima perintah punya bentuk yang sama:
 
 ```
 earthchange  PERINTAH  "WILAYAH"  WAKTU
@@ -107,14 +109,15 @@ karena namanya mengandung spasi. `WAKTU` ada dua macam, tergantung perintahnya:
 
 : Lima perintah singkat {#tbl-singkat-perintah tbl-colwidths="[25,37,38]"}
 
-Tanggal ditulis tahun-bulan-tanggal, misalnya `2026-11-08`. Tidak ada koordinat, radius,
-sensor, atau ambang. Semua itu diputuskan alat, dan Langkah 6 menjelaskan
-keputusannya.
+Tanggal ditulis tahun-bulan-tanggal, misalnya `2026-11-08`. Koordinat, radius, sensor, dan
+ambang tidak ikut ditulis. Bukan berarti tidak ada: semua itu diputuskan alat, dan Langkah
+6 menjelaskan keputusannya.
 
 ## Langkah 3 — Jalankan satu perintah sungguhan
 
-Contoh kita: di mana lahan terbangun bertambah di Kelurahan Tembalang, Kota Semarang,
-antara 2019 dan 2025? Wilayahnya kecil, jadi menunggunya sebentar.
+Kita mulai dari wilayah yang kecil saja, supaya menunggunya juga sebentar: Kelurahan
+Tembalang, Kota Semarang. Pertanyaannya, di mana lahan terbangun bertambah di sana antara
+2019 dan 2025?
 
 1. Ketik persis seperti ini dalam satu baris, lalu {{< kbd Enter >}}:
 
@@ -161,8 +164,9 @@ terlanjur salah pilih, tulis namanya sedikit berbeda, misalnya
 
 ## Langkah 4 — Baca ringkasannya
 
-Setelah selesai, terminal mencetak sebuah ringkasan (@fig-layar-07-03). Isinya sama
-persis dengan file `RINGKASAN.md` di folder hasil.
+Setelah selesai, terminal mencetak sebuah ringkasan (@fig-layar-07-03). Jendelanya
+telanjur Anda tutup? Tidak apa-apa. Isinya sama persis dengan file `RINGKASAN.md` di
+folder hasil.
 
 ![Ringkasan yang tercetak di akhir perintah. Dicetak ulang dari sesi terminal yang sama; baris-baris unduhan di atasnya dipotong.](../gambar/layar/07-03-selesai.png){#fig-layar-07-03 .layar fig-alt="Teks terminal berisi ringkasan Pertambahan lahan terbangun di Tembalang: sumber batas, periode, satelit, luas hasil dalam hektare, luas wilayah, lalu daftar batasan."}
 
@@ -177,8 +181,8 @@ Bacalah dalam urutan ini:
    dikutip.
 
 Untuk membukanya lagi nanti, buka folder `kota-tembalang` dari Finder atau File Explorer
-dan klik dua kali `RINGKASAN.md`. Kalau komputer bertanya memakai aplikasi apa, pilih
-penyunting teks apa saja.
+dan klik dua kali `RINGKASAN.md`. Kalau komputer malah balik bertanya memakai aplikasi
+apa, pilih penyunting teks apa saja.
 
 Di JupyterLab tampilannya lebih rapi:
 
@@ -226,14 +230,15 @@ Image(kota.find("*_map.png"))
   sedikit; sebabnya ada di @sec-reproduksibilitas.
 :::
 
-Sebelum angka itu masuk ke laporan, baca lagi batasan keduanya: *tanah terbuka dan
-lahan yang baru dibuka bisa terbaca sebagai bangunan*. Jadi yang diukur adalah kenaikan
-**indeks** lahan terbangun, dan sebagian isinya mungkin tanah merah yang belum ada
-rumahnya.
+Eh, jangan buru-buru memindahkan angka itu ke laporan. Baca lagi dulu batasan keduanya:
+*tanah terbuka dan lahan yang baru dibuka bisa terbaca sebagai bangunan*. Jadi yang diukur
+adalah kenaikan **indeks** lahan terbangun, dan sebagian isinya mungkin tanah merah yang
+belum ada rumahnya.
 
 ## Langkah 5 — Ganti wilayahnya
 
-Yang paling sering membuat perintah gagal adalah nama wilayah. Empat hal ini menolong:
+Perintahnya gagal? Periksa dulu nama wilayahnya, karena itulah yang paling sering menjadi
+penyebab. Empat hal ini menolong:
 
 - **Tambahkan nama kabupatennya.** "Pining" saja bisa cocok dengan tempat lain;
   `"Pining, Gayo Lues"` tidak.
@@ -251,8 +256,9 @@ Yang paling sering membuat perintah gagal adalah nama wilayah. Empat hal ini men
 - **Tahun paling awal 2017.** Perintah tahunan memakai Sentinel-2. Untuk tahun yang
   lebih lama, pakai bentuk lengkap dengan `sensor="landsat"` (@sec-konsep-sensor).
 
-Kesalahan ditulis dalam bahasa Indonesia, dan biasanya sudah menyebut jalan keluarnya
-(@fig-layar-07-06). Biasakan membacanya sampai habis sebelum mencoba lagi.
+Alatnya juga tidak diam saja kalau gagal. Ia menulis kesalahannya dalam bahasa Indonesia,
+dan biasanya sudah menyebut jalan keluarnya (@fig-layar-07-06). Biasakan membacanya sampai
+habis (ya, sampai habis) sebelum mencoba lagi.
 
 ![Tiga kesalahan yang umum: ejaan wilayah, format tanggal, dan wilayah yang terlalu luas. Dicetak ulang dari satu sesi terminal sungguhan.](../gambar/layar/07-06-kesalahan.png){#fig-layar-07-06 .layar fig-alt="Teks terminal berisi tiga perintah yang gagal, masing-masing diikuti pesan Gagal berbahasa Indonesia yang menjelaskan sebab dan cara memperbaikinya."}
 
@@ -268,8 +274,8 @@ mengatakannya; coba lagi dua atau tiga hari kemudian.
 
 ## Langkah 6 — Tahu apa yang diputuskan alat
 
-Alat memutuskan banyak hal untuk Anda. Anda tidak perlu mengubahnya, tetapi perlu bisa
-menyebutkannya kalau ada yang bertanya.
+Perintahnya bisa sependek itu karena alat memutuskan banyak hal untuk Anda. Perlu diubah?
+Tidak. Tetapi Anda perlu bisa menyebutkannya kalau ada yang bertanya.
 
 | Perintah | Skenario | Sebelum | Sesudah |
 |:-----------|:-------------|:-----------------|:----------------|
@@ -300,9 +306,10 @@ berasal dari run untuk edisi sebelumnya dan tidak diulang untuk edisi ini. Bentu
 
 ## Langkah 7 — Perintah yang sama dari Python
 
-Kalau suatu saat Anda perlu menjalankannya untuk sepuluh kecamatan sekaligus, mengetik
-satu per satu melelahkan. Dari notebook, perintah yang sama dipanggil dengan `ec.short`.
-Contoh berikut adalah banjir bandang di Kecamatan Pining, Gayo Lues, 8 November 2026:
+Satu kecamatan, satu baris. Bagaimana kalau suatu saat ada sepuluh kecamatan sekaligus?
+Mengetik satu per satu tentu melelahkan. Dari notebook, perintah yang sama dipanggil
+dengan `ec.short`. Contoh berikut adalah banjir bandang di Kecamatan Pining, Gayo Lues, 8
+November 2026:
 
 ```{python}
 #| output: false
@@ -326,9 +333,10 @@ Run ini dibuat sembilan hari setelah kejadian, jadi jendela sesudahnya berhenti 
 itu. Kalau Anda menjalankannya sekarang, jendelanya penuh sampai H+12, dan citra yang
 terpilih bisa berbeda.
 
-Dari Python tidak ada pertanyaan "pilih nomor". Bila sebuah nama cocok dengan beberapa
-wilayah, yang dipakai adalah yang **pertama**, dan yang lain hanya disebut dalam catatan.
-Jadi periksa `run.summary["sumber_batas"]` setiap kali.
+Ada bedanya dengan terminal: dari Python tidak ada pertanyaan "pilih nomor". Bila sebuah
+nama cocok dengan beberapa wilayah, yang dipakai adalah yang **pertama**, dan yang lain
+hanya disebut dalam catatan. Jadi jangan menunggu ditanya. Periksa
+`run.summary["sumber_batas"]` setiap kali.
 
 ## Hasil yang harus dicurigai: banjir di daerah bergunung
 
@@ -399,5 +407,6 @@ Petunjuk dan jawaban ada di @sec-jawaban.
   "tidak terlihat". Ringkasannya memberi tahu yang mana.
 :::
 
-Bagian I selesai. Anda sekarang punya alatnya, hasil pertamanya, dan kebiasaan
-memeriksanya. Berikutnya kita masuk ke tema satu per satu, mulai dari hutan di @sec-vegetasi.
+Bagian I selesai! Coba tengok sebentar ke belakang: Anda sekarang punya alatnya, hasil
+pertamanya, dan kebiasaan memeriksanya (yang terakhir ini jangan sampai hilang).
+Berikutnya kita masuk ke tema satu per satu, mulai dari hutan di @sec-vegetasi.

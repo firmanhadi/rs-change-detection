@@ -23,13 +23,15 @@ import _siapkan
 **Waktu:** kira-kira 90 menit, termasuk menunggu run.
 :::
 
-Dua orang bisa sama-sama bertanya "seberapa parah kebakarannya?" dan memerlukan jawaban
-yang sama sekali berbeda. Yang satu ingin tahu batas api minggu lalu di satu lereng. Yang
-lain ingin tahu apakah tahun ini lebih buruk daripada biasanya di satu provinsi.
+"Seberapa parah kebakarannya?" Dua orang bisa mengajukan pertanyaan yang sama persis,
+lalu memerlukan jawaban yang sama sekali berbeda. Yang satu ingin tahu batas api minggu
+lalu di satu lereng. Yang lain ingin tahu apakah tahun ini lebih buruk daripada biasanya
+di satu provinsi. Jadi, sebelum membuka notebook, kita perjelas dulu:
 
 > Mana yang Anda tanyakan: **satu kejadian**, atau **satu pola**?
 
-Memilih skenario yang keliru adalah kesalahan paling umum di tema ini:
+Ini perlu didahulukan, sebab kesalahan paling umum di tema ini adalah memilih skenario
+yang keliru. Cocokkan dulu pertanyaan Anda dengan tabel ini:
 
 | Skenario | Menjawab | Sumber |
 |-------|-----------|--------|
@@ -39,14 +41,14 @@ Memilih skenario yang keliru adalah kesalahan paling umum di tema ini:
 | `fire-zones` | Berapa di dalam **poligon Anda**? | hasil `fire-national` |
 | `haze` | Seburuk apa udaranya **sekarang**? | CAMS, Sentinel-5P |
 
-Bab ini mengerjakan dua yang pertama secara rinci.
+Dua yang pertama kita kerjakan secara rinci di bab ini.
 
 ## Langkah 1 — Pilih dua jendela di kedua sisi api {#sec-api-jendela}
 
-Untuk berlatih kita butuh kebakaran yang tanggalnya diketahui dari sumber lain. Pada
-September 2023 padang rumput dan lereng di kaldera Bromo, Jawa Timur, terbakar. Api
-[diberitakan](https://en.wikipedia.org/wiki/2023_Mount_Bromo_fire) mulai pada 6 September
-dan padam sekitar 14 September.
+Untuk berlatih, kita butuh kebakaran yang tanggalnya diketahui dari sumber lain. Kita
+ambil Bromo. Pada September 2023 padang rumput dan lereng di kalderanya, di Jawa Timur,
+terbakar. Api [diberitakan](https://en.wikipedia.org/wiki/2023_Mount_Bromo_fire) mulai
+pada 6 September dan padam sekitar 14 September.
 
 1. Buat notebook baru di folder `belajar-earthchange`, beri nama `api.ipynb`, lalu
    jalankan sel pembuka:
@@ -73,8 +75,8 @@ bakar = ec.run("burn", out_dir="bakar-bromo",
                post="2023-09-15:2023-10-10")
 ```
 
-`burn` tidak punya periode bawaan. Tanpa `pre` dan `post` ia menolak berjalan, karena
-tidak ada periode yang masuk akal untuk semua kebakaran.
+Lupa menulis `pre` dan `post`? `burn` akan menolak berjalan. Ia tidak punya periode
+bawaan, karena memang tidak ada periode yang masuk akal untuk semua kebakaran.
 
 ## Langkah 2 — Lihat citranya sebelum angkanya {#sec-api-citra}
 
@@ -96,8 +98,9 @@ plt.tight_layout()
 3. Bandingkan juga hamparan gelap di tengah. Itu lautan pasir. Gelap di **kedua** citra,
    jadi bukan bekas api.
 
-Langkah ini memakan satu menit dan paling sering dilewati. Padahal kalau mata Anda tidak
-menemukan bekas api di sini, tidak ada angka yang bisa menggantikannya.
+Langkah ini hanya memakan satu menit, tetapi paling sering dilewati. Jangan ikut
+melewatinya. Kalau mata Anda tidak menemukan bekas api di sini, tidak ada angka yang
+bisa menggantikannya.
 
 ## Langkah 3 — Baca dNBR, lalu curigai persentasenya {#sec-api-dnbr}
 
@@ -120,8 +123,9 @@ print("Citra sebelum/sesudah :", r["scenes_pre"], "/", r["scenes_post"])
 print("Piksel kurang data    :", c["pct_dropped_too_few"], "%")
 ```
 
-NBR membandingkan inframerah dekat, yang dipantulkan daun sehat, dengan inframerah
-gelombang pendek, yang dipantulkan tanah kering dan arang. dNBR adalah selisihnya.
+Apa yang dibandingkan NBR? Dua macam cahaya: inframerah dekat, yang dipantulkan daun
+sehat, dan inframerah gelombang pendek, yang dipantulkan tanah kering dan arang. dNBR
+adalah selisihnya.
 
 ::: {.callout-note}
 ## Tandanya terbalik dari banyak buku teks
@@ -146,8 +150,9 @@ angka dari dua sumber.
 
 ## Langkah 4 — Pisahkan bekas api dari lahan yang mengering {#sec-api-gumpal}
 
-Api meninggalkan bekas yang **padu**. Panen dan kekeringan meninggalkan bintik. Kita
-manfaatkan perbedaan itu: buang gumpalan yang lebih kecil dari 5 ha.
+Bagaimana cara memisahkannya? Dari bentuknya. Api meninggalkan bekas yang **padu**,
+sedangkan panen dan kekeringan meninggalkan bintik. Kita manfaatkan perbedaan itu:
+gumpalan yang lebih kecil dari 5 ha kita buang.
 
 1. Hitung luas pada tiga ambang, dengan dan tanpa saringan ukuran:
 
@@ -199,9 +204,9 @@ def ribu(x): return f"{x:,.0f}".replace(",", ".")
 _g = luas["gumpalan >= 5 ha (ha)"].tolist()
 ```
 
-Bintik ladangnya hilang, dan garisnya mengikuti tepi merah tua. Tetapi perhatikan betapa
-besar pengaruh ambang: dari `{python} ribu(_g[2])` ha pada −0,44 sampai
-`{python} ribu(_g[1])` ha pada −0,27.
+Bintik ladangnya hilang, dan garisnya mengikuti tepi merah tua. Tetapi jangan berhenti
+di situ. Perhatikan betapa besar pengaruh ambang: dari `{python} ribu(_g[2])` ha pada
+−0,44 sampai `{python} ribu(_g[1])` ha pada −0,27.
 
 3. Bandingkan dengan sumber lain. Angka yang beredar saat itu pun tidak satu:
    [274 ha](https://en.wikipedia.org/wiki/2023_Mount_Bromo_fire) menurut BPBD Jawa Timur
@@ -228,8 +233,9 @@ berisi satu angka, tambahkan sisanya.
 
 ## Langkah 5 — Kenali run yang tidak layak dikutip {#sec-api-merbabu}
 
-Run berikut juga selesai tanpa galat dan juga menghasilkan persentase. Ini kotak di
-sekitar 7,5° LS, 110,4° BT, dekat Gunung Merbabu, pada kemarau 2025.
+Tidak semua run yang selesai bisa dipercaya. Yang berikut ini juga berjalan tanpa galat,
+dan juga menghasilkan persentase. Kotaknya ada di sekitar 7,5° LS, 110,4° BT, dekat
+Gunung Merbabu, pada kemarau 2025.
 
 ```{python}
 #| output: false
@@ -250,10 +256,11 @@ print("Piksel kurang data    :", c2["pct_dropped_too_few"], "%")
 Image(ragu.find("*_map.png"))
 ```
 
-Angka pertamanya tampak wajar. Baris ketiga meruntuhkannya: hampir tiga perempat kotak
-dibuang karena awan. Persentase itu dihitung dari seperempat yang tersisa saja. Di sana
-pun yang tampak hanya bintik, tanpa satu pun gumpalan padu seperti di Bromo. Run ini
-tidak membuktikan ada kebakaran, dan tidak membuktikan tidak ada.
+Angka pertamanya tampak wajar. Lalu baris ketiga meruntuhkannya: hampir tiga perempat
+kotak dibuang karena awan. Artinya, persentase tadi dihitung dari seperempat yang
+tersisa saja. Di sana pun yang tampak hanya bintik, tanpa satu pun gumpalan padu seperti
+di Bromo. Jadi, adakah kebakaran di sana? Run ini tidak membuktikan ada, dan tidak
+membuktikan tidak ada.
 
 Jadikan ini kebiasaan. Sebelum mengutip angka `burn`, jawab tiga pertanyaan:
 
@@ -265,8 +272,9 @@ Jadikan ini kebiasaan. Sebelum mengutip angka `burn`, jawab tiga pertanyaan:
 
 ## Langkah 6 — Susun riwayat 25 tahun {#sec-api-riwayat}
 
-Sekarang pertanyaan kedua: pola. `fire-history` tidak mencari satu bekas api. Ia menghitung
-luas terbakar tiap tahun dari MODIS, sejak 2001, untuk satu wilayah administrasi.
+Sekarang kita pindah ke pertanyaan kedua: pola. Alatnya `fire-history`, dan ia tidak
+mencari satu bekas api. Yang ia hitung adalah luas terbakar tiap tahun dari MODIS, sejak
+2001, untuk satu wilayah administrasi.
 
 1. Jalankan untuk Riau. Cukup nama provinsinya:
 
@@ -359,9 +367,9 @@ for n in [1, 2, 3, 5, 10]:
 print(f"terbanyak: {kali.max()} tahun, di {lintang:.2f}, {bujur:.2f}")
 ```
 
-Kira-kira sepertiga lahan yang pernah terbakar, terbakar lagi. Dan ada titik yang terbakar
-pada lebih dari separuh tahun dalam rekaman ini. Peta satu tahun tidak akan pernah
-memperlihatkannya.
+Kira-kira sepertiga lahan yang pernah terbakar, terbakar lagi. Bahkan ada titik yang
+terbakar pada lebih dari separuh tahun dalam rekaman ini. Bisakah ini dilihat di peta
+satu tahun? Tidak akan pernah.
 
 ::: {.callout-note}
 ## Berulang di mana, bukan karena apa
@@ -381,8 +389,8 @@ Image(riau.find("fire_season.png"))
 ```
 
 `stats.json` menyebut satu `peak_month`, yaitu Agustus. Grafiknya bercerita lain: ada
-**dua** musim. Yang kecil pada Februari–Maret, yang besar pada Juni–Agustus. Satu bulan
-puncak menyembunyikan yang pertama.
+**dua** musim. Yang kecil pada Februari–Maret, yang besar pada Juni–Agustus. Kalau yang
+Anda baca hanya satu bulan puncak, musim yang pertama itu tersembunyi.
 
 2. Apakah semua provinsi begitu? Jalankan tiga provinsi sekaligus dengan `areas`:
 
@@ -424,8 +432,8 @@ Image(banding.find("fire_areas_comparison.png"))
 6. Hati-hati dengan tiga deret di atas. Tinggi batangnya **tidak** sebanding, sebab skala
    tiap panel berbeda. Untuk membandingkan besaran, pakai panel **Total** atau tabel tadi.
 
-Akibat praktisnya langsung terasa: patroli yang disiapkan untuk Agustus terlambat setengah
-tahun bagi musim pertama Riau.
+Bagi yang bekerja di lapangan, akibatnya langsung terasa: patroli yang disiapkan untuk
+Agustus terlambat setengah tahun bagi musim pertama Riau.
 
 ::: {.periksa}
 Tahun terburuk ketiga provinsi berbeda-beda. Kalau tabel Anda menampilkan tahun yang sama
@@ -434,10 +442,10 @@ di semua baris, periksa apakah `areas` dipisah koma tanpa salah ketik.
 
 ## Langkah 9 — Nilai musim yang sedang berjalan {#sec-api-berjalan}
 
-"Sudah lebih buruk daripada biasanya?" adalah pertanyaan bulan ini, bukan pertanyaan 25
-tahun. `vs_baseline=True` menghitung titik panas FIRMS sejak 1 Januari sampai hari
-Anda menjalankannya, lalu membandingkannya dengan **tanggal yang sama** pada tahun-tahun
-sebelumnya.
+"Sudah lebih buruk daripada biasanya?" Yang ditanyakan di sini adalah keadaan bulan ini,
+bukan riwayat 25 tahun. Untuk itu ada `vs_baseline=True`. Ia menghitung titik panas
+FIRMS sejak 1 Januari sampai hari Anda menjalankannya, lalu membandingkannya dengan
+**tanggal yang sama** pada tahun-tahun sebelumnya.
 
 1. Jalankan untuk Kalimantan Barat:
 
@@ -512,9 +520,9 @@ prov[list(kolom)].rename(columns=kolom).round(1)
 Image(nasional.find("fire_recurrence_national.png"))
 ```
 
-Kalau terhenti di tengah jalan, jalankan lagi pemanggilan yang sama: provinsi yang sudah
-selesai dilewati. Produk utamanya `provinces/<Provinsi>/recurrence.tif`. Tiga hal perlu
-diketahui sebelum mengutip angkanya:
+Terhenti di tengah jalan? Jalankan lagi pemanggilan yang sama: provinsi yang sudah
+selesai dilewati. Produk utamanya `provinces/<Provinsi>/recurrence.tif`. Sebelum
+mengutip angkanya, ada tiga hal yang perlu Anda ketahui:
 
 - **Hanya tahun yang lengkap.** Tahun berjalan tidak masuk hitungan keberulangan, dan
   dilaporkan terpisah dari titik panas.
@@ -699,5 +707,5 @@ Petunjuk dan jawaban ada di @sec-jawaban.
   satu pun yang menunjukkan siapa yang menyalakan.
 :::
 
-Api dan asap datang saat kering. Bab berikutnya membahas kebalikannya: air yang datang
-terlalu banyak, dan garis pantai yang perlahan bergeser (@sec-air).
+Api dan asap datang saat kering. Bagaimana kalau airnya justru datang terlalu banyak?
+Bab berikutnya membahasnya, bersama garis pantai yang perlahan bergeser (@sec-air).

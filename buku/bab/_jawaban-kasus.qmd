@@ -153,6 +153,8 @@ jumlahnya memperlihatkan selisih.
 
 Yang dikorbankan adalah kejutannya, dan beberapa kata tambahan. Judul ketiga memuat titik
 awal yang kecil, dan menyebut bahwa ini model. Sebelum dipakai, cocokkan dengan sensus BPS.
+Untuk Papua, hasil pencocokannya buruk: sensus 2020 mencatat sekitar 5,4 juta orang, bukan
+7,7 juta. Jadi judul ketiga pun belum layak terbit tanpa menyebut selisih itu.
 
 ## Studi kasus: pulau kecil memanas (@sec-pulau)
 

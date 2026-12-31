@@ -24,14 +24,15 @@ QGIS (@sec-membaca-hasil). **Waktu:** kira-kira 75 menit (sekitar 10 menit di
 antaranya menunggu).
 :::
 
-Di Bagian I Anda membandingkan dua tahun yang berdekatan di Konawe Utara. Sekarang
-pertanyaannya lebih panjang:
+Di Bagian I Anda membandingkan dua tahun yang berdekatan di Konawe Utara. Untuk ukuran
+hutan, itu sebentar sekali. Sekarang pertanyaannya kita tarik lebih panjang:
 
 > Di sepotong Kalimantan Tengah, apa yang terjadi pada vegetasinya selama tiga
 > puluh tahun terakhir, dan kapan?
 
-Tempatnya sebuah kotak di sekitar 2,2° LS, 113,0° BT. Anda akan menjawabnya dua kali,
-dengan dua skenario. Jawabannya tidak akan sama, dan justru di situlah pelajarannya.
+Tempatnya sebuah kotak di sekitar 2,2° LS, 113,0° BT. Kita akan menjawabnya dua kali,
+dengan dua skenario. Mengapa harus dua kali? Karena jawabannya tidak akan sama, dan justru
+di situlah pelajarannya.
 
 ## Langkah 1 — Siapkan notebook {#sec-vegetasi-notebook}
 
@@ -47,13 +48,14 @@ import pandas as pd
 from IPython.display import Image
 ```
 
-Tidak ada keluaran berarti berhasil.
+Layarnya sepi, tidak ada keluaran apa-apa? Bagus, itu berarti berhasil.
 
 ## Langkah 2 — Bandingkan 1990-an dengan sekarang {#sec-vegetasi-landsat}
 
-Sentinel-2 baru mengorbit sejak 2015. Untuk mundur ke 1990-an hanya ada satu pilihan
-yang masuk akal: arsip Landsat, dengan piksel 30 m. Skenarionya tetap
-`deforestation` yang sudah Anda kenal; yang berubah hanya sensornya dan periodenya.
+Pada 1990-an Sentinel-2 belum ada; ia baru mengorbit sejak 2015. Untuk mundur sejauh itu
+hanya ada satu pilihan yang masuk akal: arsip Landsat, dengan piksel 30 m. Skenarionya
+tidak ganti, tetap `deforestation` yang sudah Anda kenal. Yang berubah hanya sensornya dan
+periodenya.
 
 1. Ketik sel berikut di notebook. Perhatikan tiga hal: `sensor="landsat"`, lalu `pre`
    dan `post` yang masing-masing **tiga tahun**, bukan satu.
@@ -78,9 +80,10 @@ print(f"Terdampak       : {r['pct_affected']:.1f}%")
 print(f"Terdampak berat : {r['pct_severe']:.1f}%")
 ```
 
-Mengapa tiga tahun? Pada awal 1990-an hanya satu satelit Landsat yang datanya dipakai
-di sini, dan ia melintas tiap 16 hari. Kalimantan sering berawan. Jendela satu tahun
-bisa menyisakan terlalu sedikit pengamatan cerah untuk membuat median yang layak.
+Mengapa tiga tahun, tidak satu saja? Karena pada awal 1990-an hanya satu satelit Landsat
+yang datanya dipakai di sini, dan ia melintas tiap 16 hari. Sudah jarang lewat, Kalimantan
+sering berawan pula. Jendela satu tahun bisa menyisakan terlalu sedikit pengamatan cerah
+untuk membuat median yang layak.
 
 ::: {.macet}
 - **`No Landsat (archive to 1984) scenes in pre window`**: tidak ada citra yang lolos
@@ -93,9 +96,9 @@ bisa menyisakan terlalu sedikit pengamatan cerah untuk membuat median yang layak
 
 ## Langkah 3 — Periksa buktinya sebelum membaca petanya {#sec-vegetasi-bukti}
 
-Peta yang dibuat dari sedikit citra terlihat sama meyakinkannya dengan peta yang
-dibuat dari banyak citra. Karena itu, lihat dulu berapa pengamatan cerah yang
-menopangnya.
+Peta pandai menyembunyikan kekurangannya. Yang dibuat dari sedikit citra terlihat sama
+meyakinkannya dengan yang dibuat dari banyak citra. Karena itu, sebelum terpikat, lihat
+dulu berapa pengamatan cerah yang menopangnya.
 
 1. Ketik:
 
@@ -127,7 +130,7 @@ plt.tight_layout()
    keduanya), kolam dan lahan terbuka di tepi atas citra kanan, dan **garis-garis
    lurus bersilangan** di separuh timur citra kanan.
 
-Simpan pengamatan ketiga itu. Kita akan membutuhkannya di Langkah 8.
+Garis apa itu? Simpan dulu pertanyaannya. Kita akan membutuhkannya di Langkah 8.
 
 ::: {.periksa}
 - Kedua angka pengamatan cerah sebaiknya jauh di atas 2, yaitu batas minimum paket.
@@ -164,7 +167,7 @@ keterangannya.
 :::
 
 Persentasenya kecil. Dari peta ini saja, Anda bisa menyimpulkan bahwa kotak ini hampir
-tidak berubah dalam tiga puluh tahun. Tahan dulu kesimpulan itu.
+tidak berubah dalam tiga puluh tahun. Selesai? Belum. Tahan dulu kesimpulan itu.
 
 ::: {.callout-warning}
 ## ΔNDVI menangkap perubahan *neto*
@@ -175,15 +178,17 @@ Karena itulah `forest-history` ada.
 
 ## Langkah 5 — Tanyakan kapan hilangnya {#sec-vegetasi-riwayat}
 
-`forest-history` memakai beberapa periode sekaligus. Cara kerjanya bisa diringkas
-dalam tiga kalimat:
+Membandingkan dua periode itu seperti membuka album foto, tetapi hanya melihat halaman
+pertama dan terakhirnya. `forest-history` ikut membuka halaman di tengahnya: ia memakai
+beberapa periode sekaligus. Cara kerjanya bisa diringkas dalam tiga kalimat:
 
 - piksel disebut "hutan" bila NDVI-nya pada periode **pertama** di atas `forest_thr`;
 - piksel disebut "hilang" pada periode pertama ketika NDVI-nya turun lebih dari
   `drop_thr` dari nilai awalnya **sendiri**;
 - sekali hilang, ia tetap tercatat hilang, walaupun kemudian hijau lagi.
 
-Kalimat ketiga itulah bedanya dengan Langkah 4.
+Kalimat ketiga itulah bedanya dengan Langkah 4. Skenario ini pencatat yang tidak pernah
+menghapus catatannya.
 
 1. Buat daftar periodenya. Tiap periode ditulis `"mulai:selesai"`:
 
@@ -273,11 +278,11 @@ pd.DataFrame({"periode mulai": s["years"],
 Image(riwayat.find("forest_trajectory.png"))
 ```
 
-Periode yang dimulai 2010 menopang seluruh cerita, tetapi justru dialah yang paling
-miskin citra. Kehilangan yang tercatat di sana belum tentu salah: bentuknya di peta
-berupa blok besar bertepi lurus, dan awan tidak membuat bentuk seperti itu. Namun
-bercak kecil berwarna sama yang tersebar di mana-mana patut dicurigai sebagai awan
-tipis atau bayangan.
+Periode yang dimulai 2010 menopang seluruh cerita, tetapi justru ia yang paling miskin
+citra. Lalu, apakah kehilangan yang tercatat di sana salah? Belum tentu. Bentuknya di peta
+berupa blok besar bertepi lurus, dan awan tidak membuat bentuk seperti itu. Namun bercak
+kecil berwarna sama yang tersebar di mana-mana patut dicurigai sebagai awan tipis atau
+bayangan.
 
 ::: {.periksa}
 - Deret luas hanya boleh turun atau datar. Menurut definisinya, hutan yang sudah
@@ -290,8 +295,9 @@ tipis atau bayangan.
 
 ## Langkah 7 — Buka raster tahun-kehilangan {#sec-vegetasi-raster}
 
-PNG hanya untuk dilihat. Kalau Anda mau menghitung ulang, memotong menurut batas desa,
-atau menumpangkannya dengan data lain, yang Anda perlukan adalah `forest_loss.tif`.
+PNG itu ibarat kartu pos: hanya untuk dilihat. Kalau Anda mau menghitung ulang, memotong
+menurut batas desa, atau menumpangkannya dengan data lain, yang Anda perlukan adalah
+`forest_loss.tif`.
 
 ### Dengan Python
 
@@ -319,10 +325,11 @@ pd.DataFrame({"nilai": nilai, "arti": [arti[n] for n in nilai],
 
 ### Dengan QGIS
 
-Raster ini punya satu jebakan, dan sel di atas sudah membocorkannya: `NoData` tercatat
-**0**, padahal di sini 0 adalah kelas sungguhan ("tidak hilang"). Sebaliknya, 255 yang
-semestinya kosong malah dianggap data. Perangkat apa pun yang percaya pada tanda itu,
-termasuk QGIS, akan menyembunyikan seluruh hutan yang tersisa.
+Nah, di sini perlu hati-hati. Raster ini punya satu jebakan, dan sel di atas sudah
+membocorkannya: `NoData` tercatat **0**, padahal di sini 0 adalah kelas sungguhan ("tidak
+hilang"). Sebaliknya, 255 yang semestinya kosong malah dianggap data. Perangkat apa pun
+yang percaya pada tanda itu, termasuk QGIS, akan menyembunyikan seluruh hutan yang
+tersisa.
 
 Supaya Anda tahu apa yang dicari di layar, sel ini menggambar kedua keadaannya:
 
@@ -383,10 +390,10 @@ Sekarang di QGIS:
 
 ## Langkah 8 — Bandingkan kedua jawaban {#sec-vegetasi-banding}
 
-Sekarang Anda punya dua peta tentang tempat yang sama. Yang pertama menjawab "apakah
-NDVI hari ini lebih rendah daripada 1990-an?". Yang kedua menjawab "pernahkah NDVI
-turun jauh di bawah nilai awalnya, dan kapan?". Mari hitung seberapa sering keduanya
-sepakat.
+Sekarang Anda punya dua peta tentang tempat yang sama. Yang pertama menjawab "apakah NDVI
+hari ini lebih rendah daripada 1990-an?". Yang kedua menjawab "pernahkah NDVI turun jauh
+di bawah nilai awalnya, dan kapan?". Akurkah keduanya? Jangan ditebak, mari kita hitung
+seberapa sering mereka sepakat.
 
 1. Potong raster riwayat dengan kotak peta neto, sebab radiusnya berbeda:
 
@@ -439,11 +446,11 @@ Jadi mana yang benar? Keduanya, untuk pertanyaan yang berbeda:
 | Berapa yang *pernah* hilang, dan kapan? | `forest-history` |
 | Apakah yang kembali itu *hutan*? | Bukan keduanya |
 
-Baris terakhir membawa kita kembali ke garis-garis lurus di @fig-kalteng-citra.
-Separuh timur kotak itu pada 1990-an berupa mosaik tak beraturan. Pada 2023–2025 ia
-dipotong jaringan jalan yang tegak lurus dan berjarak sama, pola yang lazim pada
-perkebunan. Lalu lihat lagi @fig-forest-peta di sekitar 113,02–113,05° BT: hampir
-semuanya hijau, "masih hutan".
+Baris terakhir membawa kita kembali ke garis-garis lurus di @fig-kalteng-citra, pertanyaan
+yang tadi kita simpan. Separuh timur kotak itu pada 1990-an berupa mosaik tak beraturan.
+Pada 2023–2025 ia dipotong jaringan jalan yang tegak lurus dan berjarak sama, pola yang
+lazim pada perkebunan. Lalu lihat lagi @fig-forest-peta di sekitar 113,02–113,05° BT:
+hampir semuanya hijau, "masih hutan".
 
 ::: {.callout-important}
 ## "Masih hutan" berarti "NDVI-nya masih tinggi"
@@ -473,8 +480,8 @@ deteksi palsu (awan tipis, gugur daun musiman), naikkan `drop_thr`.
 
 ## Skenario lain di tema ini
 
-Tiga skenario berikut dijalankan sungguhan untuk buku ini, tetapi dibahas ringkas.
-Semuanya memerlukan Earth Engine kecuali disebut lain.
+Masih ada tiga skenario lagi. Ketiganya dijalankan sungguhan untuk buku ini, tetapi kita
+bahas ringkas saja. Semuanya memerlukan Earth Engine kecuali disebut lain.
 
 ### `forest-account` — neraca hutan dari lapisan terbitan
 
@@ -629,5 +636,6 @@ Petunjuk dan jawaban ada di @sec-jawaban.
   bisa saja kebun.
 :::
 
-Bab berikutnya kembali ke Konawe Utara dan memperkecil pertanyaannya: bukan lagi berapa
-persen, melainkan petak yang mana, seluas apa, dan sejak kapan.
+Tiga puluh tahun sudah kita lewati dalam satu bab. Bab berikutnya kembali ke Konawe Utara
+dan memperkecil pertanyaannya: bukan lagi berapa persen, melainkan petak yang mana, seluas
+apa, dan sejak kapan.

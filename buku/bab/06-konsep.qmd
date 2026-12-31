@@ -31,17 +31,20 @@ folder `deforestasi-contoh` dari bab yang sama.
 berjalan, baca dulu langkah berikutnya.
 :::
 
-Semua skenario dipanggil dengan pola yang sama. Menguasai pola ini berarti menguasai
-seluruh alat.
+Coba ingat-ingat pemanggilan yang sudah Anda ketik sejauh ini. Bentuknya itu-itu saja,
+bukan? Memang begitu. Semua skenario dipanggil dengan pola yang sama, jadi menguasai pola
+ini berarti menguasai seluruh alat.
 
-Cara belajarnya bukan menghafal tabel argumen, tapi **mengganti satu hal, lalu melihat apa
-yang berubah**. Tempatnya tetap yang sudah Anda kenal: sebuah titik di Konawe Utara,
-Sulawesi Tenggara. Di @sec-earth-engine Anda sudah punya satu hasil untuk titik itu. Hasil itu
-kita jadikan pembanding, dan semua percobaan di bab ini diadu dengannya. Sebagian besar percobaan
-bahkan tidak perlu mengunduh apa pun: jawabannya sudah ada di raster yang Anda miliki.
+Tabel argumennya tidak perlu dihafal. Kita belajar dengan **mengganti satu hal, lalu
+melihat apa yang berubah**. Tempatnya tetap yang sudah Anda kenal: sebuah titik di Konawe
+Utara, Sulawesi Tenggara. Di @sec-earth-engine Anda sudah punya satu hasil untuk titik
+itu. Hasil itu kita jadikan pembanding, dan semua percobaan di bab ini kita adu dengannya.
+Beberapa percobaan bahkan tidak perlu run baru: jawabannya sudah ada di raster yang Anda
+miliki.
 
-Satu aturan main: **satu percobaan, satu perubahan**. Kalau tempat dan periodenya diganti
-bersamaan lalu angkanya berubah, Anda tidak akan tahu yang mana penyebabnya.
+Aturan mainnya cuma satu: **satu percobaan, satu perubahan**. Kalau tempat dan periodenya
+diganti bersamaan lalu angkanya berubah, Anda tidak akan tahu yang mana penyebabnya. (Juru
+masak yang menambah garam dan gula sekaligus punya masalah yang sama.)
 
 ## Langkah 1 — Siapkan notebook dan pembandingnya {#sec-konsep-siap}
 
@@ -151,8 +154,8 @@ run = ec.run("<skenario>", out_dir="<folder hasil>",
              <tempat>, <periode>, <opsi lain>)
 ```
 
-Sekarang cocokkan dengan pemanggilan yang membuat pembanding kita. Anda sudah
-menjalankannya di @sec-earth-engine-run, jadi kali ini cukup dibaca:
+Sekarang cocokkan dengan pemanggilan yang membuat pembanding kita. Harus dijalankan lagi?
+Tidak. Anda sudah melakukannya di @sec-earth-engine-run, jadi kali ini cukup dibaca:
 
 ```python
 # sudah dijalankan di bab sebelumnya; tidak perlu diulang
@@ -170,14 +173,15 @@ acuan = ec.run("deforestation", out_dir="deforestasi-contoh",
 
 : Anatomi satu pemanggilan {tbl-colwidths="[42,58]"}
 
-Baris keempat yang paling sering luput. **Yang tidak Anda tulis tetap diputuskan**, hanya
-bukan oleh Anda. Periode, sensor, ambang, dan masking air semuanya punya nilai bawaan, dan
-sisa bab ini membahasnya satu per satu.
+Baris keempat itulah yang paling sering luput (maklum, tulisannya memang tidak ada).
+**Yang tidak Anda tulis tetap diputuskan**, hanya saja bukan oleh Anda. Periode, sensor,
+ambang, dan masking air semuanya punya nilai bawaan, dan sisa bab ini membongkarnya satu
+per satu.
 
-Setiap run juga punya perintah terminal padanannya. Sesudah `ec.run(...)`, cukup cetak
-`run.command`. Pembanding kita dibuka dengan `ec.Run`, yang tidak tahu argumen lamanya, jadi
-argumen itu kita berikan sendiri. Sel ini tidak menjalankan analisis; ia hanya menuliskan
-perintahnya:
+Setiap run juga punya kembaran di terminal. Sesudah `ec.run(...)`, cukup cetak
+`run.command`. Pembanding kita agak lain: ia dibuka dengan `ec.Run`, yang tidak tahu
+argumen lamanya, jadi argumen itu kita berikan sendiri. Sel ini tidak menjalankan
+analisis; ia hanya menuliskan perintahnya:
 
 ```{python}
 from earthchange.api import cli_args
@@ -209,15 +213,15 @@ walaupun isinya sama dengan bawaan. Setelah itu periodenya ikut tercatat di peri
 
 ### Sengaja salah ketik
 
-Sebelum melangkah, buat satu kesalahan dengan sengaja. Tulis `radus`, bukan `radius`:
+Sebelum melangkah, mari berbuat salah dulu. Sengaja. Tulis `radus`, bukan `radius`:
 
 ```python
 ec.run("deforestation", out_dir="salah-ketik",
        lat=-3.333, lon=122.25, radus=5)
 ```
 
-Layar Anda akan penuh teks berlatar merah muda (@fig-layar-06-01). Jangan panik. Daftar
-panjang itu hanya semua opsi yang ada, bukan daftar kesalahan Anda.
+Layar Anda akan penuh teks berlatar merah muda (@fig-layar-06-01). Tenang, tidak ada yang
+rusak. Daftar panjang itu hanya semua opsi yang ada, bukan daftar kesalahan Anda.
 
 ![Akibat salah ketik di penanda 1. Kotak merah muda itu dimulai dengan daftar semua opsi.](../gambar/layar/06-01-salah-ketik.png){#fig-layar-06-01 .layar fig-alt="Sel notebook berisi ec.run dengan argumen radus=5 yang diberi penanda 1, diikuti kotak merah muda berisi daftar panjang opsi earthchange."}
 
@@ -228,9 +232,9 @@ bawahnya hanya mengabarkan bahwa perintahnya berhenti.
 
 ![Baris yang dicari ada di ujung bawah daftar itu, di penanda 2.](../gambar/layar/06-02-baris-galat.png){#fig-layar-06-02 .layar fig-alt="Bagian bawah kotak merah muda. Baris terakhir, diberi penanda 2, berbunyi earthchange: error: unrecognized arguments: --radus=5."}
 
-Kesalahan jenis ini justru yang paling ramah, karena alatnya menolak bekerja. Yang
-berbahaya adalah argumen yang diterima tanpa protes tapi tidak dipakai. Anda akan bertemu
-satu contohnya di langkah berikut.
+Kesalahan jenis ini justru yang paling ramah, karena alatnya terang-terangan menolak
+bekerja. Yang berbahaya adalah argumen yang diterima tanpa protes, tapi diam-diam tidak
+dipakai. Anda akan bertemu satu contohnya di langkah berikut.
 
 ## Langkah 3 — Ganti tempatnya {#sec-konsep-lokasi}
 
@@ -287,8 +291,8 @@ mudah dibayangkan, tapi ia pun hanya berlaku untuk kotak yang Anda pilih.
 
 ### Percobaan B: `site` dan `city`, atau "ini sebenarnya di mana?"
 
-Titik kita juga tersimpan di dalam paketnya, dengan nama `konawe`. Jadi `site="konawe"` akan
-membawa Anda ke koordinat yang sama. Lihat apa yang tercatat di sana:
+Titik kita ternyata punya nama panggilan di dalam paketnya: `konawe`. Jadi `site="konawe"`
+akan membawa Anda ke koordinat yang sama. Mari kita intip apa yang tercatat di sana:
 
 ```{python}
 from earthchange.sites import SITES
@@ -298,9 +302,10 @@ print(titik["label"])
 print(titik["lat"], titik["lon"])
 ```
 
-Paketnya melabeli titik ini "Mandiodo". Mari kita uji label itu dengan cara kedua. `city`
-mencari sebuah nama di OpenStreetMap dan mengambil **satu titik** teratas. Fungsi yang
-dipakainya bisa dipanggil sendiri, tanpa menjalankan analisis:
+Paketnya melabeli titik ini "Mandiodo". Benarkah? Jangan langsung percaya. Kita uji label
+itu dengan cara kedua. `city` mencari sebuah nama di OpenStreetMap dan mengambil **satu
+titik** teratas. Fungsi yang dipakainya bisa dipanggil sendiri, tanpa menjalankan
+analisis:
 
 ```{python}
 from earthchange.detect import geocode_place
@@ -360,10 +365,11 @@ Berapa sisi peta yang Anda harapkan? Tebak dulu, baru jalankan:
 ringkas(acuan=acuan, kotak=kotak)
 ```
 
-Bukan 2,2 km. Kotaknya kembali ke 10 km, dan angkanya sama dengan pembanding. Untuk
+Loh, bukan 2,2 km. Kotaknya kembali ke 10 km, dan angkanya sama dengan pembanding. Untuk
 `deforestation`, dan untuk kebanyakan skenario yang bekerja di sekitar sebuah titik,
 **`bbox` hanya diambil titik tengahnya**; ukurannya kembali ke radius bawaan skenario.
-Tidak ada peringatan apa pun.
+Tidak ada peringatan apa pun. Inilah contoh yang dijanjikan tadi: argumennya diterima
+tanpa protes, tapi tidak dipakai.
 
 Lain halnya dengan skenario yang memang bekerja per wilayah, seperti `forest-account` di
 percobaan berikut. Di sana kotaknya dipakai sungguhan. Jadi pegangannya begini:
@@ -416,7 +422,8 @@ berhenti dengan pesan galat dan meninggalkan folder kosong. Pakai titik dan radi
 
 ## Langkah 4 — Ganti periodenya {#sec-konsep-periode}
 
-Tempatnya kembali ke pembanding. Sekarang yang diganti hanya waktunya.
+Cukup dulu soal tempat. Kita kembali ke kotak pembanding, dan sekarang yang diganti hanya
+waktunya.
 
 Periode ditulis sebagai `"AWAL:AKHIR"`, dengan tanggal berbentuk tahun-bulan-hari. Kalau
 tidak ditulis, `deforestation` membandingkan seluruh 2023 dengan seluruh 2025.
@@ -470,11 +477,11 @@ for nama, r in {"acuan": acuan, "sebulan": sebulan}.items():
 Baris `sebelum` dan `sesudah` adalah berapa kali sebuah piksel terlihat tanpa awan,
 dirata-ratakan untuk seluruh kotak. (Nama kuncinya memuat kata `median`, tapi yang dihitung paketnya rata-rata.)
 
-`earthchange` hanya menghitung perubahan di piksel yang terlihat bersih **paling sedikit dua
-kali** di kedua periode. Angka dua itu bisa diganti lewat `min_obs`, tapi menurunkannya
-menjadi satu berarti menerima satu bayangan awan sebagai "vegetasi hilang". Yang benar adalah
-melebarkan jendelanya. Untuk perubahan yang menetap seperti hutan yang hilang, mulailah dari
-satu tahun penuh.
+`earthchange` hanya menghitung perubahan di piksel yang terlihat bersih **paling sedikit
+dua kali** di kedua periode. Bolehkah angka dua itu diturunkan? Boleh, lewat `min_obs`.
+Tapi menurunkannya menjadi satu berarti menerima satu bayangan awan sebagai "vegetasi
+hilang". Yang benar adalah melebarkan jendelanya. Untuk perubahan yang menetap seperti
+hutan yang hilang, mulailah dari satu tahun penuh.
 
 ::: {.callout-important}
 ## Nol persen harus dicurigai
@@ -502,8 +509,9 @@ lain juga punya masukan wajib; lihat @sec-daftar-skenario.
 
 ## Langkah 5 — Ganti sensornya {#sec-konsep-sensor}
 
-Sejauh ini semuanya memakai Sentinel-2: piksel 10 m, tapi arsipnya baru ada sejak 2015.
-`sensor="landsat"` memakai Landsat: piksel 30 m, tapi arsipnya mundur sampai 1984.
+Sejauh ini semuanya memakai Sentinel-2. Pikselnya halus, 10 m, tapi ia masih muda:
+arsipnya baru ada sejak 2015. `sensor="landsat"` memakai Landsat, yang jauh lebih tua.
+Pikselnya lebih kasar, 30 m, tapi arsipnya mundur sampai 1984.
 
 ### Percobaan F: periode sama, sensor lain
 
@@ -526,9 +534,10 @@ jajarkan(acuan=acuan, landsat=landsat)
 ```
 
 Jumlah citranya lebih sedikit dan pikselnya sembilan kali lebih luas, tapi persentasenya
-tidak jauh berbeda, dan bercak-bercak besarnya jatuh di tempat yang sama. Dua satelit yang
-berbeda menceritakan hal yang serupa. Itu alasan yang bagus untuk lebih percaya, jauh lebih
-bagus daripada satu angka dengan banyak desimal.
+tidak jauh berbeda, dan bercak-bercak besarnya jatuh di tempat yang sama. Ibarat dua saksi
+yang ditanya terpisah, dua satelit yang berbeda ini menceritakan hal yang serupa. Itu
+alasan yang bagus untuk lebih percaya, jauh lebih bagus daripada satu angka dengan banyak
+desimal.
 
 Yang hilang di panel kanan adalah detailnya. Bukaan selebar jalan atau sebidang kebun kecil
 tenggelam di dalam piksel 30 m, bercampur dengan sekitarnya.
@@ -633,9 +642,10 @@ cocok dengan harapan bukanlah analisis.
 
 ## Langkah 7 — Kenali masking air {#sec-konsep-air}
 
-Bagian abu-abu di @fig-konsep-acuan kebanyakan air. Secara bawaan, skenario optik membuang
-piksel yang terbaca sebagai air (indeks MNDWI di atas nol) di salah satu periode, sebelum
-menghitung perubahan. Berapa banyak yang dibuang?
+Dari tadi ada bagian abu-abu di peta kita yang belum dibahas tuntas. Di @fig-konsep-acuan,
+bagian itu kebanyakan air. Secara bawaan, skenario optik membuang piksel yang terbaca
+sebagai air (indeks MNDWI di atas nol) di salah satu periode, sebelum menghitung
+perubahan. Berapa banyak yang dibuang?
 
 ```{python}
 kosong = 100 * np.isnan(dndvi).mean()
@@ -656,8 +666,9 @@ skenario `water` (@sec-air).
 
 ## Langkah 8 — Lihat citranya sebelum percaya petanya {#sec-konsep-citra}
 
-Peta perubahan adalah hasil hitungan. Sebelum membawanya ke mana-mana, lihat dulu foto yang
-dihitungnya. Skenario `imagery` mengambil citra apa adanya, tanpa perbandingan.
+Peta perubahan adalah hasil hitungan. Ia ibarat denah rumah di brosur: rapi, tapi Anda
+tentu ingin melihat fotonya juga. Jadi sebelum membawanya ke mana-mana, lihat dulu foto
+yang dihitungnya. Skenario `imagery` mengambil citra apa adanya, tanpa perbandingan.
 
 Pertama, cari tanggal yang langitnya bersih. Daftar citra yang dipakai pembanding ada di
 hasilnya sendiri:
@@ -763,8 +774,8 @@ Baris `tanpa_akun` adalah run pertama Anda di @sec-run-pertama, dibuka lagi tanp
 mengunduh. Kalau foldernya sudah tidak ada, hapus **dua** hal dari sel ini: baris yang
 diawali `tanpa_akun =`, dan potongan `tanpa_akun=tanpa_akun,` di dalam `ringkas(...)`.
 
-Beberapa jawaban untuk satu titik di peta, dan salah satunya bahkan bukan jawaban. Tidak ada
-satu pun yang boleh dikutip tanpa pertanyaannya.
+Satu titik di peta, jawabannya bermacam-macam, dan salah satunya bahkan bukan jawaban.
+Mana yang boleh dikutip? Tidak satu pun, kalau pertanyaannya tidak ikut disebut.
 
 ![Folder kerja sesudah percobaan di bab ini, dilihat dari panel berkas JupyterLab. Satu run, satu folder, dengan nama yang menyebutkan apa yang diganti.](../gambar/layar/06-03-folder-percobaan.png){#fig-layar-06-03 .layar fig-alt="Panel berkas JupyterLab dengan deretan folder hasil bernama deforestasi-contoh, konsep-bbox, konsep-landsat, konsep-sebulan, dan seterusnya."}
 
@@ -800,5 +811,6 @@ Petunjuk dan jawaban ada di @sec-jawaban.
 - Sebelum percaya pada petanya, lihat citranya.
 :::
 
-Bentuk lengkap ini memberi Anda kendali penuh. Untuk pertanyaan rutin yang jawabannya
-dibutuhkan sore ini juga, ada bentuk yang jauh lebih pendek, dan itu bahasan @sec-singkat.
+Bentuk lengkap ini memberi Anda kendali penuh. Tapi bagaimana dengan pertanyaan rutin yang
+jawabannya dibutuhkan sore ini juga? Untuk itu ada bentuk yang jauh lebih pendek, dan
+@sec-singkat membahasnya.

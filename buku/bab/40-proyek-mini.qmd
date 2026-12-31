@@ -25,13 +25,13 @@ atau empat malam.
 :::
 
 Sampai di sini saya yang memilih tempatnya, skenarionya, dan tanggalnya. Mulai halaman ini,
-Anda.
+giliran Anda.
 
-Bab ini punya dua bagian. Yang pertama adalah **rute**: delapan langkah, masing-masing dengan
-keputusan yang harus Anda ambil. Yang kedua, mulai @sec-proyek-contoh, adalah **satu contoh
-yang dikerjakan sampai selesai**, lengkap dengan angka yang mula-mula tampak bagus dan
-ternyata berarti lain. Bacalah contohnya dulu sampai habis, baru kerjakan rutenya untuk
-tempat Anda.
+Dilepas begitu saja? Tentu tidak. Bab ini punya dua bagian. Yang pertama adalah **rute**:
+delapan langkah, masing-masing dengan keputusan yang harus Anda ambil. Yang kedua, mulai
+@sec-proyek-contoh, adalah **satu contoh yang dikerjakan sampai selesai**, lengkap dengan
+angka yang mula-mula tampak bagus dan ternyata berarti lain. Saran saya, baca contohnya dulu
+sampai habis, baru kerjakan rutenya untuk tempat Anda.
 
 ## Langkah 1 — Tulis pertanyaannya
 
@@ -43,8 +43,8 @@ membuka JupyterLab:
 3. Seberapa besar wilayahnya, dan apa namanya?
 4. Hasil seperti apa yang akan membuat saya mengakui bahwa dugaan saya keliru?
 
-Nomor 4 paling sering dilewati, dan paling berharga. Tanpanya, hasil apa pun akan terasa
-membenarkan Anda.
+Yang paling sering dilewati nomor 4. Padahal justru itu yang paling berharga. Tanpanya,
+hasil apa pun (apa pun!) akan terasa membenarkan Anda.
 
 Keputusan di langkah ini: **apakah pertanyaannya bisa dijawab citra?** Satelit bisa melihat
 hijau berkurang, air bertambah, tanah terbuka, bekas api. Ia tidak bisa melihat pemilik,
@@ -67,14 +67,15 @@ yang bisa dilihat dikerjakan di sini, sisanya dikerjakan dengan dokumen dan wawa
 
 : Titik awal menurut pertanyaan {tbl-colwidths="[24,36,16,24]"}
 
-Kalau ragu, ambil lima baris pertama. Perintah singkat menghitung hektare **di dalam batas
-wilayah**, bukan persen dari petak, dan itu yang biasanya ditanyakan orang. Daftar lengkapnya
-ada di @sec-daftar-skenario.
+Bingung memilih? Ambil saja dari lima baris pertama. Perintah singkat menghitung hektare
+**di dalam batas wilayah**, bukan persen dari petak, dan itu yang biasanya ditanyakan orang.
+Daftar lengkapnya ada di @sec-daftar-skenario.
 
 ## Langkah 3 — Tentukan wilayahnya {#sec-proyek-wilayah}
 
-Mulailah dari **satu kecamatan**, meskipun yang Anda pikirkan satu kabupaten. Kecamatan
-selesai dalam hitungan menit, dan kekeliruan Anda ketahuan lebih cepat.
+Mulailah dari **satu kecamatan**, meskipun yang Anda pikirkan satu kabupaten. Mengapa?
+Karena kecamatan selesai dalam hitungan menit, dan kekeliruan Anda (pasti ada) ketahuan
+lebih cepat.
 
 | Anda punya | Pakai | Catatan |
 |------------|-------|---------|
@@ -117,7 +118,7 @@ sama; ceritanya ada di @sec-keterbatasan-nama.
 
 ## Langkah 5 — Baca, lalu curigai
 
-Buka peta sebelum membaca angkanya. Tanyakan lima hal:
+Tahan dulu keinginan membaca angkanya. Buka petanya, lalu tanyakan lima hal:
 
 1. Apakah bentuk yang berubah masuk akal (petak, sungai, tepi hutan), atau seperti taburan
    garam?
@@ -126,8 +127,8 @@ Buka peta sebelum membaca angkanya. Tanyakan lima hal:
 4. Berapa persen wilayah yang terpantau?
 5. Apakah ada hal yang sudah Anda ketahui di sana, dan apakah peta ini menemukannya?
 
-Pertanyaan nomor 5 adalah uji termurah yang Anda punya. Pilih wilayah yang paling tidak punya
-satu perubahan yang sudah Anda ketahui.
+Pertanyaan nomor 5 adalah uji termurah yang Anda punya: cukup ingatan Anda sendiri. Karena
+itu, pilih wilayah yang paling tidak punya satu perubahan yang sudah Anda ketahui.
 
 ## Langkah 6 — Uji kepekaannya, sekali
 
@@ -135,8 +136,8 @@ Ubah **satu** hal: ambangnya, atau periodenya. Kalau kesimpulan Anda bertahan, t
 dengan tenang. Kalau berubah, Anda baru saja menemukan batas dari yang bisa dikatakan, dan
 batas itu masuk ke laporan.
 
-Keputusan di langkah ini: jangan memilih ambang yang angkanya paling Anda sukai. Pilih
-sebelum melihat, atau laporkan keduanya.
+Keputusan di langkah ini: jangan memilih ambang yang angkanya paling Anda sukai. Godaannya
+besar, memang. Jadi, pilih sebelum melihat, atau laporkan keduanya.
 
 ## Langkah 7 — Lihat di QGIS
 
@@ -145,8 +146,8 @@ terbesar dan catat apa yang ada di bawahnya: sawah, sungai, permukiman, atau tid
 
 ## Langkah 8 — Tulis satu halaman {#sec-proyek-templat}
 
-Salin templat ini. Kalau tidak muat satu halaman, yang harus dipotong adalah pembukaannya,
-bukan batasannya.
+Mulai dari halaman kosong itu berat, jadi salin saja templat ini. Tidak muat satu halaman?
+Potong pembukaannya, bukan batasannya.
 
 ```markdown
 **Pertanyaan.** Satu kalimat, dengan tempat dan dua periode.
@@ -168,8 +169,8 @@ ditunjukkan data ini.
 
 ## Contoh sampai selesai: air baru di Temayang {#sec-proyek-contoh}
 
-Kecamatan Temayang ada di Kabupaten Bojonegoro, Jawa Timur. Alasan memilihnya sangat
-praktis: di sana ada perubahan yang jawabannya bisa dicocokkan. **Bendungan
+Kecamatan Temayang ada di Kabupaten Bojonegoro, Jawa Timur. Mengapa Temayang? Alasannya
+sangat praktis: di sana ada perubahan yang kunci jawabannya sudah tersedia. **Bendungan
 Gongseng** diresmikan pada 30 November 2021, dan menurut keterangan pemerintah
 [luas genangannya 390,6 hektare](https://setneg.go.id/baca/index/presiden_jokowi_resmikan_bendungan_tugu_dan_bendungan_gongseng_di_jawa_timur).
 Kalau cara kita benar, waduk itu harus muncul.
@@ -205,8 +206,8 @@ print("yang kuat    :", f"{r['kuat_ha']:,.0f} ha")
 ```
 
 `persen_terpantau` adalah persentase yang berubah **dari wilayah yang terpantau**, bukan
-persentase wilayah yang terpantau. Namanya mudah menipu; saya cetak dengan kata lain supaya
-tidak salah kutip.
+persentase wilayah yang terpantau. Namanya mudah menipu (dibaca dua kali pun masih bisa
+terbalik), jadi saya cetak dengan kata lain supaya tidak salah kutip.
 
 ### Buka foldernya
 
@@ -218,9 +219,9 @@ tidak salah kutip.
 
 ![Isi folder hasil dan `RINGKASAN.md` di JupyterLab. **1** daftar berkas; **2** angka utamanya; **3** batasan yang ditulis otomatis dan boleh Anda salin ke laporan.](../gambar/layar/40-01-ringkasan-jupyterlab.png){#fig-layar-40-01 .layar fig-alt="JupyterLab: di kiri daftar berkas folder proyek-temayang, di kanan pratinjau RINGKASAN.md dengan bagian Hasil dan Batasan."}
 
-Berhenti sebentar di angka utamanya. Tujuh ratusan hektare air baru, padahal luas genangan
-resmi waduknya 390,6 ha. Hampir dua kali lipat. Kalau laporannya ditulis sekarang,
-kalimatnya akan terdengar hebat, dan keliru.
+Eh, berhenti sebentar di angka utamanya. Tujuh ratusan hektare air baru, padahal luas
+genangan resmi waduknya 390,6 ha. Kok hampir dua kali lipat? Kalau laporannya ditulis
+sekarang, kalimatnya akan terdengar hebat, dan keliru.
 
 ### Lihat petanya
 
@@ -269,8 +270,9 @@ Tiga hal terlihat, dan tidak satu pun terbaca dari angkanya:
 - Ada gumpalan **B** yang bentuknya serupa, tepat di batas barat.
 - Ada taburan hijau muda hampir di mana-mana.
 
-Gumpalan itu punya nama, dan namanya ada di peta umum. Letakkan hasil kita di atas
-OpenTopoMap, peta yang digambar dari data OpenStreetMap, lalu perbesar ke barat daya:
+A dan B tentu bukan nama aslinya. Gumpalan itu punya nama, dan namanya ada di peta umum.
+Letakkan hasil kita di atas OpenTopoMap, peta yang digambar dari data OpenStreetMap, lalu
+perbesar ke barat daya:
 
 ```{python}
 #| label: fig-proyek-osm
@@ -296,9 +298,10 @@ plt.show()
 **A** adalah Waduk Gongseng. **B** adalah **Waduk Pacal**, dan waduk itu
 [beroperasi sejak 1933](https://bojonegorokab.go.id/profil/daerah/geografi).
 
-Jadi "air baru" di B bukan waduk baru. Yang bertambah hanya airnya: tepi waduk yang di
-sebagian besar pengamatan 2019 kering, di sebagian besar pengamatan 2025 tergenang. Data ini tidak mengatakan
-sebabnya, dan saya tidak akan menebaknya di laporan.
+Jadi "air baru" di B bukan waduk baru. Waduknya sudah lama di situ; yang bertambah hanya
+airnya. Tepi waduk yang di sebagian besar pengamatan 2019 kering, di sebagian besar
+pengamatan 2025 tergenang. Sebabnya apa? Data ini tidak mengatakannya, dan saya tidak akan
+menebaknya di laporan.
 
 ### Pisahkan dan uji ambangnya
 
@@ -336,9 +339,10 @@ for ambang in (0.10, 0.25, 0.40):
 print("* hanya bagian yang masuk Kecamatan Temayang")
 ```
 
-Baris pertama harus sama dengan angka ringkasan. Kalau tidak, ada yang salah di kode Anda.
+Total di baris pertama harus sama dengan angka ringkasan. Kalau tidak, ada yang salah di kode
+Anda.
 
-Lalu baca ke bawah, kolom demi kolom. Kolom *tersebar* turun dari
+Sudah cocok? Sekarang baca ke bawah, kolom demi kolom. Kolom *tersebar* turun dari
 `{python} f"{hasil[0.10]['sisa']:.0f}"` ha menjadi hampir nol; hampir separuh angka utama kita
 ternyata piksel lepas yang tidak tahan ambang yang sedikit lebih ketat. Kolom *A* nyaris
 bertahan. Waduk barunya nyata; "tujuh ratusan hektare"-nya tidak.
@@ -371,8 +375,8 @@ for ambang in hasil:
     print(f"{ambang:6.2f} {hasil[ambang]['a']:9.0f} {k:14.0f}")
 ```
 
-Selisihnya kecil di ketiga ambang. Jadi kesimpulan tentang A tahan terhadap dua uji yang
-berbeda.
+Selisihnya kecil di ketiga ambang. Artinya, kesimpulan tentang A sudah diuji dengan dua cara
+yang berbeda, dan ia lulus dua-duanya.
 
 ::: {.callout-note}
 ## Mengapa tidak 390,6 hektare?
@@ -407,8 +411,9 @@ ke bagian lain kecamatan.
 
 ### Laporannya {#sec-proyek-laporan}
 
-Terakhir, laporan satu halaman. Angkanya tidak saya ketik; semuanya diambil dari run di atas.
-Sel ini juga menyimpan laporannya sebagai `LAPORAN.md` di folder hasil.
+Terakhir, laporan satu halaman. Angkanya tidak ada yang saya ketik; semuanya diambil dari
+run di atas, supaya tidak ada yang salah salin. Sel ini juga menyimpan laporannya sebagai
+`LAPORAN.md` di folder hasil.
 
 ```{python}
 #| output: asis
@@ -535,4 +540,4 @@ Petunjuk dan jawaban ada di @sec-jawaban.
   Temayang ini pun belum selesai sampai ada yang melihatnya di sana.
 :::
 
-Itu proyek pertama Anda. Yang kedua selalu lebih cepat.
+Selesai? Selamat, itu proyek pertama Anda. Yang kedua selalu lebih cepat.

@@ -27,22 +27,22 @@ udaranya buruk."*
 Itu saja. Tidak ada angka, tidak ada tautan, tidak ada grafik, tidak ada rentang
 tanggal. Cuma keterangan dari seseorang yang menghirup udaranya setiap hari.
 
-Kalau dinilai dengan standar ilmiah yang ketat, kalimat itu nyaris tidak ada
-nilainya. Tidak bisa diverifikasi, tidak terkuantifikasi, sumbernya tunggal. Dan
-justru di situlah letak persoalannya — karena **itulah bentuk data yang paling
-sering sampai ke kita**. Bukan tabel, bukan CSV. Keluhan. Pesan singkat. Foto langit
-oranye tanpa keterangan waktu. Cerita di ruang tunggu puskesmas.
+Berapa nilai kalimat itu menurut standar ilmiah yang ketat? Nyaris tidak ada. Ia tidak
+bisa diverifikasi, tidak terkuantifikasi, sumbernya tunggal. Dan justru di situlah letak
+persoalannya, karena **itulah bentuk data yang paling sering sampai ke kita**. Bukan
+tabel, bukan CSV. Keluhan. Pesan singkat. Foto langit oranye tanpa keterangan waktu.
+Cerita di ruang tunggu puskesmas.
 
-Kita punya dua pilihan menghadapi data semacam itu. Mengabaikannya karena "tidak
-ilmiah" — yang sopan tapi malas, dan sering keliru. Atau memperlakukannya sebagai
-apa adanya: **sebuah hipotesis yang layak diuji**, disampaikan oleh orang yang
+Di depan data semacam itu, kita punya dua pilihan. Yang pertama, mengabaikannya karena
+"tidak ilmiah". Sopan, tetapi malas, dan sering keliru. Yang kedua, memperlakukannya
+sebagai apa adanya: **sebuah hipotesis yang layak diuji**, disampaikan oleh orang yang
 kebetulan berada jauh lebih dekat ke kejadian daripada kita.
 
 Saya pilih yang kedua. Pertanyaannya jadi: bisakah satelit membenarkan keterangan
 itu? Kalau bisa, seberapa tepat? Dan seberapa cepat kita bisa tahu — dalam hitungan
 menit, atau harus menunggu laporan resmi bulan depan?
 
-Bab ini menelusuri jawabannya, lalu menghubungkan asapnya dengan api yang
+Di bab ini kita cari jawabannya pelan-pelan, lalu kita hubungkan asapnya dengan api yang
 menyebabkannya.
 
 ## Menjalankan
@@ -61,11 +61,11 @@ Tabel dan gambar di bagian naratif bab ini berasal dari run Juli itu. Versi deng
 tanggal terkunci, yang bisa Anda ulangi kapan saja, ada di @sec-asap-ulang.
 :::
 
-Satu perintah, tiga sumber data yang dirangkai jadi satu cerita: PM2.5 dari model
-atmosfer CAMS, indeks aerosol dari Sentinel-5P, dan titik panas dari FIRMS. Yang
-`days=45` itu penting — saya ingin melihat cukup banyak hari **sebelum** episodenya
-supaya ada pembanding. Grafik yang cuma menampilkan minggu buruknya saja akan
-membuat semua hari terlihat buruk.
+Perintahnya satu, sumber datanya tiga: PM2.5 dari model atmosfer CAMS, indeks aerosol
+dari Sentinel-5P, dan titik panas dari FIRMS. Ketiganya dirangkai jadi satu cerita. Lalu
+mengapa `days=45`, padahal keluhannya hanya soal hampir seminggu? Karena saya ingin
+melihat cukup banyak hari **sebelum** episodenya, supaya ada pembanding. Grafik yang
+cuma menampilkan minggu buruknya saja akan membuat semua hari terlihat buruk.
 
 ## Rantai sebab-akibat
 
@@ -87,18 +87,18 @@ penafsiran saya.
 
 Tanggal 22, 23, dan 25 Juli tidak dimuat di tabel ini.
 
-Perhatikan baris pertama dulu. Lima setengah minggu — dari pertengahan Juni sampai
-21 Juli — udara Palangka Raya **baik-baik saja**. PM2.5 di kisaran 5–14 µg/m³,
-seluruhnya di bawah pedoman WHO. Ini bukan kota yang memang selalu berpolusi. Ini
+Perhatikan baris pertama dulu. Selama lima setengah minggu, dari pertengahan Juni sampai
+21 Juli, udara Palangka Raya **baik-baik saja**. PM2.5-nya di kisaran 5–14 µg/m³,
+seluruhnya di bawah pedoman WHO. Jadi ini bukan kota yang memang selalu berpolusi. Ini
 kota yang udaranya normal, lalu berubah.
 
-Lalu, **23 Juli: titik panas melonjak dari nyaris nol menjadi 36–46 per hari.**
-Bukan naik perlahan — melompat. Sehari sebelumnya baru 9.
+Kapan berubahnya? **23 Juli: titik panas melonjak dari nyaris nol menjadi 36–46 per
+hari.** Ia tidak naik perlahan, tetapi melompat. Sehari sebelumnya baru 9.
 
-PM2.5 melewati pedoman WHO sehari kemudian, 24 Juli, dan pada hari yang sama masuk
-kategori Sedang. Masuk **Tidak Sehat** pada 27 Juli, dan bertahan di situ. Pada 29 Juli
-angkanya 81,1 µg/m³ — **5,4 kali pedoman WHO untuk paparan 24 jam** — dan grafiknya
-masih menanjak, belum menunjukkan tanda melandai.
+Udaranya menyusul. PM2.5 melewati pedoman WHO sehari kemudian, 24 Juli, dan pada hari
+yang sama masuk kategori Sedang. Pada 27 Juli ia masuk **Tidak Sehat**, dan bertahan di
+situ. Pada 29 Juli angkanya 81,1 µg/m³, atau **5,4 kali pedoman WHO untuk paparan 24
+jam**, dan grafiknya masih menanjak, belum menunjukkan tanda melandai.
 
 (Di @fig-plk, titik 24 Juli digambar lebih rendah daripada di tabel, sekitar 13 µg/m³,
 masih di bawah garis WHO. Tentang angka hari-hari terakhir yang bisa bergeser, lihat
@@ -123,10 +123,10 @@ terkalibrasi oleh pengalaman bertahun-tahun di tempat yang sama.
 
 ## Kubu Raya: lebih parah lagi
 
-Setelah Palangka Raya, wajar kalau perhatian bergeser ke Kalimantan Barat —
-provinsi yang di @sec-karhutla-provinsi tercatat sedang menjalani awal musim
-terburuk ketiga dalam 26 tahun. Dua kabupaten yang paling sering disebut BMKG:
-Kubu Raya dan Ketapang.
+Dari Palangka Raya, wajar kalau perhatian kita bergeser ke Kalimantan Barat. Di
+@sec-karhutla-provinsi, provinsi itu tercatat sedang menjalani awal musim terburuk
+ketiga dalam 26 tahun. Dua kabupatennya paling sering disebut BMKG: Kubu Raya dan
+Ketapang.
 
 ```python
 ec.run("haze", out_dir="haze-kubu-raya", bbox="108.95,-1.30,109.95,-0.05", days=45,
@@ -155,18 +155,18 @@ Terus terang, reaksi pertama saya adalah mencurigai perintahnya. Saya periksa
 bbox-nya, saya periksa rentang tanggalnya, saya jalankan ulang. Hasilnya sama.
 Ternyata bukan kode saya yang keliru — dugaan sayalah yang terlalu sederhana.
 
-Penjelasan yang masuk akal begini. Ketapang itu kabupaten yang sangat luas, jadi
-2.196 titik panas tersebar tipis di wilayah yang besar; kerapatannya tidak seberapa.
-Wilayahnya juga terbuka ke laut, jadi anginnya lebih leluasa membawa asap keluar.
-Kubu Raya kebalikannya: lebih ringkas, gambutnya rendah dan basah, dan yang
-terpenting — ia berimpit langsung dengan Pontianak, kota besar tempat ratusan ribu
-orang menghirup udara yang sama.
+Penjelasan yang masuk akal begini. Ketapang itu kabupaten yang sangat luas, jadi 2.196
+titik panas tersebar tipis di wilayah yang besar; kerapatannya tidak seberapa.
+Wilayahnya juga terbuka ke laut, jadi anginnya lebih leluasa membawa asap keluar. Kubu
+Raya kebalikannya. Ia lebih ringkas, gambutnya rendah dan basah, dan yang terpenting, ia
+berimpit langsung dengan Pontianak, kota besar tempat ratusan ribu orang menghirup udara
+yang sama.
 
-Pelajarannya, kalau boleh saya rumuskan: **banyak api tidak otomatis berarti banyak
-asap di tempat orang tinggal.** Yang menentukan dampak ke manusia bukan jumlah
-titik panas, melainkan di mana apinya, apa yang terbakar, ke mana anginnya, dan
-siapa yang ada di jalur asapnya. Peta titik panas saja tidak cukup untuk memutuskan
-ke mana bantuan dikirim.
+Pelajarannya, kalau boleh saya rumuskan: **banyak api tidak otomatis berarti banyak asap
+di tempat orang tinggal.** Lalu apa yang menentukan dampaknya ke manusia? Bukan jumlah
+titik panas, melainkan di mana apinya, apa yang terbakar, ke mana anginnya, dan siapa
+yang ada di jalur asapnya. Peta titik panas saja tidak cukup untuk memutuskan ke mana
+bantuan dikirim.
 
 Tapi — dan ini bagian yang harus saya tegaskan — tolong perlakukan seluruh paragraf
 penjelasan tadi sebagai **hipotesis**, bukan kesimpulan. Saya belum menguji
@@ -246,14 +246,13 @@ Tenggorokan yang perih tidak.
 
 Terakhir, langkah yang menurut saya membuat seluruh pekerjaan ini punya arti.
 
-Palangka Raya berada di Kalimantan Tengah — provinsi yang di
-@sec-karhutla-provinsi tercatat sebagai **anomali relatif terbesar**: ×3,0 dibanding
-normal dekade terakhir. Jadi udara buruk di sini sebetulnya bukan kejutan. Justru
-persis yang sudah tersirat dari rekaman panjangnya, beberapa minggu sebelum ada
-yang mengeluh.
+Palangka Raya berada di Kalimantan Tengah, provinsi yang di @sec-karhutla-provinsi
+tercatat sebagai **anomali relatif terbesar**: ×3,0 dibanding normal dekade terakhir.
+Jadi, apakah udara buruk di sini sebuah kejutan? Sebetulnya bukan. Justru persis itu
+yang sudah tersirat dari rekaman panjangnya, beberapa minggu sebelum ada yang mengeluh.
 
-Di sinilah letak gunanya menggabungkan dua skenario. `fire-history` memberi konteks
-historis; `haze` memberi kondisi sekarang. Sendiri-sendiri, keduanya menghasilkan
+Di sinilah gunanya dua skenario dipakai bersama. `fire-history` memberi konteks
+historis; `haze` memberi kondisi sekarang. Sendiri-sendiri, keduanya hanya menghasilkan
 kalimat yang lemah.
 
 Coba bandingkan tiga kalimat berikut, yang semuanya benar:
@@ -270,18 +269,19 @@ pedoman itu buruk sekali, atau biasa saja untuk musim kemarau?
 > "Asap ini bagian dari musim yang tiga kali lebih aktif dibanding normal dekade
 > terakhir, dan PM2.5-nya sudah lima kali pedoman WHO sambil terus naik."
 
-Kalimat ketiga jauh lebih sulit diabaikan. Isinya data yang sama persis — yang
-bertambah cuma konteks, dan konteks itu datang dari satu perintah tambahan yang
-selesai dalam beberapa menit.
+Kalimat ketiga jauh lebih sulit diabaikan, padahal isinya data yang sama persis. Yang
+bertambah cuma konteks, dan konteks itu datang dari satu perintah tambahan yang selesai
+dalam beberapa menit.
 
 ## Ulangi sendiri {#sec-asap-ulang}
 
-Kita uji lagi kalimat pembuka bab ini, kali ini di laptop Anda. Tanggalnya kita kunci,
-supaya episodenya tetap sama kapan pun Anda mengerjakannya.
+Sekarang kita uji lagi kalimat pembuka bab ini, kali ini di laptop Anda. Tanggalnya kita
+kunci. Untuk apa? Supaya episodenya tetap sama kapan pun Anda mengerjakannya.
 
 ### Langkah 1 — Ubah keluhan menjadi pertanyaan
 
-Ambil kertas. Dari kalimat *"hampir seminggu kualitas udaranya buruk"*, tulis tiga hal:
+Laptopnya nanti dulu. Ambil kertas. Dari kalimat *"hampir seminggu kualitas udaranya
+buruk"*, tulis tiga hal:
 
 1. **Apa** yang diukur: PM2.5 harian, dan jumlah titik panas harian.
 2. **Di mana**: Palangka Raya, radius 30 km.
@@ -349,8 +349,9 @@ for kategori, n in s["days_by_ispu"].items():
 
 ### Langkah 4 — Bandingkan dengan run Juli
 
-Ada yang berbeda, dan Anda perlu menemukannya sendiri sebelum membaca paragraf berikut.
-Bandingkan nilai 29 Juli di keluaran Anda dengan tabel di awal bab.
+Ada yang berbeda di sini, dan Anda perlu menemukannya sendiri. Jadi jangan membaca
+paragraf berikut dulu. Bandingkan nilai 29 Juli di keluaran Anda dengan tabel di awal
+bab.
 
 ```{python}
 juli = {"2026-07-26": 24.4, "2026-07-27": 67.9,
@@ -360,16 +361,16 @@ for hari, lama in juli.items():
     print(f"{hari}   {lama:6.1f}   {s['pm25_ugm3_by_day'][hari]:8.1f}")
 ```
 
-Hari yang sama, kota yang sama, angka yang berbeda. Yang paling jauh justru hari terakhir,
-hari yang pada run Juli masih "hari ini". CAMS adalah prakiraan yang terus diperbarui, dan
-ketika run Juli dibuat, hari itu belum lengkap. Itu penjelasan yang paling masuk akal,
-tetapi tidak bisa dibuktikan di sini: data mentah run Juli tidak ada di folder hasil buku
-ini.
+Harinya sama, kotanya sama, angkanya berbeda. Yang paling jauh justru hari terakhir,
+hari yang pada run Juli masih "hari ini". CAMS adalah prakiraan yang terus diperbarui,
+dan ketika run Juli dibuat, hari itu belum lengkap. Itu penjelasan yang paling masuk
+akal, tetapi tidak bisa dibuktikan di sini: data mentah run Juli tidak ada di folder
+hasil buku ini.
 
-Kalimat *"lima kali pedoman WHO dan terus naik"* benar menurut data yang tersedia pada 29
-Juli. Dibaca ulang dari arsip, puncaknya lebih rendah dan garisnya mendatar. Kesimpulan
-pokoknya bertahan: beberapa hari buruk, didahului api, dengan kategori Tidak Sehat.
-Angka puncaknya tidak.
+Jadi, kelirukah kalimat *"lima kali pedoman WHO dan terus naik"*? Tidak, ia benar
+menurut data yang tersedia pada 29 Juli. Dibaca ulang dari arsip, puncaknya lebih rendah
+dan garisnya mendatar. Kesimpulan pokoknya bertahan: beberapa hari buruk, didahului api,
+dengan kategori Tidak Sehat. Angka puncaknya yang tidak.
 
 ::: {.callout-warning}
 ## Angka "hari ini" adalah angka sementara
@@ -394,12 +395,12 @@ Petunjuk dan jawaban ada di @sec-jawaban.
 
 ::: {.ringkasan}
 - Keluhan warga adalah hipotesis yang layak diuji; tulis ramalannya sebelum melihat data.
-- Urutannya yang meyakinkan: api, jeda sekitar dua hari, lalu PM2.5.
+- Urutannya yang meyakinkan: api, jeda satu sampai dua hari, lalu PM2.5.
 - Banyak titik panas di sebuah kabupaten tidak otomatis berarti udaranya paling buruk.
 - Indeks aerosol Sentinel-5P bisa diam saat asapnya menggantung dekat permukaan.
 - Batasan yang harus diingat: PM2.5 di sini keluaran model CAMS, dan angka hari-hari terakhir
   masih bisa berubah.
 :::
 
-Dari sesuatu yang berubah dalam hitungan hari, kita pindah ke sesuatu yang berubah dalam
-hitungan generasi: di mana orang tinggal.
+Asap berubah dalam hitungan hari. Berikutnya kita pindah ke sesuatu yang jauh lebih
+pelan, yang berubah dalam hitungan generasi: di mana orang tinggal.

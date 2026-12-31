@@ -27,16 +27,16 @@ QGIS (@sec-membaca-hasil). **Waktu:** kira-kira 75 menit; run-nya sendiri hanya
 beberapa menit.
 :::
 
-Di @sec-konsep Anda memetakan perubahan NDVI di Konawe Utara, Sulawesi Tenggara, dan
-mendapat satu persentase untuk seluruh kotak. Bayangkan seseorang membaca peta itu lalu
-bertanya:
+Satu kotak, satu persentase. Itulah yang Anda dapat di @sec-konsep ketika memetakan
+perubahan NDVI di Konawe Utara, Sulawesi Tenggara. Sekarang bayangkan seseorang membaca
+peta itu, lalu mulai bertanya:
 
 > Petak yang mana? Sejak kapan terbuka? Masih terbuka sekarang? Dan apakah itu
 > perluasan galian lama, atau sesuatu yang lain?
 
-Persentase tidak bisa menjawab satu pun dari empat pertanyaan itu. Bab ini memakai
-skenario yang bisa menjawab tiga yang pertama, dan membantu Anda berhati-hati dengan
-yang keempat.
+Empat pertanyaan, dan persentase tidak bisa menjawab satu pun. Lalu apa yang bisa? Bab ini
+memakai skenario yang bisa menjawab tiga yang pertama, dan membantu Anda berhati-hati
+dengan yang keempat.
 
 ## Langkah 1 — Pilih kotak yang layak diperiksa {#sec-bukaan-kotak}
 
@@ -66,9 +66,10 @@ Image(acuan.find("*_map.png"))
 4. Geser titik pusat ke sana dan kecilkan radiusnya. Kita pakai `lat=-3.35`,
    `lon=122.255`, radius 3 km.
 
-Mengapa radius sekecil itu? `new-openings` tidak merata-ratakan citra setahun. Ia
-membuka **setiap tanggal satu per satu** pada resolusi 10 m. Karena itu radiusnya
-dibatasi 8 km, dan kotak kecil jauh lebih mudah diperiksa dengan mata.
+Mengapa radius sekecil itu? Karena `new-openings` tidak merata-ratakan citra setahun. Ia
+membuka **setiap tanggal satu per satu** pada resolusi 10 m, seperti orang yang membaca
+buku harian halaman demi halaman. Itu sebabnya radiusnya dibatasi 8 km. Lagi pula, kotak
+kecil jauh lebih mudah diperiksa dengan mata.
 
 ## Langkah 2 — Jalankan pencarian bukaan baru {#sec-bukaan-jalankan}
 
@@ -95,15 +96,17 @@ bukaan.files
 | `.geojson` | Garis tepi tiap petak, untuk QGIS |
 | `.tif` | Raster 10 m: 1 = mirip tambang, 2 = bukaan lain, 0 = teramati tanpa bukaan baru, 255 = tidak teramati |
 
-Di balik layar, sebuah petak disebut **bukaan baru** hanya kalau lolos semua syarat ini:
+Tidak semua tanah yang tampak terbuka langsung dicatat. Di balik layar, sebuah petak
+disebut **bukaan baru** hanya kalau lolos semua syarat ini:
 
 - NDVI mediannya pada periode `pre` di atas 0,6, artinya dulu hijau;
 - pada **dua pengamatan jelas terakhir** di periode `post` NDVI-nya di bawah 0,4, atau
   permukaannya air;
 - luasnya paling sedikit 0,05 ha, yaitu lima piksel.
 
-Syarat kedua membuang banyak alarm palsu. Awan tipis atau asap yang lolos saringan
-biasanya merusak satu tanggal, bukan dua tanggal terakhir sekaligus.
+Mengapa syarat kedua meminta dua pengamatan? Untuk membuang banyak alarm palsu. Awan tipis
+atau asap yang lolos saringan biasanya merusak satu tanggal, bukan dua tanggal terakhir
+sekaligus.
 
 ::: {.macet}
 - **`--radius is limited to …`**: radiusnya melebihi 8 km. Bagi wilayahnya menjadi
@@ -195,9 +198,9 @@ print("Terakhir hijau pada 2023:", celah.sum(), "dari", len(petak), "petak")
 print(f"Luasnya: {petak.ha[celah].sum():.1f} dari {petak.ha.sum():.1f} ha")
 ```
 
-Untuk petak seperti itu, kalimat "dibuka Februari 2025" keliru. Yang benar: "terbuka di
-antara Desember 2023 dan Februari 2025". Kalau tanggalnya penting, jalankan ulang dengan
-`pre` yang lebih dekat ke `post`.
+Jadi, bolehkah kita menulis "dibuka Februari 2025"? Untuk petak seperti itu, kalimatnya
+keliru. Yang benar: "terbuka di antara Desember 2023 dan Februari 2025". Kalau tanggalnya
+penting, jalankan ulang dengan `pre` yang lebih dekat ke `post`.
 
 5. Terakhir, lihat sebaran ukurannya:
 
@@ -208,25 +211,27 @@ for ket, p in [("di bawah 0,1 ha", petak[kecil]),
     print(f"{ket:<16}: {len(p):>3} petak, {p.ha.sum():>5.1f} ha")
 ```
 
-Sepertiga petaknya berukuran di bawah 0,1 ha, tetapi luasnya hampir tidak berarti.
-Petak sekecil itu hanya sepuluh piksel atau kurang: perlakukan sebagai petunjuk, jangan
-sebagai temuan. Jangan pula mengutip *jumlah* petak sebagai ukuran parahnya perubahan.
+Ramai jumlahnya, kecil luasnya. Sepertiga petaknya berukuran di bawah 0,1 ha, tetapi
+luasnya hampir tidak berarti. Petak sekecil itu hanya sepuluh piksel atau kurang:
+perlakukan sebagai petunjuk, jangan sebagai temuan. Jangan pula mengutip *jumlah* petak
+sebagai ukuran parahnya perubahan.
 
 ## Langkah 5 — Uji label dan pemeriksaan radarnya {#sec-bukaan-uji}
 
 ### Seberapa kokoh "mirip tambang"?
 
-Label itu datang dari satu angka, `swir_red_ratio`: pantulan inframerah gelombang pendek
-dibagi pantulan merah. Pasir tercuci dan air memberi rasio rendah. Aturannya:
+Labelnya terdengar mantap, padahal ia datang dari satu angka, `swir_red_ratio`: pantulan
+inframerah gelombang pendek dibagi pantulan merah. Pasir tercuci dan air memberi rasio
+rendah. Aturannya:
 
 - rasio di bawah 1,15 → mirip tambang;
 - rasio di bawah 1,8 **dan** berjarak paling jauh 50 m dari tanah yang sudah terbuka
   sejak `pre` → mirip tambang;
 - selain itu → bukaan lain.
 
-Ambang 1,8 itu ditetapkan dari **satu lokasi di Kalimantan Barat**, dengan pasir yang
-terang. Di Konawe Utara tanahnya tampak jauh lebih merah. Jadi mari kita goyang
-ambangnya:
+Dari mana ambang 1,8 itu? Dari **satu lokasi di Kalimantan Barat**, dengan pasir yang
+terang. Di Konawe Utara tanahnya tampak jauh lebih merah. Jadi mari kita goyang ambangnya,
+dan lihat apa yang ikut bergoyang:
 
 ```{python}
 dekat = petak.distance_to_older_pit_m <= 50
@@ -263,11 +268,11 @@ perbesaran. "Tanah lama yang terbuka" di kolom jarak pun berarti permukaan teran
 
 ### Apakah radar sepakat?
 
-Pemeriksaan kedua tidak bergantung pada awan maupun warna tanah. Vegetasi memantulkan
-gelombang radar ke segala arah. Tanah gundul yang halus memantulkan lebih sedikit
-kembali ke satelit, sehingga di polarisasi VH ia menjadi **lebih gelap**. Kolom
-`vh_drop_db` mencatat penurunannya, dan `radar_agrees` bernilai `True` bila turun
-sedikitnya 1,5 dB.
+Sekarang kita minta pendapat kedua, kali ini dari radar. Ia tidak bergantung pada awan
+maupun warna tanah. Vegetasi memantulkan gelombang radar ke segala arah. Tanah gundul yang
+halus memantulkan lebih sedikit kembali ke satelit, sehingga di polarisasi VH ia menjadi
+**lebih gelap**. Kolom `vh_drop_db` mencatat penurunannya, dan `radar_agrees` bernilai
+`True` bila turun sedikitnya 1,5 dB.
 
 1. Kelompokkan menurut kapan petak pertama terlihat terbuka:
 
@@ -282,12 +287,12 @@ radar.round(1)
 2. Baca dari atas ke bawah. Untuk bukaan yang terlihat sejak awal 2025, radar hampir
    selalu sepakat. Untuk yang baru terlihat pada triwulan terakhir, tidak satu hektare pun.
 
-Itu tidak berarti petak triwulan terakhir palsu. Radar di sini memakai rata-rata per
-sepertiga periode `post`, sehingga petak yang baru terbuka awal Desember masih tercampur
-dengan bulan-bulan ketika ia hijau. Bisa juga vegetasinya ditebang atau mengering tetapi
-permukaannya masih kasar. Data ini tidak dapat memilih di antara keduanya. Kesimpulan
-yang jujur: petak itu **belum dikonfirmasi**, dan layak diperiksa ulang beberapa bulan
-lagi.
+Apakah itu berarti petak triwulan terakhir palsu? Bukan begitu artinya. Radar di sini
+memakai rata-rata per sepertiga periode `post`, sehingga petak yang baru terbuka awal
+Desember masih tercampur dengan bulan-bulan ketika ia hijau. Bisa juga vegetasinya
+ditebang atau mengering tetapi permukaannya masih kasar. Data ini tidak dapat memilih di
+antara keduanya. Kesimpulan yang jujur: petak itu **belum dikonfirmasi**, dan layak
+diperiksa ulang beberapa bulan lagi.
 
 ::: {.periksa}
 Ambil petak nomor 1 di tabel Anda. Anda sekarang harus bisa menyebutkan luasnya, rentang
@@ -297,8 +302,8 @@ sepakat. Kalau salah satunya belum bisa, ulangi langkah yang bersangkutan.
 
 ## Langkah 6 — Tumpangkan petaknya di QGIS {#sec-bukaan-qgis}
 
-Garis tepi petak paling berguna bila diletakkan di atas data lain. Kita tumpangkan di
-atas GeoTIFF selisih NDVI dari Langkah 1.
+Garis tepi petak yang sendirian di layar tidak bercerita banyak. Ia paling berguna bila
+diletakkan di atas data lain. Kita tumpangkan di atas GeoTIFF selisih NDVI dari Langkah&nbsp;1.
 
 1. Buka QGIS, buat proyek baru, lalu seret GeoTIFF `…_dndvi_….tif` dari folder
    `deforestasi-contoh` ke kanvas. Warnai seperti di @sec-membaca-hasil.
@@ -403,9 +408,9 @@ _k = sepakat["% juga merah di peta NDVI"].tolist()
 ```
 
 Bukaan dari awal 2025 hampir semuanya merah (`{python} _k[0]`%). Dari bukaan triwulan
-terakhir, hanya `{python} _k[-1]`%. Sebabnya sederhana: peta NDVI memakai **median
-setahun penuh**. Petak yang hijau sebelas bulan dan terbuka satu bulan tetap bermedian
-hijau.
+terakhir, hanya `{python} _k[-1]`%. Sebabnya sederhana: peta NDVI memakai **median setahun
+penuh**. Petak yang hijau sebelas bulan dan terbuka satu bulan tetap bermedian hijau. Yang
+satu bulan itu kalah suara.
 
 Kebalikannya juga terjadi. Banyak piksel merah di peta NDVI tidak masuk daftar bukaan
 baru, misalnya karena NDVI-nya turun tetapi tidak sampai terbuka, atau sempat terbuka
@@ -413,10 +418,11 @@ lalu hijau lagi sebelum akhir tahun.
 
 ## Langkah 8 — Lihat dari sisi radar {#sec-bukaan-mining}
 
-Skenario kedua di bab ini melihat wilayah yang lebih luas. `mining` menghasilkan dua
-produk sekaligus: peta kehilangan NDVI, dan komposit radar bernama **SIRAD**. SIRAD
-menumpuk rata-rata pantulan VH dari **tiga periode** ke dalam tiga warna: periode
-pertama merah, kedua hijau, ketiga biru.
+Sejauh ini kita mengamati kotak kecil dari dekat. Sekarang kita mundur beberapa langkah,
+karena skenario kedua di bab ini melihat wilayah yang lebih luas. `mining` menghasilkan
+dua produk sekaligus: peta kehilangan NDVI, dan komposit radar bernama **SIRAD**. SIRAD
+menumpuk rata-rata pantulan VH dari **tiga periode** ke dalam tiga warna: periode pertama
+merah, kedua hijau, ketiga biru.
 
 1. Jalankan dengan tiga periode. `epochs` harus berisi tepat tiga:
 
@@ -465,8 +471,8 @@ tinggi, bukan kegiatan apa yang terjadi. Pengukuran di bawah ini sejalan: tempat
 baru terbuka turun beberapa desibel, sedangkan tempat yang biru sudah gundul sejak 2024.
 :::
 
-Jangan percaya begitu saja pada tabel atau peringatan itu. Dua tempat di timur laut
-kotak ini memperlihatkannya dengan jelas.
+Tidak percaya? Bagus. Tabel dan peringatan itu memang jangan dipercaya begitu saja. Dua
+tempat di timur laut kotak ini memperlihatkannya dengan jelas.
 
 4. Potong tempat yang sama dari tiga gambar: citra 2024, citra 2026, dan SIRAD.
 
@@ -556,8 +562,9 @@ pemeriksa tambahan, bukan pengganti citra optik.
 | Wilayahnya selebar kabupaten? | `mining` atau `deforestation` dulu | `new-openings` maksimum 8 km |
 | Siapa yang membuka, dan apakah berizin? | Tidak satu pun | Butuh dokumen dan verifikasi lapangan |
 
-Urutan kerja yang masuk akal: pindai lebar dengan `deforestation`, perkecil dengan
-`new-openings`, lalu pakai SIRAD untuk melihat apakah permukaannya memang berubah.
+Harus memilih satu? Tidak juga. Urutan kerja yang masuk akal: pindai lebar dengan
+`deforestation`, perkecil dengan `new-openings`, lalu pakai SIRAD untuk melihat apakah
+permukaannya memang berubah.
 
 ::: {.callout-warning}
 ## Sebelum hasil ini keluar dari komputer Anda
