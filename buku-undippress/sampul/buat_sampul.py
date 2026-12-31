@@ -35,7 +35,7 @@ SINI = os.path.dirname(os.path.abspath(__file__))
 BUKU = os.path.join(os.path.dirname(os.path.dirname(SINI)), "buku")
 
 # --- Yang berubah saat final -------------------------------------------------
-HALAMAN = 553            # jumlah halaman PDF cetak (xxxiii + 520)
+HALAMAN = 555            # jumlah halaman PDF cetak (xxxiii + 522)
 MM_PER_LEMBAR = 0.096    # sama dengan sampul "Quarto untuk Skripsi" (12 mm untuk 249 hlm);
                          # tanyakan ke percetakan, karena bergantung pada kertas isi
 PUNGGUNG = round(HALAMAN / 2 * MM_PER_LEMBAR)   # mm
@@ -87,14 +87,14 @@ TEX = r"""
 \node[anchor=north west, text width=@LTEKS@mm, text=mint, align=left,
   font=\uk{11}{16}] at (@XFT@,@YSUB@)
   {Panduan praktis earthchange dengan Python\\untuk kasus-kasus Indonesia};
-\node[anchor=west, text=white] at (@XFT@,@YNAMA@) {\uk{10.5}{12}\sedang Firman Hadi};
+\node[anchor=west, text=white] at (@XFT@,@YNAMA@) {\uk{10.5}{12}\sedang Firman Hadi \,·\, L.M. Sabri \,·\, Y. Wahyuddin};
 \node[anchor=east, text=mint] at (@XRT@,@YNAMA@) {\uk{9}{11}\sedang UNDIP Press};
 
 % ================= PUNGGUNG =================
 \fill[gelap] (@XS@,0) rectangle (@XF@,@H@);
 \node[rotate=-90, anchor=west, text=white] at (@XSM@,@YPT@)
   {\uk{13}{15}\bfseries Deteksi Perubahan dengan Citra Satelit%
-   \hspace{7mm}{\uk{9.5}{12}\mdseries\color{mint}Firman Hadi}};
+   \hspace{7mm}{\uk{9.5}{12}\mdseries\color{mint}Hadi \,·\, Sabri \,·\, Wahyuddin}};
 \node[rotate=-90, anchor=east, text=mint] at (@XSM@,@YPB@) {\uk{9}{11}\sedang UNDIP Press};
 
 % ================= SAMPUL BELAKANG =================

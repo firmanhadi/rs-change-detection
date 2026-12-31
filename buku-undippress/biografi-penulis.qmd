@@ -2,8 +2,8 @@
 
 <!-- Tata letak mengikuti buku UNDIP Press: foto di kiri, teks rata kanan-kiri di kanan
      (lingkungan biopenulis di undip-gaya.tex). Foto ada di foto-penulis/.
-     Teksnya diambil dari biografi di buku "Quarto untuk Skripsi"; kalimat terakhirnya
-     disesuaikan untuk buku ini. -->
+     Teksnya diambil dari biografi di buku "Quarto untuk Skripsi"; kalimat terakhir
+     biografi pertama disesuaikan untuk buku ini. -->
 
 ```{=latex}
 \begin{biopenulis}{foto-penulis/hadi.jpg}
@@ -23,6 +23,41 @@ pendukung keputusan spasial dan aplikasi WebGIS untuk pemerintah dan lembaga int
 Bank Dunia, FAO, ADB, JAXA, Bappenas, dan BKPM. Pengguna setia perangkat lunak sumber terbuka sejak
 memetakan lahan kritis dengan GRASS GIS pada 2004, dan kini mengembangkan `earthchange`, perangkat
 lunak yang dipakai di buku ini. Dapat dihubungi melalui <https://firmanhadi.id>.
+
+```{=latex}
+\end{biopenulis}
+\begin{biopenulis}{foto-penulis/sabri.jpg}
+```
+::: {.content-visible unless-format="pdf"}
+![](foto-penulis/sabri.jpg){fig-alt="Foto L.M. Sabri" width="30%"}
+:::
+
+**Dr. L.M. Sabri, S.T., M.T.** menjadi pengajar di Departemen Teknik Geodesi, Fakultas Teknik,
+Universitas Diponegoro sejak tahun 2008. Lahir di Kendari pada 9 Maret 1977. Meraih gelar Sarjana
+Teknik Geodesi di Institut Teknologi Nasional Bandung pada tahun 2001, gelar Master Teknik Geodesi di
+Institut Teknologi Bandung pada tahun 2005, dan gelar Doktor Ilmu Teknik Geomatika di Universitas
+Gadjah Mada pada tahun 2018. Memfokuskan pengajaran dan penelitian di bidang survei terestris dan
+geodesi fisis. Menjadi anggota Konsorsium Gayaberat Indonesia sejak tahun 2017. Penggiat olahraga
+judo, sambo, kurash, dan *trail running*.
+
+```{=latex}
+\end{biopenulis}
+\begin{biopenulis}{foto-penulis/wahyuddin.jpg}
+```
+::: {.content-visible unless-format="pdf"}
+![](foto-penulis/wahyuddin.jpg){fig-alt="Foto Y. Wahyuddin" width="30%"}
+:::
+
+**Dr. Ir. Yasser Wahyuddin, S.T., M.T., M.Sc., IPP.** merupakan dosen di Departemen Teknik Geodesi,
+Fakultas Teknik, Universitas Diponegoro, Semarang. Beliau menyelesaikan pendidikan Sarjana (S1) Teknik
+Perencanaan Wilayah dan Kota pada tahun 2011 dan Magister (S2) Pembangunan Wilayah dan Kota pada tahun
+2013 di Universitas Diponegoro, serta meraih gelar Doktor (S3) dari Université de Lyon, Prancis, pada
+tahun 2019 dalam bidang Politik Perkotaan dan Metropolitan. Bidang keahliannya mencakup perencanaan dan
+pembangunan wilayah, kebijakan perkotaan, analisis spasial, teknologi geospasial, serta transformasi
+sosial-ekonomi perkotaan. Penelitiannya berfokus pada analisis geografi digital, perkembangan *smart
+city*, perubahan morfologi kota, serta dampak ekonomi digital terhadap kehidupan perkotaan. Selain aktif
+meneliti dan melaksanakan pengabdian kepada masyarakat, beliau juga menggeluti hobi bermain bola bersama
+Funfootball Community dan aktif di Java 250 Night Ride Community.
 
 ```{=latex}
 \end{biopenulis}

@@ -236,7 +236,7 @@ Buku ini tersedia dalam format HTML dan PDF. Kode sumbernya terbuka di
 
 ## Sitasi {.unnumbered}
 
-> Hadi, F. (2026). *Deteksi perubahan dengan citra satelit: Panduan praktis
+> Hadi, F., Sabri, L. M., & Wahyuddin, Y. (2026). *Deteksi perubahan dengan citra satelit: Panduan praktis
 > earthchange dengan Python untuk kasus-kasus Indonesia*. Universitas Diponegoro.
 > <https://firmanhadi.github.io/rs-change-detection/buku/>
 

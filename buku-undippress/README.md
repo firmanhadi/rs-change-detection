@@ -70,7 +70,7 @@ keempat sisi.
 
 Tiga hal diatur di bagian atas `buat_sampul.py`:
 
-- `HALAMAN` dan `MM_PER_LEMBAR` menentukan **tebal punggung**. Angka 27 mm untuk 553 halaman
+- `HALAMAN` dan `MM_PER_LEMBAR` menentukan **tebal punggung**. Angka 27 mm untuk 555 halaman
   memakai perbandingan yang sama dengan sampul *Quarto untuk Skripsi* (12 mm untuk 249
   halaman). Tebal sebenarnya bergantung pada kertas isi: **tanyakan ke percetakan**.
 - `ISBN` kini masih `978-623-417-XXX-X`.
