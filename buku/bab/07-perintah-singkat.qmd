@@ -41,7 +41,7 @@ boleh ikut: cukup beri mereka @sec-instalasi dan bab ini.
    Buka aplikasi **Terminal**.
 
    ## Windows
-   Buka **Miniforge Prompt** dari menu Start.
+   Buka **miniforge3 Prompt** dari menu Start.
    :::
 
 2. Aktifkan environment-nya. Ketik baris ini, lalu tekan {{< kbd Enter >}}:

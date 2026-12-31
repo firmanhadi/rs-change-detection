@@ -1,0 +1,6 @@
+/.quarto/
+/_book/
+/_freeze/
+/bab/*_files/
+/index_files/
+**/*.quarto_ipynb

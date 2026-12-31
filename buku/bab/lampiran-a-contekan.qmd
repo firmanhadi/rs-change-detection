@@ -19,12 +19,12 @@ diperiksa pada `earthchange` 0.4.1.
 
 ## Windows
 
-| Yang ingin dilakukan | Ketik di Miniforge Prompt |
+| Yang ingin dilakukan | Ketik di miniforge3 Prompt |
 |:-------------------|:-------------------------|
 | Masuk ke folder kerja | `cd %USERPROFILE%\belajar-earthchange` |
 | Mengaktifkan environment | `conda activate earthchange` |
 | Membuka JupyterLab | `jupyter lab` |
-| Menutup JupyterLab | {{< kbd Ctrl-C >}}; bila ditanya, `y` lalu {{< kbd Enter >}} |
+| Menutup JupyterLab | {{< kbd Ctrl-C >}}; langsung berhenti, tanpa pertanyaan |
 | Melihat isi folder | `dir` |
 | Memperbarui paket | `pip install -U "earthchange[all]"` |
 

@@ -63,8 +63,9 @@ panjang dipotong; tempatnya bertulisan *baris dipotong*. Nama pengguna diganti
 komputer Anda, yang muncul adalah nama dan folder Anda sendiri, misalnya
 `/Users/sari` atau `C:\Users\sari`. Nomor versi juga boleh lebih baru.
 
-Langkah-langkah untuk Windows disusun dari dokumentasi resmi dan tidak dicoba di komputer
-Windows untuk edisi ini.
+Gambar layar Windows lain ceritanya: semuanya tangkapan layar asli. Seluruh langkah
+Windows di bab ini dijalankan ulang untuk edisi ini pada Desember 2026, di Windows 11
+bercip ARM, dengan akun biasa tanpa hak administrator. Nama penggunanya `sari`.
 :::
 
 ## Langkah 1 — Buka terminal {#sec-instalasi-terminal}
@@ -89,10 +90,12 @@ Di Linux, cari aplikasi **Terminal** di menu aplikasi.
 
 1. Tekan tombol {{< kbd Windows >}} di papan ketik. Menu Start terbuka.
 2. Ketik `cmd`.
-3. Klik **Command Prompt**. Sebuah jendela hitam berisi teks terbuka.
+3. Klik **Command Prompt** (@fig-layar-02-16). Sebuah jendela hitam berisi teks terbuka.
+
+![Menu Start setelah `cmd` diketik. **1** Command Prompt, yang perlu diklik.](../gambar/layar/02-16-win-cmd.png){#fig-layar-02-16 .layar width="70%" fig-alt="Menu Start Windows 11 dengan kata cmd di kotak pencarian dan Command Prompt sebagai hasil teratas."}
 
 Jendela ini hanya untuk latihan di langkah ini. Mulai Langkah 3 Anda akan memakai
-jendela lain yang bernama **Miniforge Prompt**.
+jendela lain yang bernama **miniforge3 Prompt**.
 
 :::
 
@@ -150,9 +153,11 @@ bawaan? Tenang, yang itu tidak disentuh, jadi tidak ada yang rusak.
 ## macOS / Linux
 
 Tidak tahu Mac Anda memakai cip apa? Klik lambang Apple di pojok kiri atas layar →
-**About This Mac**. Bila tertulis **Chip: Apple M…**, pilih
+**About This Mac** (@fig-layar-02-24). Bila tertulis **Chip: Apple M…**, pilih
 **arm64 (Apple Silicon)**. Bila tertulis **Processor: … Intel …**, pilih
 **x86_64 (Intel)**.
+
+![Jendela *About This Mac*. **1** baris Chip. Di sini tertulis Apple M5, jadi pilihannya arm64. Nomor seri sengaja dikaburkan.](../gambar/layar/02-24-mac-about.png){#fig-layar-02-24 .layar width="38%" fig-alt="Jendela About This Mac milik sebuah MacBook Pro: baris Chip bertulisan Apple M5, lalu Memory, Startup disk, Serial number yang dikaburkan, dan macOS."}
 
 Berkas berukuran kira-kira 90 MB masuk ke folder **Downloads**. Namanya
 `Miniforge3-Darwin-arm64.sh` (cip Apple) atau `Miniforge3-Darwin-x86_64.sh`
@@ -160,11 +165,20 @@ Berkas berukuran kira-kira 90 MB masuk ke folder **Downloads**. Namanya
 
 ## Windows
 
-Pilih **Windows x86_64**. Hampir semua laptop Windows memakai jenis ini. Kotak
-**arm64 (experimental)** hanya untuk laptop bercip ARM.
+Pilih **Windows x86_64**. Hampir semua laptop Windows memakai jenis ini.
 
-Berkas bernama `Miniforge3-Windows-x86_64.exe`, kira-kira 160 MB, masuk ke folder
-**Downloads**.
+Laptop Anda bercip ARM, misalnya Snapdragon? Pilih **Windows x86_64** juga, bukan
+**arm64 (experimental)**. Windows 11 di cip ARM bisa menjalankan program x86_64, dan
+begitulah bab ini diuji. Versi arm64 tidak saya coba, tetapi pemasangan di Langkah 6
+kemungkinan besar gagal di sana: `pyogrio`, salah satu pustaka yang dibutuhkan, belum
+menyediakan berkas jadi untuk Windows ARM saat buku ini ditulis.
+
+Tidak tahu cip laptop Anda? Buka **Settings → System → About**, lalu baca baris
+**System type**. Laptop bercip ARM bertulisan *ARM-based processor*.
+
+Berkasnya masuk ke folder **Downloads**, kira-kira 150 MB. Di sana namanya tampil sebagai
+`Miniforge3-Windows-x86_64`, tanpa `.exe` di belakangnya, karena Windows menyembunyikan
+akhiran nama berkas.
 
 :::
 
@@ -217,25 +231,45 @@ diblokir, minta bagian TI mengizinkan `conda-forge.org`, `github.com`,
 
 ## Windows
 
-1. Buka folder **Downloads**, klik dua kali `Miniforge3-Windows-x86_64.exe`. Bila
-   muncul layar biru *Windows protected your PC*, klik **More info** →
-   **Run anyway**.
+1. Buka folder **Downloads**, klik dua kali `Miniforge3-Windows-x86_64`
+   (@fig-layar-02-17). Bila muncul layar biru *Windows protected your PC*, klik
+   **More info** → **Run anyway**. Di laptop bercip ARM muncul pemberitahuan bahwa
+   pemasang ini untuk x86_64; klik **OK**.
+
+![Folder Downloads. **1** pemasang Miniforge. Akhiran `.exe` tidak ditampilkan; kolom **Type** menyebutnya *Application*.](../gambar/layar/02-17-win-unduhan.png){#fig-layar-02-17 .layar fig-alt="File Explorer membuka folder Downloads berisi satu berkas, Miniforge3-Windows-x86_64, bertipe Application."}
+
 2. Di layar sambutan, klik **Next**.
 3. Di layar lisensi, klik **I Agree**.
-4. Pilih **Just Me (recommended)**, klik **Next**.
+4. Pilih **Just Me (recommended)**, klik **Next** (@fig-layar-02-18). Pilihan ini tidak
+   butuh hak administrator.
+
+![Layar *Select Installation Type*. **1** Just Me, **2** Next.](../gambar/layar/02-18-win-just-me.png){#fig-layar-02-18 .layar width="60%" fig-alt="Jendela pemasang Miniforge3 dengan pilihan Just Me (recommended) terpilih dan tombol Next."}
+
 5. Lokasi pemasangan: biarkan apa adanya, klik **Next**. Bila nama pengguna Windows
    Anda mengandung spasi atau huruf beraksen, ganti lokasinya menjadi
    `C:\miniforge3`.
 6. Di **Advanced Installation Options**, pastikan **Create shortcuts** tercentang.
-   Biarkan **Add installation to my PATH** tidak tercentang. Klik **Install**.
-7. Tunggu beberapa menit, klik **Next**, lalu **Finish**.
-8. Tekan tombol {{< kbd Windows >}}, ketik `Miniforge Prompt`, tekan
-   {{< kbd Enter >}}. **Inilah terminal Anda** untuk seluruh buku ini.
+   Biarkan **Add installation to my PATH** tidak tercentang. Klik **Install**
+   (@fig-layar-02-19).
+
+![Layar *Advanced Installation Options*. **1** Create shortcuts tercentang, **2** PATH dibiarkan kosong, **3** Install.](../gambar/layar/02-19-win-opsi.png){#fig-layar-02-19 .layar width="60%" fig-alt="Jendela pemasang Miniforge3 dengan kotak Create shortcuts tercentang, kotak Add installation to my PATH kosong, dan tombol Install."}
+
+7. Tunggu beberapa menit (di komputer uji, sekitar dua menit), klik **Next**, lalu
+   **Finish**.
+8. Tekan tombol {{< kbd Windows >}}, lalu ketik `miniforge`. Di bawah **Best match**
+   muncul **miniforge3 Prompt** dengan keterangan **App** (@fig-layar-02-20). Klik itu.
+   **Inilah terminal Anda** untuk seluruh buku ini.
+
+![Menu Start setelah `miniforge` diketik. **1** miniforge3 Prompt, dengan keterangan *App*.](../gambar/layar/02-20-win-start-miniforge.png){#fig-layar-02-20 .layar width="70%" fig-alt="Menu Start Windows 11 dengan kata miniforge di kotak pencarian dan miniforge3 Prompt sebagai hasil teratas."}
+
+Cukup ketik `miniforge`. Saat diuji, mengetik `Miniforge Prompt` selengkapnya justru
+membuat menu Start menawarkan pencarian web, bukan programnya. Belum muncul? Tunggu
+sebentar setelah pemasangan selesai, lalu ketik lagi.
 
 :::
 
 Berhasil atau tidak? Jangan ditebak, tanyakan saja langsung. Di Terminal yang baru dibuka
-(Windows: di Miniforge Prompt), ketik:
+(Windows: di miniforge3 Prompt), ketik:
 
 ```bash
 conda --version
@@ -243,10 +277,12 @@ conda --version
 
 ![Tanda berhasil: ada `(base)` di depan *prompt*, dan `conda` menjawab dengan nomor versinya. (Dirender dari teks sesi nyata.)](../gambar/layar/02-05-conda-versi.png){#fig-layar-02-05 .layar fig-alt="Terminal dengan awalan (base) menjawab conda --version dengan conda 26.11.0."}
 
+![Jawaban yang sama di Windows, di jendela miniforge3 Prompt. (Tangkapan layar asli.)](../gambar/layar/02-21-win-conda-versi.png){#fig-layar-02-21 .layar fig-alt="Jendela miniforge3 Prompt dengan awalan (base) di folder pengguna sari; conda --version dijawab conda 26.11.0."}
+
 ::: {.periksa}
 Ada dua tanda, dan keduanya harus ada: tulisan **`(base)`** di depan *prompt*, dan
 jawaban `conda` yang diikuti angka. Angkanya tidak harus sama dengan gambar.
-Di Windows, *prompt*-nya berbentuk `(base) C:\Users\NAMA>`.
+Di Windows, *prompt*-nya berbentuk `(base) C:\Users\NAMA>` (@fig-layar-02-21).
 :::
 
 ::: {.macet}
@@ -256,9 +292,10 @@ Di Windows, *prompt*-nya berbentuk `(base) C:\Users\NAMA>`.
   atau pertanyaan *initialization* tadi terjawab `no`. Buka jendela baru dulu. Bila
   masih sama, ketik `~/miniforge3/bin/conda init zsh`, lalu buka jendela baru lagi.
 - **Windows: `'conda' is not recognized`.** Anda berada di Command Prompt atau
-  PowerShell biasa. Tutup, lalu buka **Miniforge Prompt**.
-- **Windows: Miniforge Prompt tidak ada di menu Start.** Jalankan pemasangnya sekali
-  lagi dan pastikan **Create shortcuts** tercentang.
+  PowerShell biasa. Tutup, lalu buka **miniforge3 Prompt**.
+- **Windows: miniforge3 Prompt tidak ada di menu Start.** Ketik `miniforge` saja, lalu
+  tunggu sebentar. Tetap tidak ada? Jalankan pemasangnya sekali lagi dan pastikan
+  **Create shortcuts** tercentang.
 :::
 
 ## Langkah 4 — Buat environment {#sec-instalasi-env}
@@ -327,9 +364,12 @@ kebiasaan: **lihat awal *prompt* sebelum mengetik.**
 
 ![Akhir pemasangan. Di antara deretan nama itu ada `earthchange` beserta nomor versinya. (Dirender dari teks sesi nyata; keluaran panjang dipotong di tempat yang ditandai.)](../gambar/layar/02-08-pasang-paket.png){#fig-layar-02-08 .layar fig-alt="Terminal menampilkan perintah pip install dan baris Successfully installed yang memuat earthchange-0.4.1."}
 
+![Awal paragraf `Successfully installed` di Windows. Nama paketnya terpenggal di ujung baris: `earthchange` di akhir baris keempat, `-0.4.1` di awal baris kelima. (Tangkapan layar asli.)](../gambar/layar/02-22-win-pasang-paket.png){#fig-layar-02-22 .layar fig-alt="Jendela miniforge3 Prompt berisi paragraf Successfully installed dengan deretan nama paket, termasuk earthchange-0.4.1."}
+
 **Mengapa kutip ganda?** Kurung siku punya arti khusus di terminal macOS. Tanpa
 kutip, terminal menjawab `no matches found`. Kutip ganda aman di macOS maupun
-Windows. Kutip tunggal hanya aman di macOS; di Miniforge Prompt perintahnya gagal.
+Windows. Kutip tunggal hanya aman di macOS; di miniforge3 Prompt perintahnya gagal
+dengan pesan `Invalid requirement`.
 
 **Mengapa `[all]`?** Kata di dalam kurung siku adalah pilihan kelengkapan. Untuk
 @sec-run-pertama dan @sec-membaca-hasil saja, `[mpc,maps]` sudah cukup, dan `[gee]`
@@ -531,14 +571,16 @@ selagi belum ada yang bisa hilang.
    tombolnya **Ctrl** (**control**), bukan **Command**.
 4. macOS bertanya `Shut down this Jupyter server (y/[n])?`. Ketik `y`, tekan
    {{< kbd Enter >}}. Anda punya waktu lima detik; bila terlewat, ulangi
-   {{< kbd Ctrl-C >}}. Di Windows biasanya tidak ada pertanyaan; JupyterLab langsung
-   berhenti.
+   {{< kbd Ctrl-C >}}. Di Windows tidak ada pertanyaan: JupyterLab langsung berhenti
+   (@fig-layar-02-23).
 5. *Prompt* kembali (@fig-layar-02-14). Sekarang terminal boleh ditutup.
 
 ![JupyterLab dimatikan dengan Ctrl-C dan jawaban `y`. (Dirender dari teks sesi nyata.)](../gambar/layar/02-14-berhenti.png){#fig-layar-02-14 .layar fig-alt="Terminal menampilkan Shut down this Jupyter server dijawab y, lalu prompt kembali."}
 
+![Di Windows, Ctrl-C langsung menghentikan JupyterLab: muncul `Interrupted...`, lalu *prompt* kembali. (Tangkapan layar asli.)](../gambar/layar/02-23-win-berhenti.png){#fig-layar-02-23 .layar fig-alt="Jendela miniforge3 Prompt: beberapa baris laporan Jupyter, baris Interrupted, lalu prompt (earthchange) di folder belajar-earthchange."}
+
 Besok, dan setiap hari sesudahnya, langkah-langkah panjang tadi menyusut menjadi tiga
-baris saja. Buka Terminal (Windows: Miniforge Prompt), lalu ketik satu per satu:
+baris saja. Buka Terminal (Windows: miniforge3 Prompt), lalu ketik satu per satu:
 
 ```bash
 conda activate earthchange

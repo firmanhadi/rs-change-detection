@@ -1,0 +1,29 @@
+# Biografi Singkat Penulis {.unnumbered}
+
+<!-- Tata letak mengikuti buku UNDIP Press: foto di kiri, teks rata kanan-kiri di kanan
+     (lingkungan biopenulis di undip-gaya.tex). Foto ada di foto-penulis/.
+     Teksnya diambil dari biografi di buku "Quarto untuk Skripsi"; kalimat terakhirnya
+     disesuaikan untuk buku ini. -->
+
+```{=latex}
+\begin{biopenulis}{foto-penulis/hadi.jpg}
+```
+::: {.content-visible unless-format="pdf"}
+![](foto-penulis/hadi.jpg){fig-alt="Foto Firman Hadi" width="30%"}
+:::
+
+**Dr. Firman Hadi, S.Si., M.T.** menjadi pengajar di Departemen Teknik Geodesi, Fakultas Teknik,
+Universitas Diponegoro. Lahir pada 21 Desember 1975. Meraih gelar Sarjana Biologi di Universitas
+Padjadjaran pada tahun 2001 (skripsinya tentang perilaku berburu dan berbiak elang jawa), gelar
+Magister Teknik di Institut Teknologi Bandung pada tahun 2004, dan gelar Doktor di Institut Teknologi
+Bandung pada tahun 2011 dalam bidang penginderaan jauh dan ekologi lanskap. Pernah menjadi peneliti di
+Pusat Penginderaan Jauh ITB (2005–2012) dan *Program Specialist* di Geoinformatics Center, Asian
+Institute of Technology, Thailand (2014–2018). Selama lebih dari dua puluh tahun merancang sistem
+pendukung keputusan spasial dan aplikasi WebGIS untuk pemerintah dan lembaga internasional, antara lain
+Bank Dunia, FAO, ADB, JAXA, Bappenas, dan BKPM. Pengguna setia perangkat lunak sumber terbuka sejak
+memetakan lahan kritis dengan GRASS GIS pada 2004, dan kini mengembangkan `earthchange`, perangkat
+lunak yang dipakai di buku ini. Dapat dihubungi melalui <https://firmanhadi.id>.
+
+```{=latex}
+\end{biopenulis}
+```

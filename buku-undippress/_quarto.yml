@@ -1,0 +1,136 @@
+# Proyek terbitan UNDIP Press: versi cetak buku "Deteksi Perubahan dengan Citra Satelit".
+# Isi (index.qmd, bab/, gambar/, hasil/, referensi.bib) dibagi dengan ../buku lewat symlink,
+# jadi selalu sama dengan versi web. Yang berbeda hanya FORMAT cetaknya: ukuran 15,5 x 23 cm,
+# margin 22 mm, huruf serif 11 pt, spasi 1,2 (spesifikasi Panduan UNDIP Press), mengikuti
+# susunan yang sama dengan buku "Quarto untuk Skripsi" (repo thesis-with-quarto).
+#
+# Render:  cd buku-undippress && quarto render --to pdf
+# Hasil:   buku-undippress/_book/Deteksi-Perubahan-dengan-Citra-Satelit.pdf
+
+project:
+  type: book
+  output-dir: _book
+  execute-dir: project
+
+book:
+  title: "Deteksi Perubahan dengan Citra Satelit"
+  subtitle: "Panduan praktis `earthchange` dengan Python untuk kasus-kasus Indonesia"
+  author:
+    - "Firman Hadi"
+  date: today
+  date-format: "YYYY"
+  language: id
+  chapters:
+    - index.qmd
+    - part: "I · Mulai dari Nol"
+      chapters:
+        - bab/01-pengantar.qmd
+        - bab/02-instalasi.qmd
+        - bab/03-run-pertama.qmd
+        - bab/04-membaca-hasil.qmd
+        - bab/05-earth-engine.qmd
+        - bab/06-konsep.qmd
+        - bab/07-perintah-singkat.qmd
+    - part: "II · Praktikum per Tema"
+      chapters:
+        - bab/10-vegetasi.qmd
+        - bab/15-bukaan-baru.qmd
+        - bab/11-api.qmd
+        - bab/12-air-pesisir.qmd
+        - bab/13-kota-populasi.qmd
+        - bab/14-iklim-panas.qmd
+    - part: "III · Studi Kasus Indonesia"
+      chapters:
+        - bab/20-karhutla-provinsi.qmd
+        - bab/21-asap-palangkaraya.qmd
+        - bab/22-populasi-jawa.qmd
+        - bab/23-pulau-kecil.qmd
+    - part: "IV · Kejujuran Data"
+      chapters:
+        - bab/30-keterbatasan.qmd
+        - bab/31-gambut.qmd
+        - bab/32-reproduksibilitas.qmd
+    - part: "V · Giliran Anda"
+      chapters:
+        - bab/40-proyek-mini.qmd
+    - bab/penutup.qmd
+    - bab/89-masalah.qmd
+    - bab/90-referensi.qmd
+  appendices:
+    - bab/lampiran-a-contekan.qmd
+    - bab/lampiran-b-jawaban.qmd
+    - bab/lampiran-c-skenario.qmd
+    - biografi-penulis.qmd        # edisi cetak saja (templat UNDIP Press: Biografi Penulis di bagian akhir)
+
+bibliography: referensi.bib
+csl: apa.csl
+
+language:
+  crossref-eq-title: "Persamaan"
+  crossref-eq-prefix: "Persamaan"
+
+filters:
+  - at: pre-ast
+    path: tabset-pdf.lua
+  - at: pre-ast
+    path: tabel-muat.lua        # tabel lebar melipat di dalam halaman 15,5 cm
+  - kotak.lua
+  - at: post-quarto
+    path: tabel-muat.lua        # sekali lagi, untuk tabel DataFrame dari keluaran kode
+  - at: post-render
+    path: daftar-pendek.lua     # Daftar Gambar: cukup kalimat pertama tiap keterangan
+
+format:
+  pdf:
+    documentclass: scrreprt
+    pdf-engine: lualatex
+    papersize: default
+    geometry:
+      - paperwidth=15.5cm
+      - paperheight=23cm
+      - top=22mm
+      - bottom=22mm
+      - left=22mm
+      - right=22mm
+      - headsep=6mm
+      - footskip=10mm
+    fontsize: 11pt
+    linestretch: 1.2
+    lang: id
+    colorlinks: true
+    linkcolor: ecHijau
+    urlcolor: ecHijau
+    citecolor: ecHijau
+    number-sections: true
+    number-depth: 3
+    # Urutan templat UNDIP Press: Kata Pengantar, Prakata, LALU Daftar Isi/Gambar/Tabel. Quarto
+    # menaruh daftar isi sebelum Prakata, jadi ketiganya dimatikan di sini dan disisipkan di
+    # hook \part pertama (lihat undip-gaya.tex).
+    toc: false
+    lof: false
+    lot: false
+    fig-pos: '!htbp'
+    fig-align: center
+    code-overflow: wrap
+    include-before-body:
+      - undip-copyright.tex
+      - undip-kata-pengantar.tex     # dikosongkan sampai naskah kata pengantar tersedia
+    include-in-header:
+      - undip-awal.tex      # mematikan sampul A4 versi web; harus sebelum _gaya-pdf.tex
+      - _gaya-pdf.tex       # kotak, warna, tangkapan layar, tabel: sama dengan versi web
+      - undip-gaya.tex      # lalu ditimpa templat UNDIP Press: huruf, halaman judul, "BAB I"
+  docx:
+    # Pakai templat ukuran UNDIP Press (15,5 x 23 cm) sebagai acuan gaya & halaman.
+    reference-doc: undip-reference.docx
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    number-depth: 3
+
+lang: id
+jupyter: python3
+
+execute:
+  freeze: auto
+  warning: false
+  message: false

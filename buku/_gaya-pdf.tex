@@ -378,8 +378,12 @@
 }
 
 % --- Sampul depan (halaman 1) & sampul belakang (halaman terakhir) --------
+% Edisi cetak (../buku-undippress) mendefinisikan \ecTanpaSampul lebih dulu:
+% sampulnya dicetak terpisah oleh penerbit, jadi tidak ikut di dalam PDF.
+\ifdefined\ecTanpaSampul\else
 \AtBeginDocument{\includepdf[pages=1,fitpaper=true]{gambar/sampul-depan.pdf}\setcounter{page}{1}}
 \AtEndDocument{\clearpage\includepdf[pages=1,fitpaper=true]{gambar/sampul-belakang.pdf}}
+\fi
 
 % --- Pemenggalan kata bahasa Indonesia (harus di preamble) ----------------
 \input{hyphenation/pemenggalan.tex}

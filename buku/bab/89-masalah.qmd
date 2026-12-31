@@ -54,7 +54,7 @@ Terminal belum mengenal Miniforge.
 
 - **macOS dan Linux:** tutup jendelanya, buka yang baru. Bila tetap sama, ketik
   `~/miniforge3/bin/conda init zsh`, lalu buka jendela baru sekali lagi.
-- **Windows:** Anda berada di Command Prompt biasa. Buka **Miniforge Prompt** dari menu
+- **Windows:** Anda berada di Command Prompt biasa. Buka **miniforge3 Prompt** dari menu
   **Start**.
 
 ### `no matches found: earthchange[all]`
@@ -105,6 +105,9 @@ conda-forge dulu:
 conda install -c conda-forge rasterio geopandas
 pip install "earthchange[all]"
 ```
+
+Di laptop Windows bercip ARM ada satu kemungkinan lagi: yang terpasang Miniforge versi
+arm64. Pakai versi x86_64, seperti dijelaskan di @sec-instalasi-unduh.
 
 ### `Read timed out`
 
@@ -231,6 +234,57 @@ Jaringan kantor kadang memblokirnya; coba dari jaringan lain untuk memastikan.
 
 Hentikan lewat **Kernel → Interrupt Kernel**, lalu coba area lebih kecil, misalnya
 `radius=2`. Kalau yang kecil selesai, masalahnya ukuran, bukan pemasangan.
+
+### `DLL load failed … An Application Control policy has blocked this file` {#sec-masalah-sac}
+
+Hanya terjadi di Windows 11. Baris terakhir pesannya seperti ini (@fig-layar-89-01):
+
+```
+ImportError: DLL load failed while importing shutil: An Application Control policy has blocked this file.
+```
+
+Kata sesudah `importing` bisa lain, misalnya `_base`. Di pojok layar biasanya ikut muncul
+pemberitahuan dari **Windows Security**: *Part of this app has been blocked*.
+
+![Akhir pesan galat di JupyterLab. Yang perlu dibaca hanya baris terakhirnya.](../gambar/layar/89-01-win-diblokir.png){#fig-layar-89-01 .layar fig-alt="Keluaran sel JupyterLab berisi jejak galat Python yang berakhir dengan ImportError: DLL load failed while importing shutil: An Application Control policy has blocked this file."}
+
+Salah ketik? Bukan. Pemasangannya rusak? Juga bukan. Penyebabnya **Smart App Control**,
+fitur keamanan Windows 11 yang menolak berkas program yang belum dikenalnya. Beberapa
+pustaka Python ikut kena, termasuk `rasterio` yang bertugas membaca citra satelit. Saat
+buku ini diuji, yang ditolak hanya empat dari 383 berkas pustaka, tetapi itu cukup untuk
+menghentikan run pertama. Memasang `rasterio` yang lebih lama tidak menolong: versi 1.5.1,
+1.5.0, dan 1.4.4 dicoba, ketiganya tetap ditolak.
+
+Yang terbukti berhasil adalah mematikan Smart App Control:
+
+1. Tekan tombol {{< kbd Windows >}}, ketik `smart app control`, lalu buka
+   **Smart App Control** (di bawahnya tertulis *System settings*).
+2. Pilih **Off** (@fig-layar-89-02).
+3. Windows meminta persetujuan lewat jendela **User Account Control**. Klik **Yes**. Bila
+   akun Anda akun biasa, isi dulu PIN atau kata sandi administratornya.
+4. Kembali ke JupyterLab. Pilih **Kernel → Restart Kernel…**, lalu jalankan lagi
+   sel-selnya dari atas. Komputer tidak perlu dinyalakan ulang.
+
+![Halaman Smart App Control di Windows Security, sebelum diubah. **1** pilihan Off.](../gambar/layar/89-02-win-sac.png){#fig-layar-89-02 .layar width="75%" fig-alt="Jendela Windows Security, halaman Smart App Control, dengan tiga pilihan: On yang sedang terpilih, Evaluation yang tidak bisa dipilih, dan Off."}
+
+Di komputer uji, sesudah langkah itu run pertama selesai dalam kira-kira tiga menit, dengan
+angka yang sama persis dengan @sec-run-pertama.
+
+::: {.callout-warning}
+## Timbang dulu sebelum mematikannya
+Dengan Smart App Control mati, Windows tidak lagi menolak aplikasi yang belum dikenalnya.
+Antivirus bawaan Windows tetap bekerja seperti biasa.
+
+Di Windows 11 yang rutin diperbarui, pilihan **On** tetap tersedia di halaman yang sama,
+jadi bisa dinyalakan lagi; begitu juga di komputer uji buku ini. Di Windows 11 yang lama
+tidak diperbarui, Smart App Control yang telanjur dimatikan baru bisa dinyalakan lagi
+dengan memasang ulang Windows. Ragu? Perbarui dulu lewat **Settings → Windows Update**.
+
+Laptop milik kantor atau kampus? Tanyakan dulu ke pengelolanya.
+:::
+
+Halaman itu sudah menunjukkan **Off**? Berarti bukan Smart App Control penyebabnya. Salin
+baris terakhir pesan galatnya, lalu cari di bab ini.
 
 ## Saat memakai Earth Engine {#sec-masalah-ee}
 

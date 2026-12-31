@@ -94,7 +94,9 @@ surel. Alamatnya tidak usah dihafal. Minta saja Python menyebutkannya, lengkap:
 5. Pilih menu **Go → Go to Folder…**, atau tekan
    {{< kbd Shift-Command-G >}}.
 6. Tempel alamat tadi ({{< kbd Command-V >}}), lalu tekan {{< kbd Return >}}.
-   Jendela Finder menampilkan enam berkas yang sama.
+   Jendela Finder menampilkan enam berkas yang sama (@fig-layar-04-15).
+
+![Enam berkas hasil di Finder, dalam tampilan daftar. Kolom **Kind** menyebut jenis tiap berkas.](../gambar/layar/04-15-mac-finder.png){#fig-layar-04-15 .layar fig-alt="Daftar berkas Finder berisi enam berkas: peta PDF, peta PNG, meta.json, PNG perubahan, GeoTIFF, dan stats.json, lengkap dengan ukuran dan jenisnya."}
 
 Di Linux, buka pengelola berkas Anda, tekan {{< kbd Ctrl-L >}}, lalu tempel alamatnya.
 
@@ -104,7 +106,9 @@ Di Linux, buka pengelola berkas Anda, tekan {{< kbd Ctrl-L >}}, lalu tempel alam
 5. Klik bagian kosong di baris alamat di atas daftar berkas, sampai tulisannya
    tersorot.
 6. Tempel alamat tadi ({{< kbd Ctrl-V >}}), lalu tekan {{< kbd Enter >}}. Jendela
-   menampilkan enam berkas yang sama.
+   menampilkan enam berkas yang sama (@fig-layar-04-14).
+
+![Folder `konawe-mpc` di File Explorer. **1** baris alamat, **2** enam berkas hasilnya. Windows menyembunyikan akhiran `.png`, `.tif`, dan `.pdf`, sehingga ada nama yang tampak kembar; bedakan lewat kolom **Type**.](../gambar/layar/04-14-win-explorer.png){#fig-layar-04-14 .layar width="72%" fig-alt="File Explorer Windows 11 membuka folder konawe-mpc berisi enam berkas: dua JSON, dua PNG, satu TIF, dan satu PDF."}
 :::
 
 ::: {.macet}

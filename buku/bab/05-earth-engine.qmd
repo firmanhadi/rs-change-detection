@@ -73,9 +73,9 @@ Kekeliruannya ada di `earthchange` sendiri.
 
 ::: {.callout-note}
 ## Layarnya bisa berubah
-Google sering mengganti letak tombol dan tulisan di halamannya. Nama tombol di bab ini
-dicocokkan dengan dokumentasi resmi pada Desember 2026. Karena halaman pendaftarannya
-hanya terlihat setelah masuk dengan akun pribadi, saya tidak menampilkan gambarnya.
+Google sering mengganti letak tombol dan tulisan di halamannya. Gambar halaman Google Cloud
+di bab ini diambil pada November 2026, dipotong ke bagian isinya saja supaya akun dan
+nama proyek tidak ikut tampil. Sisanya dicocokkan dengan dokumentasi resmi pada Desember 2026.
 Kalau tulisan di layar Anda berbeda, cari yang maknanya sama, atau buka panduan resminya:
 <https://developers.google.com/earth-engine/guides/access>.
 :::
@@ -86,7 +86,7 @@ Untuk berbicara dengan Earth Engine, kita perlu juru bahasa. Namanya `earthengin
 Bila di @sec-instalasi Anda memasang `earthchange[all]`, pustaka itu sudah ada. Kita
 periksa sebentar saja.
 
-1. Buka terminal **baru** (Windows: **Miniforge Prompt**). Biarkan terminal yang
+1. Buka terminal **baru** (Windows: **miniforge3 Prompt**). Biarkan terminal yang
    menjalankan JupyterLab tetap terbuka.
 2. Aktifkan environment:
 
@@ -149,11 +149,16 @@ menyimpan berkas Anda, hanya identitas untuk mencatat pemakaian.
    itu bila diizinkan.
 3. Bila ini pertama kalinya, Google mungkin meminta persetujuan atas ketentuan layanannya.
    Baca, lalu setujui.
-4. Di jendela **New project**, isi nama proyek, misalnya `Belajar Earthchange`. Panjangnya
-   4 sampai 30 karakter.
-5. Cari **Project ID** di dekat nama itu. Google membuatnya otomatis. **Catat ID ini**,
-   persis hurufnya.
-6. Klik **Create**, lalu tunggu beberapa saat.
+4. Di halaman **New Project** (@fig-layar-05-08), kolom **Project name** sudah berisi nama
+   buatan Google. Ganti dengan nama Anda sendiri, misalnya `Belajar Earthchange`.
+   Panjangnya 4 sampai 30 karakter.
+5. Lihat baris **Project ID** persis di bawahnya. Google membuatnya otomatis, dan isinya
+   ikut berubah saat Anda mengganti nama. Setelah namanya pas, **catat ID ini**, persis
+   hurufnya.
+6. Kolom **Parent resource** biarkan apa adanya.
+7. Klik **Create**, lalu tunggu beberapa saat.
+
+![Halaman New Project sebelum namanya diganti. **1** nama proyek, **2** Project ID yang perlu dicatat, **3** tombol untuk membuatnya. ID di gambar sengaja dikaburkan.](../gambar/layar/05-08-proyek-baru.png){#fig-layar-05-08 .layar fig-alt="Halaman New Project di Google Cloud dengan kolom Project name berisi My Project 66446, baris Project ID di bawahnya, kolom Parent resource, dan tombol Create."}
 
 ::: {.callout-warning}
 ## Nama proyek bukan Project ID
@@ -178,12 +183,36 @@ Langkah 4 pastikan Anda memilih jalur nonkomersial dan tier Community.
    ganti dulu ke proyek yang benar.
 3. Bila Anda dialihkan ke halaman **Earth Engine API**, aktifkan dulu API-nya di sana.
    Sesudah aktif, buka lagi alamat di butir 1.
-4. Pada bagian **Organization category**, pilih jenis lembaga atau peran Anda.
-5. Pada bagian **Noncommercial eligibility**, jawab beberapa pertanyaan singkat tentang
-   pemakaian Anda. Jawab apa adanya.
-6. Pada bagian pemilihan *tier*, pilih **Community Tier**.
-7. Selesaikan pendaftarannya. Aksesnya langsung aktif, tanpa menunggu persetujuan lewat
-   surel.
+
+Formulir pendaftarannya bernama **Register**. Ada lima bagian yang diisi berurutan, dan bagian
+berikutnya baru terbuka setelah yang sebelumnya selesai.
+
+4. **Select your organization type.** Klik kotaknya, pilih jenis lembaga atau peran Anda
+   (@fig-layar-05-09), lalu klik **Next**.
+
+![Pilihan jenis lembaga. **1** untuk mahasiswa, dosen, dan pegawai kampus.](../gambar/layar/05-09-jenis-lembaga.png){#fig-layar-05-09 .layar fig-alt="Formulir Register, bagian Select your organization type, dengan daftar pilihan: Company or business, Public or private academic institution, Nonprofit, Government, News media or journalist, Earth Engine trainer or trainee, dan Other."}
+
+5. **Check noncommercial eligibility.** Jawab pertanyaan tentang pemakaian Anda, apa adanya
+   (@fig-layar-05-10). Untuk kampus, yang ditanyakan antara lain nama lembaga, apakah Anda
+   dibayar untuk pekerjaan ini, pertanyaan penelitian Anda, dan wilayahnya. Klik
+   **Check eligibility**. Bila muncul `Based on your answers, you are eligible for
+   noncommercial Earth Engine use`, klik **Next**.
+
+![Awal pertanyaan kelayakan untuk kampus. **1** nama lembaga, **2** apakah Anda menerima bayaran, **3** tombol pemeriksaan. Pertanyaan lain muncul setelah nomor 2 dijawab.](../gambar/layar/05-10-kelayakan.png){#fig-layar-05-10 .layar fig-alt="Bagian Check noncommercial eligibility dengan kolom nama lembaga akademik, pertanyaan tentang bayaran dengan pilihan Yes dan No, dan tombol Check eligibility."}
+
+6. **Choose your plan.** Pilih **Community** (@fig-layar-05-11), lalu klik **Next**.
+
+![Pilihan tier. **1** Community, tidak memerlukan rekening penagihan.](../gambar/layar/05-11-tier.png){#fig-layar-05-11 .layar fig-alt="Bagian Choose your plan dengan Community terpilih, 150 EECU-jam tanpa rekening penagihan, dan pilihan Contributor di bawahnya."}
+
+7. **Describe your work.** Centang kategori yang cocok bila ada, lalu pilih bidang pekerjaan
+   Anda di kotak di bawahnya, misalnya **Classroom or education**. Klik **Next**.
+8. **Review summary.** Baca ulang jawaban Anda, lalu klik **Register**.
+9. Bila muncul jendela **Enable APIs** (@fig-layar-05-12), klik **Enable** dan tunggu.
+   Jangan ditutup dulu: tanpa API ini pendaftarannya belum selesai.
+
+![API-nya masih *Not enabled*. **1** tombol untuk mengaktifkannya.](../gambar/layar/05-12-aktifkan-api.png){#fig-layar-05-12 .layar fig-alt="Jendela Enable APIs berisi tulisan To complete registration please enable the Earth Engine API, status Not enabled, dan tombol Enable."}
+
+Aksesnya langsung aktif, tanpa menunggu persetujuan lewat surel.
 
 ![Panduan resmi pendaftaran. **1** bagian yang memuat langkah terbaru, bila layar Anda berbeda dari buku ini.](../gambar/layar/05-03-panduan-akses.png){#fig-layar-05-03 .layar fig-alt="Halaman dokumentasi Earth Engine access dengan daftar isi; bagian Registration walkthrough disorot."}
 
@@ -203,10 +232,13 @@ tagihan**.
 
 ::: {.periksa}
 Buka lagi alamat di butir 1. Halaman itu sekarang menampilkan proyek Anda sebagai proyek
-yang sudah terdaftar, bukan formulir kosong. Google meminta status nonkomersial ini
-diverifikasi ulang secara berkala. Kalau suatu hari akses Anda berhenti, periksa halaman ini
-lebih dulu.
+yang sudah terdaftar, bukan formulir kosong (@fig-layar-05-13). Google meminta status
+nonkomersial ini diverifikasi ulang secara berkala, dan tanggal kedaluwarsanya tertulis di
+sana. Pada proyek di gambar, jaraknya satu setengah tahun dari hari pendaftaran. Kalau suatu
+hari akses Anda berhenti, periksa halaman ini lebih dulu.
 :::
+
+![Halaman konfigurasi setelah berhasil. **1** tanda proyek sudah terdaftar, **2** tier-nya. Tanggal kedaluwarsa ada di kotak tengah.](../gambar/layar/05-13-terdaftar.png){#fig-layar-05-13 .layar fig-alt="Halaman Configuration dengan pesan Your project is now registered for noncommercial use, tanggal kedaluwarsa May 21, 2028, dan keterangan Community Tier."}
 
 ::: {.macet}
 **`Permission denied`.** Biasanya Anda sedang memakai akun Google yang lain. Periksa
@@ -234,9 +266,10 @@ perkenalkan. Cukup sekali saja.
 
 3. Terminal menulis sebuah alamat panjang dan menunggu (@fig-layar-05-05). Peramban
    biasanya terbuka sendiri. Kalau tidak, salin seluruh alamat itu ke peramban.
-4. Di peramban, pilih akun Google yang **sama** dengan akun pemilik proyek tadi.
+4. Di peramban, pilih akun Google yang **sama** dengan akun pemilik proyek tadi
+   (@fig-layar-05-17).
 5. Muncul halaman persetujuan yang menyebut apa saja yang boleh diakses. Baca, lalu
-   klik **Allow**.
+   klik **Allow** (@fig-layar-05-18).
 6. Peramban memberi tahu bahwa Anda berhasil masuk. Tutup tab itu.
 7. Kembali ke terminal. Di sana tertulis `Successfully saved authorization token.`
 
@@ -245,6 +278,10 @@ perkenalkan. Cukup sekali saja.
 Izin itu disimpan sebagai berkas kecil di folder pengguna Anda. Berkas itu setara dengan
 kunci rumah: jangan dibagikan, jangan disalin ke folder proyek, dan jangan diunggah ke
 GitHub.
+
+![Halaman *Choose an account*. **1** daftar akun Google yang dikenal peramban; pilih akun pemilik proyek. Nama dan alamatnya diganti batang abu-abu.](../gambar/layar/05-17-pilih-akun.png){#fig-layar-05-17 .layar width="70%" fig-alt="Halaman Sign in with Google berjudul Choose an account to continue to Google Earth Engine Authenticator, dengan daftar akun yang disamarkan dan pilihan Use another account."}
+
+![Halaman persetujuan. Empat baris di kanan menyebut apa saja yang boleh diakses. **1** tombol Allow. Nama akun diganti batang abu-abu.](../gambar/layar/05-18-persetujuan.png){#fig-layar-05-18 .layar width="62%" fig-alt="Halaman Google Earth Engine Authenticator wants access to your Google Account, dengan empat izin yang diminta dan tombol Cancel serta Allow."}
 
 ::: {.macet}
 **`Credentials already exist. Use --force to refresh.`** Komputer ini sudah pernah masuk.
@@ -600,16 +637,30 @@ Server yang bekerja sendirian tengah malam tidak punya jari untuk mengeklik **Al
 peramban. Untuk itu ada **akun layanan** (*service account*): identitas khusus program,
 dengan berkas kunci berformat JSON.
 
-1. Buka **Google Cloud Console**, lalu pilih menu **IAM & Admin → Service accounts**. Pilih
+1. Buka **Google Cloud Console**, lalu pilih menu **IAM & Admin → Service Accounts**. Pilih
    proyek yang sudah terdaftar di Langkah 4.
-2. Klik **+ CREATE SERVICE ACCOUNT** dan ikuti isiannya. Akun ini memerlukan izin memakai
-   Earth Engine; dokumentasinya menyebut peran **Earth Engine Resource Viewer**, dan
-   kadang juga **Service Usage Consumer**.
-3. Di daftar akun, buka menu tiga titik di baris akun itu, lalu pilih
-   **Create key → JSON**. Sebuah berkas terunduh.
-4. Pindahkan berkas itu ke folder yang hanya bisa dibaca oleh Anda, **di luar** folder
+2. Klik **+ Create service account**. Isi **Service account name**, misalnya `earthchange`,
+   lalu klik **Create and continue**.
+3. Akun ini memerlukan izin memakai Earth Engine. Di bagian **Permissions**, klik
+   **Select a role**, ketik `Earth Engine Resource Viewer`, lalu pilih hasilnya. Klik
+   **+ Add another role** dan tambahkan `Service Usage Consumer` (@fig-layar-05-14).
+
+![Dua peran untuk akun layanan. **1** izin membaca Earth Engine, **2** izin memakai jatah proyek.](../gambar/layar/05-14-peran.png){#fig-layar-05-14 .layar fig-alt="Bagian Permissions dengan dua peran terpilih: Earth Engine Resource Viewer dan Service Usage Consumer, serta tombol Add another role."}
+
+4. Klik **Continue**, lalu **Done**. Anda kembali ke daftar akun.
+5. Klik alamat akun yang baru dibuat, buka tab **Keys**, lalu pilih
+   **Add key → Create new key** (@fig-layar-05-15).
+
+![Tab Keys. **1** tab-nya, **2** tombol Add key, **3** pilihan untuk membuat kunci baru.](../gambar/layar/05-15-tambah-kunci.png){#fig-layar-05-15 .layar fig-alt="Tab Keys milik akun layanan dengan menu Add key terbuka: Create new key dan Upload existing key. Di atasnya ada peringatan Google tentang risiko kunci."}
+
+6. Biarkan pilihannya **JSON**, lalu klik **Create** (@fig-layar-05-16). Sebuah berkas
+   terunduh. Google hanya memberikannya sekali ini; kalau hilang, Anda harus membuat kunci baru.
+
+![Jenis kunci. **1** JSON, **2** tombol yang mengunduh berkasnya.](../gambar/layar/05-16-kunci-json.png){#fig-layar-05-16 .layar fig-alt="Jendela Create private key dengan pilihan JSON terpilih, pilihan P12, dan tombol Create."}
+
+7. Pindahkan berkas itu ke folder yang hanya bisa dibaca oleh Anda, **di luar** folder
    proyek dan di luar Git.
-5. Beri tahu `earthchange` letaknya, dengan salah satu dari dua cara. Lewat variabel
+8. Beri tahu `earthchange` letaknya, dengan salah satu dari dua cara. Lewat variabel
    lingkungan, yang berlaku untuk semua run di terminal itu:
 
 ::: {.panel-tabset group="os"}

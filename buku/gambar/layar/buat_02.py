@@ -100,9 +100,21 @@ def peramban():
            potong=(566, 56, 1936, 480), lebar_maks=1600)
 
 
+def mac():
+    """About This Mac, tangkapan layar penulis. Nomor seri sudah dikaburkan
+    di berkas mentahnya; koordinat = berkas mentah."""
+    tandai("02-24-mac-about", [(188, 594, 404, 626, 1, 404, 610)],
+           potong=(0, 0, 576, 1022))
+    # Untuk Bab 4: daftar berkas di Finder. Berkas mentahnya hanya memuat
+    # daftarnya; bilah sisi, judul, dan baris alamat sudah dibuang.
+    tandai("04-15-mac-finder", [], potong=(0, 0, 1348, 288))
+
+
 if __name__ == "__main__":
     mau = sys.argv[1:]
     if not mau or "terminal" in mau:
         terminal()
     if not mau or "peramban" in mau:
         peramban()
+    if not mau or "mac" in mau:
+        mac()

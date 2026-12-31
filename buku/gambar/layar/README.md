@@ -17,6 +17,7 @@ dari teks sesi nyata**; potongan ditandai `⋮ (N baris dipotong)`.
 | `tangkap_qgis.py` | semua tangkapan QGIS; dijalankan di dalam QGIS |
 | `qgis_profil.ini` | setelan profil QGIS sementara |
 | `buat_qgis.py` | potong dan beri tanda semua gambar QGIS |
+| `buat_windows.py` | beri tanda tangkapan layar Windows 11 (`mentah/*-win-*.png`) |
 | `anotasi.py` | pembantu tanda bernomor, kotak, potong, bingkai |
 | `PERLU-DIAMBIL.md` | layar yang hanya bisa diambil penulis |
 

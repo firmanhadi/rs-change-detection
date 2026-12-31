@@ -214,6 +214,9 @@ sah. Yang berarti gagal adalah pesan yang baris terakhirnya memuat kata `Error`.
   `earthchange` mencari akun Earth Engine yang memang belum Anda punya.
 - **`NameError: name 'ec' is not defined`.** Sel pertama belum dijalankan sejak
   notebook dibuka. Jalankan `import earthchange as ec` dulu.
+- **Windows: `DLL load failed … An Application Control policy has blocked this file`.**
+  Bukan salah ketik. Fitur keamanan Windows 11 bernama Smart App Control menolak
+  sebagian pustakanya. Jalan keluarnya ada di @sec-masalah-sac.
 - **`[*]` lebih dari 30 menit.** Hentikan lewat **Kernel → Interrupt Kernel**, periksa
   koneksi, lalu coba dengan area yang lebih kecil, misalnya `radius=2`.
 :::

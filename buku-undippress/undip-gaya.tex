@@ -1,0 +1,75 @@
+% Tata letak sesuai templat UNDIP Press (TEMPLATE UKURAN BUKU UNDIP PRESS - Ukuran Unesco;
+% Panduan Buku Nasional dan Buku Ajar): huruf, halaman judul, judul bab "BAB I", penomoran.
+% Dimuat dari _quarto.yml SESUDAH _gaya-pdf.tex (gaya versi web), hanya untuk edisi cetak.
+% Susunannya mengikuti undip-gaya.tex buku "Quarto untuk Skripsi".
+
+\newcommand{\tahunterbit}{2026}   % ganti bila ISBN terbit di tahun berikutnya
+
+% --- Huruf isi: TeX Gyre Termes (pengganti Times New Roman), judul dan kode tetap IBM Plex -------
+\setmainfont{TeX Gyre Termes}
+
+% --- Halaman judul (cover dalam): Judul / sub judul / OLEH: / nama penulis / tahun -------------
+% Tanpa environment titlepage: ia mengatur ulang nomor halaman, padahal halaman awal bernomor romawi.
+\renewcommand{\maketitle}{%
+  \begingroup
+  \thispagestyle{empty}%
+  \centering
+  \vspace*{2.5cm}
+  {\fontsize{24}{29}\selectfont\bfseries Deteksi Perubahan\\ dengan Citra Satelit\par}
+  \vspace{0.5cm}
+  {\large Panduan Praktis \texttt{earthchange} dengan Python\\ untuk Kasus-Kasus Indonesia\par}
+  \vfill
+  {\large OLEH:\par}
+  \vspace{0.4cm}
+  {\large Firman Hadi\par}
+  \vfill
+  {\large \tahunterbit\par}
+  \vspace*{0.5cm}
+  \clearpage
+  \endgroup}
+
+% --- Halaman awal bernomor romawi; Daftar Isi/Gambar/Tabel sesudah Prakata ----------------------
+% scrreprt tidak punya \frontmatter/\mainmatter, jadi pakai hook sekali-jalan pada \part pertama:
+% di situ daftar-daftar disisipkan, lalu nomor halaman mulai lagi dari 1 (format "xx + 600 hlm").
+\AtBeginDocument{\pagenumbering{roman}}
+\AddToHookNext{cmd/part/before}{\clearpage\setcounter{tocdepth}{1}\tableofcontents\listoffigures\listoftables\label{ec:romawi-akhir}\clearpage\pagenumbering{arabic}}
+% Jumlah halaman di halaman identitas dihitung sendiri: "xxxiv + 520 hlm" = halaman romawi
+% terakhir + halaman arab terakhir (dua label ini dibaca undip-copyright.tex).
+\AtEndDocument{\label{ec:arab-akhir}}
+
+% --- Judul bab: "BAB I" di atas judul, rata tengah, tanpa garis -----------------------------------
+\renewcommand{\thechapter}{\Roman{chapter}}
+\renewcommand*{\chapterformat}{BAB~\thechapter}
+\renewcommand*{\raggedchapter}{\centering}
+\renewcommand*{\chapterlinesformat}[3]{%
+  \Ifstr{#2}{}{}{#2\par\nobreak\vspace{0.3\baselineskip}}#3}
+% Daftar isi: kolom nomor bab cukup lebar untuk angka romawi panjang (XVIII, XXIII)
+\RedeclareSectionCommand[tocnumwidth=3.6em]{chapter}
+
+% Subbab, gambar, tabel, dan persamaan tetap bernomor arab per bab (2.1, Gambar 2.1), lazim di buku
+% Indonesia. Di lampiran: huruf (A.1) dan label "LAMPIRAN A".
+\newcommand{\nomorbab}{\arabic{chapter}}
+\renewcommand{\thesection}{\nomorbab.\arabic{section}}
+\renewcommand{\thefigure}{\nomorbab.\arabic{figure}}
+\renewcommand{\thetable}{\nomorbab.\arabic{table}}
+\renewcommand{\theequation}{\nomorbab.\arabic{equation}}
+\makeatletter
+\g@addto@macro\appendix{%
+  \renewcommand{\nomorbab}{\Alph{chapter}}%
+  \renewcommand*{\chapterformat}{LAMPIRAN~\thechapter}}
+\makeatother
+
+% --- Halaman 15,5 cm: tabel dan keterangan gambar sedikit lebih rapat ----------------------------
+\setlength{\tabcolsep}{3.5pt}
+% Kode sebaris di ujung baris tidak bisa dipenggal: izinkan spasi melar daripada menabrak margin.
+\setlength{\emergencystretch}{3em}
+\captionsetup{margin=2mm}
+
+% --- Biografi singkat penulis: foto di kiri, teks rata kanan-kiri di kanan (seperti buku UNDIP Press)
+\newenvironment{biopenulis}[1]{%
+  \par\noindent
+  \begin{minipage}[t]{0.25\linewidth}\vspace{0pt}\includegraphics[width=\linewidth]{#1}\end{minipage}%
+  \hspace{0.05\linewidth}%
+  \begin{minipage}[t]{0.70\linewidth}\vspace{0pt}%
+  \setlength{\parindent}{0pt}\setlength{\parskip}{0.5\baselineskip}}%
+  {\end{minipage}\par\vspace{1.5\baselineskip}}
